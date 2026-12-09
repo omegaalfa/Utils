@@ -106,7 +106,9 @@ final class Arr
         $groups = [];
 
         foreach ($array as $index => $item) {
-            if (is_callable($by)) {
+            // String values are paths by contract. Treating them as callbacks
+            // makes names such as "key" collide with PHP built-ins.
+            if (!is_string($by) && is_callable($by)) {
                 $groupKey = $by($item, $index);
                 if (!is_string($groupKey) && !is_int($groupKey)) {
                     throw new InvalidArgumentException('Group keys must be strings or integers.');

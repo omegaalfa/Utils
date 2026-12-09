@@ -31,6 +31,12 @@ final class ArrTest extends TestCase
         self::assertSame($expected, Arr::get($this->sample, $key, 'missing'));
     }
 
+    public function testNestedLookupStopsWhenAnIntermediateValueIsScalar(): void
+    {
+        self::assertSame('missing', Arr::get(['profile' => 'private'], 'profile.name', 'missing'));
+        self::assertFalse(Arr::has(['profile' => 'private'], 'profile.name'));
+    }
+
     /** @return iterable<string, array{string|int, mixed}> */
     public static function getPathValues(): iterable
     {
@@ -72,6 +78,20 @@ final class ArrTest extends TestCase
         self::assertFalse(Arr::has($result, 'tags'));
         self::assertSame('Ada', Arr::get($result, 'user.name'));
         self::assertNotSame($this->sample, $result);
+    }
+
+    public function testForgetPreservesAllKeysWhenPathIsMissing(): void
+    {
+        self::assertSame(['first' => 1, 'second' => 2], Arr::forget(['first' => 1, 'second' => 2], 'missing'));
+        self::assertSame(['first' => 1, 'second' => 2], Arr::forget(['first' => 1, 'second' => 2], 'missing.path'));
+    }
+
+    public function testForgetPreservesRemainingKeysAtEveryDepth(): void
+    {
+        self::assertSame(
+            ['outer' => ['keep' => 1, 'alsoKeep' => 2], 'sibling' => 3],
+            Arr::forget(['outer' => ['remove' => 0, 'keep' => 1, 'alsoKeep' => 2], 'sibling' => 3], 'outer.remove'),
+        );
     }
 
     public function testForgetStopsAtNonArrayIntermediates(): void
@@ -136,6 +156,35 @@ final class ArrTest extends TestCase
         Arr::groupBy([1], static fn (mixed $n): array => [$n]);
     }
 
+    public function testGroupByAcceptsOnlyStringAndIntegerPathValues(): void
+    {
+        self::assertSame(['1' => [['category' => 1]]], Arr::groupBy([['category' => 1]], 'category'));
+        foreach ([['category' => null], ['category' => true], ['category' => 1.5], ['category' => []]] as $row) {
+            try {
+                Arr::groupBy([$row], 'category');
+                self::fail('Non-string and non-integer path values must be rejected.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testGroupByTreatsCallableNamedStringsAsPaths(): void
+    {
+        self::assertSame(
+            ['a' => [['key' => 'a']], 'b' => [['key' => 'b']]],
+            Arr::groupBy([['key' => 'a'], ['key' => 'b']], 'key'),
+        );
+    }
+
+    public function testGroupByStillAcceptsClosuresWithValueAndIndex(): void
+    {
+        self::assertSame(
+            ['odd' => [1], 'even' => [2]],
+            Arr::groupBy([1, 2], static fn (mixed $value, int|string $index): string => (is_int($value) && $value % 2 === 0) ? 'even' : 'odd'),
+        );
+    }
+
     public function testOnlyKeepsRequestedKeys(): void
     {
         self::assertSame(
@@ -151,6 +200,12 @@ final class ArrTest extends TestCase
 
         self::assertSame(['a.b.c' => 1, 'a.d' => 2, 'e' => []], Arr::dot($nested));
         self::assertSame($nested, Arr::undot(['a.b.c' => 1, 'a.d' => 2, 'e' => []]));
+        self::assertSame([], Arr::dot([]));
+    }
+
+    public function testDotStringifiesIntegerKeysAtRootAndNestedLevels(): void
+    {
+        self::assertSame(['0' => 'root', 'nested.1' => 'child'], Arr::dot([0 => 'root', 'nested' => [1 => 'child']]));
     }
 
     public function testFirstAndLastReturnMatchesOrDefault(): void
@@ -206,7 +261,7 @@ final class ArrTest extends TestCase
 
     public function testArrayAccessOffsetExistsUsesIssetSemantics(): void
     {
-        $access = new class implements ArrayAccess {
+        $access = new class () implements ArrayAccess {
             public function offsetExists(mixed $offset): bool
             {
                 return isset($this->storage[$this->key($offset)]);

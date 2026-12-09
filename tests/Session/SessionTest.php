@@ -127,9 +127,95 @@ final class SessionTest extends TestCase
         new Session(cookieOptions: ['samesite' => 'None', 'secure' => false]);
     }
 
+    public function testCookieOptionsValidateTypesAndSupportedValues(): void
+    {
+        $session = new Session(autoStart: false);
+        $invalidOptions = [
+            ['samesite' => 'Invalid'],
+            ['secure' => 1],
+            ['lifetime' => -1],
+            ['lifetime' => '10'],
+            ['path' => 1],
+            ['domain' => false],
+            ['httponly' => 1],
+        ];
+
+        foreach ($invalidOptions as $options) {
+            try {
+                $session->start($options);
+                self::fail('Invalid cookie options must be rejected.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+
+        $hadHttps = array_key_exists('HTTPS', $_SERVER);
+        $previousHttps = $_SERVER['HTTPS'] ?? null;
+        try {
+            $_SERVER['HTTPS'] = 'off';
+            $session->start();
+            $parameters = session_get_cookie_params();
+            self::assertSame(0, $parameters['lifetime']);
+            self::assertSame('/', $parameters['path']);
+            self::assertSame('', $parameters['domain']);
+            self::assertFalse($parameters['secure']);
+            self::assertTrue($parameters['httponly']);
+            self::assertSame('Lax', $parameters['samesite']);
+            $session->close();
+
+            $_SERVER['HTTPS'] = 'OFF';
+            $session->start();
+            self::assertFalse(session_get_cookie_params()['secure']);
+            $session->close();
+        } finally {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $session->close();
+            }
+            if ($hadHttps) {
+                $_SERVER['HTTPS'] = $previousHttps;
+            } else {
+                unset($_SERVER['HTTPS']);
+            }
+        }
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testInstanceIsSharedAndStartIsIdempotent(): void
+    {
+        $session = Session::instance();
+        self::assertSame($session, Session::instance());
+
+        $session->start();
+        $session->start();
+        self::assertSame(PHP_SESSION_ACTIVE, session_status());
+
+        $session->destroy();
+    }
+
+    public function testDestroyWorksWhenCookieManagementIsDisabled(): void
+    {
+        $previous = ini_get('session.use_cookies');
+        self::assertNotFalse($previous);
+        self::assertSame($previous, ini_set('session.use_cookies', '0'));
+
+        try {
+            $this->session->start();
+            $this->session->set('temporary', 'value');
+            $this->session->destroy();
+
+            self::assertSame(PHP_SESSION_NONE, session_status());
+        } finally {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $this->session->destroy();
+            }
+            ini_set('session.use_cookies', $previous);
+        }
+    }
+
     public function testCloseIsSafeWithoutAnActiveSession(): void
     {
-        (new Session())->close();
+        $this->session->close();
         self::assertSame(PHP_SESSION_NONE, session_status());
     }
 

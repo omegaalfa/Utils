@@ -9,6 +9,52 @@ use Omegaalfa\Utils\Stream\Stream;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+final class PartialWriteStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    public static string $written = '';
+
+    public static int $writeCalls = 0;
+
+    public static bool $stopAfterPartialWrite = false;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_write(string $data): int
+    {
+        self::$writeCalls++;
+        if (self::$stopAfterPartialWrite) {
+            self::$stopAfterPartialWrite = false;
+            return 0;
+        }
+        if (self::$writeCalls > 6) {
+            return 0;
+        }
+
+        self::$stopAfterPartialWrite = true;
+        $chunk = substr($data, 0, 2);
+        self::$written .= $chunk;
+
+        return strlen($chunk);
+    }
+
+    public function stream_eof(): bool
+    {
+        return true;
+    }
+
+    /** @return array<string, int> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
 final class StreamTest extends TestCase
 {
     public function testDefaultTemporaryStreamCanBeWrittenAndRead(): void
@@ -34,6 +80,9 @@ final class StreamTest extends TestCase
         self::assertSame('complete content', (string) $stream);
         $stream->close();
         self::assertSame('', (string) $stream);
+
+        $writeOnly = new Stream(fopen('php://output', 'wb'));
+        self::assertSame('', (string) $writeOnly);
     }
 
     public function testWrapsAnExistingResourceWithoutCopyingIt(): void
@@ -135,6 +184,17 @@ final class StreamTest extends TestCase
         self::assertSame(3, $stream->countLines());
     }
 
+    public function testLinesCanContinueFromTheCurrentPositionAndMetadataCanBeSelected(): void
+    {
+        $stream = $this->streamContaining("first\nsecond\n");
+        self::assertSame('f', $stream->read(1));
+
+        self::assertSame(["irst\n", "second\n"], iterator_to_array($stream->lines(rewind: false)));
+        self::assertSame('w+b', $stream->getMetadata('mode'));
+        self::assertNull($stream->getMetadata('unknown'));
+        self::assertIsArray($stream->getMetadata());
+    }
+
     public function testParsesCsvLazily(): void
     {
         $stream = $this->streamContaining("name,active\nOmega,true\n");
@@ -151,6 +211,28 @@ final class StreamTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         iterator_to_array($stream->csvRows(separator: '::'));
+    }
+
+    public function testCsvRowsAcceptsAnEmptyEscapeAndRewindsByDefault(): void
+    {
+        $stream = $this->streamContaining("name,value\nOmega,one\n");
+        $stream->read(3);
+
+        self::assertSame(
+            [['name', 'value'], ['Omega', 'one']],
+            iterator_to_array($stream->csvRows(escape: '')),
+        );
+    }
+
+    public function testCsvRowsCanContinueFromTheCurrentPosition(): void
+    {
+        $stream = $this->streamContaining("name,value\nOmega,one\n");
+        $stream->read(strlen("name,value\n"));
+
+        self::assertSame(
+            [['Omega', 'one']],
+            iterator_to_array($stream->csvRows(rewind: false)),
+        );
     }
 
     public function testSeekRejectsNonSeekableStream(): void
@@ -195,6 +277,66 @@ final class StreamTest extends TestCase
         $target = new Stream();
 
         self::assertSame(10, $source->copyTo($target, bufferSize: 3));
+    }
+
+    public function testCopyToCompletesPartialDestinationWrites(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-partial', PartialWriteStreamWrapper::class));
+        PartialWriteStreamWrapper::$written = '';
+        PartialWriteStreamWrapper::$writeCalls = 0;
+        PartialWriteStreamWrapper::$stopAfterPartialWrite = false;
+
+        try {
+            $source = $this->streamContaining('abcdef');
+            $target = new Stream('omega-partial://destination', 'w+b');
+
+            self::assertSame(6, $source->copyTo($target, bufferSize: 6));
+            self::assertSame('abcdef', PartialWriteStreamWrapper::$written);
+            self::assertSame(5, PartialWriteStreamWrapper::$writeCalls);
+            $target->close();
+        } finally {
+            stream_wrapper_unregister('omega-partial');
+        }
+    }
+
+    public function testCopyToAtEofWritesNothingAndRequiresReadableSource(): void
+    {
+        $source = $this->streamContaining('data');
+        $source->getContents();
+        $target = new Stream();
+        self::assertSame(0, $source->copyTo($target));
+
+        $writeOnly = new Stream(fopen('php://output', 'wb'));
+        $this->expectException(RuntimeException::class);
+        $writeOnly->copyTo(new Stream());
+    }
+
+    public function testReadRejectsUnreadableStream(): void
+    {
+        $writeOnly = new Stream(fopen('php://output', 'wb'));
+
+        $this->expectException(RuntimeException::class);
+        $writeOnly->read(1);
+    }
+
+    public function testContentAndIteratorsRejectUnreadableStreams(): void
+    {
+        $writeOnly = new Stream(fopen('php://output', 'wb'));
+
+        foreach (
+            [
+                static fn () => $writeOnly->getContents(),
+                static fn () => iterator_to_array($writeOnly->lines()),
+                static fn () => iterator_to_array($writeOnly->csvRows()),
+            ] as $read
+        ) {
+            try {
+                $read();
+                self::fail('Unreadable streams must reject content operations.');
+            } catch (RuntimeException) {
+                self::addToAssertionCount(1);
+            }
+        }
     }
 
     public function testCopyToRejectsInvalidConfigurations(): void

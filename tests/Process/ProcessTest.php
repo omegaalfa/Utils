@@ -9,6 +9,7 @@ use Omegaalfa\Utils\Process\Process;
 use Omegaalfa\Utils\Process\ProcessResult;
 use Omegaalfa\Utils\Process\ProcessTimedOutException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class ProcessTest extends TestCase
 {
@@ -147,6 +148,24 @@ final class ProcessTest extends TestCase
                 self::addToAssertionCount(1);
             }
         }
+    }
+
+    public function testRejectsInvalidOutputLimit(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Process::run([PHP_BINARY, '-v'], maxOutputBytes: 0);
+    }
+
+    public function testStopsWhenAStreamExceedsTheConfiguredOutputLimit(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('output exceeded the limit');
+
+        Process::run([
+            PHP_BINARY,
+            '-r',
+            'while (true) { fwrite(STDOUT, str_repeat("O", 8192)); usleep(1000); }',
+        ], maxOutputBytes: 1024);
     }
 
     public function testTemporaryOutputFilesAreRemoved(): void

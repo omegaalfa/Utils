@@ -81,6 +81,58 @@ final class FilesystemTest extends TestCase
         self::assertFalse($this->filesystem->exists('source.txt'));
     }
 
+    public function testMovesDirectoriesAndRejectsReplacingADirectory(): void
+    {
+        $this->filesystem->write('source/nested/file.txt', 'payload');
+        $this->filesystem->move('source', 'archive');
+
+        self::assertFalse($this->filesystem->exists('source'));
+        self::assertSame('payload', $this->filesystem->read('archive/nested/file.txt'));
+
+        $this->filesystem->write('file.txt', 'payload');
+        $this->filesystem->createDirectory('directory');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Overwrite move supports files only.');
+        $this->filesystem->move('file.txt', 'directory', overwrite: true);
+    }
+
+    public function testCopyPreservesSourcePermissions(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Permission bits differ on Windows.');
+        }
+
+        $this->filesystem->write('source.txt', 'payload', 0600);
+        $this->filesystem->copy('source.txt', 'copy.txt');
+
+        self::assertSame(0600, $this->filesystem->permissions('copy.txt'));
+    }
+
+    public function testCopyThroughAnInRootSymlinkAndMoveOverwriteRules(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Symbolic link setup differs on Windows.');
+        }
+
+        $this->filesystem->write('source.txt', 'replacement');
+        $this->filesystem->write('target.txt', 'original');
+        symlink($this->root . '/target.txt', $this->root . '/target-alias.txt');
+
+        $this->filesystem->copy('source.txt', 'target-alias.txt', overwrite: true);
+        self::assertSame('replacement', $this->filesystem->read('target.txt'));
+        self::assertTrue(is_link($this->root . '/target-alias.txt'));
+
+        try {
+            $this->filesystem->move('source.txt', 'target.txt');
+            self::fail('Move must not overwrite an existing destination by default.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('Destination already exists', $exception->getMessage());
+        }
+
+        self::assertSame('replacement', $this->filesystem->read('source.txt'));
+    }
+
     public function testOverwriteMustBeExplicit(): void
     {
         $this->filesystem->write('first.txt', 'first');
@@ -137,6 +189,28 @@ final class FilesystemTest extends TestCase
         $stream->rewind();
         self::assertSame('streamed', $stream->getContents());
         $stream->close();
+    }
+
+    public function testStreamSupportsAppendExclusiveCreateAndUpdateModes(): void
+    {
+        $this->filesystem->write('append.txt', 'old');
+        $append = $this->filesystem->stream('append.txt', 'ab');
+        $append->write('-new');
+        $append->close();
+        self::assertSame('old-new', $this->filesystem->read('append.txt'));
+
+        foreach (['exclusive.txt' => 'x+b', 'create.txt' => 'c+b'] as $path => $mode) {
+            $stream = $this->filesystem->stream($path, $mode);
+            $stream->write('created');
+            $stream->close();
+            self::assertSame('created', $this->filesystem->read($path));
+        }
+
+        $this->filesystem->write('update.txt', 'before');
+        $update = $this->filesystem->stream('update.txt', 'r+b');
+        $update->write('after!');
+        $update->close();
+        self::assertSame('after!', $this->filesystem->read('update.txt'));
     }
 
     public function testRejectsTraversalAbsolutePathsAndNulBytes(): void
@@ -309,6 +383,98 @@ final class FilesystemTest extends TestCase
         $this->filesystem->find('*.txt', ['not-callable']);
     }
 
+    public function testFindRejectsNulAndAcceptsMultipleFilters(): void
+    {
+        $this->filesystem->write('alpha.txt', 'alpha');
+        $this->filesystem->write('beta.txt', 'beta');
+
+        self::assertSame(
+            ['alpha.txt'],
+            $this->filesystem->find('*.txt', [
+                static fn (\SplFileInfo $file): bool => str_starts_with($file->getFilename(), 'a'),
+                static fn (\SplFileInfo $file): bool => $file->getSize() > 0,
+            ]),
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->filesystem->find("*.txt\0");
+    }
+
+    public function testRejectsDirectoryReadsAndFileListings(): void
+    {
+        $this->filesystem->createDirectory('directory');
+
+        try {
+            $this->filesystem->read('directory');
+            self::fail('Directories are not readable files.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('not a readable file', $exception->getMessage());
+        }
+
+        $this->expectException(RuntimeException::class);
+        $this->filesystem->files('missing-directory');
+    }
+
+    public function testFilesystemRejectsFailedDirectoryAndAtomicWriteOperations(): void
+    {
+        $this->filesystem->write('regular-file', 'data');
+
+        try {
+            $this->filesystem->createDirectory('regular-file/child');
+            self::fail('A file cannot be used as a parent directory.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('Unable to create directory', $exception->getMessage());
+        }
+
+        $this->filesystem->createDirectory('existing-directory');
+        try {
+            $this->filesystem->write('existing-directory', 'data');
+            self::fail('An atomic file write cannot replace a directory.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('atomically replace file', $exception->getMessage());
+        }
+    }
+
+    public function testRejectsBrokenSymlinkDestinationsAndReportsLinksAsExisting(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Symbolic link setup differs on Windows.');
+        }
+
+        symlink($this->root . '/missing-target', $this->root . '/broken-link');
+        self::assertTrue($this->filesystem->exists('broken-link'));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('unresolvable symbolic link');
+        $this->filesystem->write('broken-link', 'data');
+    }
+
+    public function testCopyRequiresAFileAndExplicitOverwrite(): void
+    {
+        $this->filesystem->createDirectory('directory');
+        try {
+            $this->filesystem->copy('directory', 'copy');
+            self::fail('Directories cannot be copied as files.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('Source is not a file', $exception->getMessage());
+        }
+
+        $this->filesystem->write('source.txt', 'source');
+        $this->filesystem->write('target.txt', 'target');
+
+        $this->expectException(RuntimeException::class);
+        $this->filesystem->copy('source.txt', 'target.txt');
+    }
+
+    public function testCopyingAFileOntoItselfReportsTheUnderlyingFailure(): void
+    {
+        $this->filesystem->write('same.txt', 'preserve');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unable to copy same.txt to same.txt.');
+        $this->filesystem->copy('same.txt', 'same.txt', overwrite: true);
+    }
+
     public function testDeleteRecursiveHandlesFilesAndDirectories(): void
     {
         $this->filesystem->write('file.txt', 'data');
@@ -373,5 +539,18 @@ final class FilesystemTest extends TestCase
             unlink($outside . '/keep.txt');
             rmdir($outside);
         }
+    }
+
+    public function testCreateDirectoryIsIdempotentAndStreamsCanAppend(): void
+    {
+        $this->filesystem->createDirectory('nested');
+        $this->filesystem->createDirectory('nested');
+
+        $this->filesystem->write('nested/value.txt', 'first');
+        $stream = $this->filesystem->stream('nested/value.txt', 'ab');
+        $stream->write('-second');
+        $stream->close();
+
+        self::assertSame('first-second', $this->filesystem->read('nested/value.txt'));
     }
 }

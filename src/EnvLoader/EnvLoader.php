@@ -34,8 +34,7 @@ final class EnvLoader
         bool    $required = false,
         bool    $overwrite = false,
         bool    $strictPermissions = false,
-    ): void
-    {
+    ): void {
         $envPath = self::resolvePath($path);
 
         if (!file_exists($envPath)) {

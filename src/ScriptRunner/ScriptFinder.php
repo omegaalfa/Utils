@@ -66,7 +66,7 @@ final readonly class ScriptFinder
 
         usort(
             $roots,
-            static fn(array $left, array $right): int => strnatcasecmp($left['name'], $right['name']),
+            static fn (array $left, array $right): int => strnatcasecmp($left['name'], $right['name']),
         );
 
         return $roots;
@@ -107,11 +107,11 @@ final readonly class ScriptFinder
 
         usort(
             $directories,
-            static fn(array $left, array $right): int => strnatcasecmp($left['name'], $right['name']),
+            static fn (array $left, array $right): int => strnatcasecmp($left['name'], $right['name']),
         );
         usort(
             $scripts,
-            static fn(Script $left, Script $right): int => strnatcasecmp($left->name(), $right->name()),
+            static fn (Script $left, Script $right): int => strnatcasecmp($left->name(), $right->name()),
         );
 
         return ['directories' => $directories, 'scripts' => $scripts];

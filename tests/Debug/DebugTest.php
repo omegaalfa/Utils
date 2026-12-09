@@ -72,10 +72,47 @@ final class DebugTest extends TestCase
         self::assertStringNotContainsString("\033[", $output);
     }
 
+    public function testUsesPlainOutputWhenNoColorPreferenceIsSet(): void
+    {
+        putenv('OMEGA_DEBUG_COLORS');
+        putenv('NO_COLOR');
+
+        ob_start();
+        Debug::dump('plain');
+        $output = ob_get_clean();
+
+        self::assertIsString($output);
+        self::assertStringNotContainsString("\033[", $output);
+    }
+
     public function testDumpWithNoValuesProducesNoOutput(): void
     {
         self::expectOutputString('');
         Debug::dump();
+    }
+
+    public function testDumpAndDdTerminateTheChildProcessWithFailureStatus(): void
+    {
+        $autoload = dirname(__DIR__, 2) . '/vendor/autoload.php';
+        $script = sprintf(
+            'require %s; \\Omegaalfa\\Utils\\Debug\\Debug::dd("stop here");',
+            var_export($autoload, true),
+        );
+        $process = proc_open(
+            [PHP_BINARY, '-r', $script],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        self::assertIsResource($process);
+
+        $stdout = stream_get_contents($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        self::assertSame(1, proc_close($process), is_string($stderr) ? $stderr : '');
+        self::assertIsString($stdout);
+        self::assertStringContainsString('stop here', $stdout);
     }
 
     public function testOptionalGlobalHelpersAndNeverContractAreAvailable(): void
@@ -83,6 +120,11 @@ final class DebugTest extends TestCase
         self::assertTrue(function_exists('dump_debug'));
         self::assertTrue(function_exists('ss'));
         self::assertTrue(function_exists('dd'));
+        ob_start();
+        dump_debug('helper');
+        $output = ob_get_clean();
+        self::assertIsString($output);
+        self::assertStringContainsString('helper', $output);
         self::assertSame('never', (string) (new ReflectionFunction('dd'))->getReturnType());
         self::assertSame(
             'never',

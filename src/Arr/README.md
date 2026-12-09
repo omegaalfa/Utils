@@ -1,4 +1,8 @@
+<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+
 # Arr
+
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
 
 > Acesso e transformação de arrays com notação em ponto e sem efeitos colaterais.
 
@@ -91,7 +95,7 @@ $nested = Arr::undot($flat);
 | `Arr::set(array $array, string\|int $key, mixed $value)` | `array` | Cria níveis intermediários; nunca muta a entrada. |
 | `Arr::forget(array $array, string\|int ...$keys)` | `array` | Remove cada caminho; ausentes são ignorados. |
 | `Arr::pluck(array $array, string\|int $key, mixed $default = null)` | `array` | Preserva as chaves originais. |
-| `Arr::groupBy(array $array, string\|int\|callable $by)` | `array` | Chave precisa ser `string\|int`; caminho ausente lança `InvalidArgumentException`. |
+| `Arr::groupBy(array $array, string\|int\|callable $by)` | `array` | Strings e inteiros são sempre caminhos; callbacks devem ser callables não-string (por exemplo, `Closure`). Caminho ausente lança `InvalidArgumentException`. |
 | `Arr::only(array $array, array $keys)` | `array` | Reconstrói a estrutura aninhada dos caminhos pedidos. |
 | `Arr::dot(array $array)` | `array` | Arrays vazios são folhas; round-trip não é estável para chaves contendo `.`. |
 | `Arr::undot(array $array)` | `array` | Expande chaves em ponto de volta para arrays. |

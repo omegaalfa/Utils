@@ -15,23 +15,53 @@ use ReflectionException;
 use RuntimeException;
 use stdClass;
 
-interface TestContract {}
-trait TestTrait {}
-final class TestTraitConsumer { use TestTrait; }
-enum TestEnum { case Value; }
-abstract class AbstractFixture {}
+interface TestContract
+{
+}
+trait TestTrait
+{
+}
+final class TestTraitConsumer
+{
+    use TestTrait;
+}
+enum TestEnum
+{
+    case Value;
+}
+abstract class AbstractFixture
+{
+}
 
 class ServiceFixture
 {
-    public function __construct(public string $value = 'default') {}
-    public function value(): string { return $this->value; }
+    public function __construct(public string $value = 'default')
+    {
+    }
+    public function value(): string
+    {
+        return $this->value;
+    }
 }
 
-class CompatibleChild extends ServiceFixture {}
-class ChildWithProperty extends ServiceFixture { public int $extra = 1; }
+class CompatibleChild extends ServiceFixture
+{
+}
+class ChildWithProperty extends ServiceFixture
+{
+    public int $extra = 1;
+}
 /** @extends ArrayObject<array-key, mixed> */
-final class InternalChild extends ArrayObject {}
-final class StatelessFixture { public function ping(): string { return 'pong'; } }
+final class InternalChild extends ArrayObject
+{
+}
+final class StatelessFixture
+{
+    public function ping(): string
+    {
+        return 'pong';
+    }
+}
 
 final class LazyObjectTest extends TestCase
 {
@@ -136,7 +166,9 @@ final class LazyObjectTest extends TestCase
     public function testGhostAcceptsObjectAsTypeAndSupportsPropertyWrite(): void
     {
         $type = new ServiceFixture('type only');
-        $ghost = LazyObject::ghost($type, static function (ServiceFixture $object): void { $object->__construct('initial'); });
+        $ghost = LazyObject::ghost($type, static function (ServiceFixture $object): void {
+            $object->__construct('initial');
+        });
         $ghost->value = 'written';
 
         self::assertNotSame($type, $ghost);
@@ -169,12 +201,18 @@ final class LazyObjectTest extends TestCase
     {
         $attempts = 0;
         $ghost = LazyObject::ghost(ServiceFixture::class, static function (ServiceFixture $object) use (&$attempts): void {
-            if (++$attempts === 1) { throw new RuntimeException('temporary'); }
+            if (++$attempts === 1) {
+                throw new RuntimeException('temporary');
+            }
             $object->__construct('recovered');
         });
 
-        try { self::consume($ghost->value); self::fail('Expected initializer failure.'); }
-        catch (RuntimeException $error) { self::assertSame('temporary', $error->getMessage()); }
+        try {
+            self::consume($ghost->value);
+            self::fail('Expected initializer failure.');
+        } catch (RuntimeException $error) {
+            self::assertSame('temporary', $error->getMessage());
+        }
 
         self::assertSame('recovered', $ghost->value);
         self::assertSame(2, $attempts);
@@ -186,7 +224,8 @@ final class LazyObjectTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($fragment);
         /** @phpstan-ignore argument.type */
-        LazyObject::ghost($class, static function (object $object): void {});
+        LazyObject::ghost($class, static function (object $object): void {
+        });
     }
 
     /** @return iterable<string, array{class-string, string}> */
@@ -216,7 +255,8 @@ final class LazyObjectTest extends TestCase
     {
         $this->expectException(Error::class);
         /** @phpstan-ignore argument.type */
-        LazyObject::ghost($class, static function (object $object): void {});
+        LazyObject::ghost($class, static function (object $object): void {
+        });
     }
 
     /** @return iterable<string, array{class-string}> */
@@ -229,9 +269,13 @@ final class LazyObjectTest extends TestCase
     public function testStdClassAndStatelessClassAreNormalObjects(): void
     {
         $stdCalls = 0;
-        $standard = LazyObject::ghost(stdClass::class, static function (stdClass $object) use (&$stdCalls): void { ++$stdCalls; });
+        $standard = LazyObject::ghost(stdClass::class, static function (stdClass $object) use (&$stdCalls): void {
+            ++$stdCalls;
+        });
         $statelessCalls = 0;
-        $stateless = LazyObject::ghost(StatelessFixture::class, static function (StatelessFixture $object) use (&$statelessCalls): void { ++$statelessCalls; });
+        $stateless = LazyObject::ghost(StatelessFixture::class, static function (StatelessFixture $object) use (&$statelessCalls): void {
+            ++$statelessCalls;
+        });
 
         self::assertFalse((new ReflectionClass(stdClass::class))->isUninitializedLazyObject($standard));
         self::assertFalse((new ReflectionClass(StatelessFixture::class))->isUninitializedLazyObject($stateless));
@@ -250,7 +294,8 @@ final class LazyObjectTest extends TestCase
         }
 
         $this->expectException(ReflectionException::class);
-        LazyObject::ghost(ServiceFixture::class, static function (ServiceFixture $object): void {}, ReflectionClass::SKIP_DESTRUCTOR);
+        LazyObject::ghost(ServiceFixture::class, static function (ServiceFixture $object): void {
+        }, ReflectionClass::SKIP_DESTRUCTOR);
     }
 
     public function testSkipInitializationOnSerializeIsForwardedForProxyAndGhost(): void

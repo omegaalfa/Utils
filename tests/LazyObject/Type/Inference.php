@@ -14,7 +14,9 @@ $proxy = LazyObject::proxy(
 );
 $ghost = LazyObject::ghost(
     TypeService::class,
-    static function (TypeService $object): void { $object->value = 'ready'; },
+    static function (TypeService $object): void {
+        $object->value = 'ready';
+    },
 );
 
 assertType(TypeService::class, $proxy);

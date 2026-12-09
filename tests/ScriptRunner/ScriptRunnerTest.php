@@ -96,6 +96,38 @@ final class ScriptRunnerTest extends TestCase
         self::assertSame([['name' => 'scripts', 'path' => $root]], $roots);
     }
 
+    public function testFinderDeduplicatesCanonicalRootsAndRejectsInvalidRootInputs(): void
+    {
+        $root = $this->path('scripts');
+        mkdir($root);
+        $finder = new ScriptFinder([$root, $root . '/.']);
+
+        self::assertSame([$root], $finder->allowedDirectories());
+
+        foreach ([[], [''], ["bad\0directory"]] as $directories) {
+            try {
+                new ScriptFinder($directories);
+                self::fail('Invalid script root configuration must be rejected.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testFinderIgnoresHiddenScriptsAndRejectsMissingEntryDirectories(): void
+    {
+        $root = $this->path('hidden-only');
+        mkdir($root);
+        file_put_contents($root . '/.hidden.php', '<?php');
+        $finder = new ScriptFinder([$root]);
+
+        self::assertFalse($finder->hasScripts());
+        self::assertSame([], $finder->entries($root)['scripts']);
+
+        $this->expectException(RuntimeException::class);
+        $finder->entries($this->path('missing'));
+    }
+
     public function testFinderRejectsDirectoryOutsideRootAndSimilarPrefix(): void
     {
         $root = $this->path('root');
@@ -186,6 +218,20 @@ final class ScriptRunnerTest extends TestCase
         (new ScriptExecutor([$this->temporaryDirectory]))->execute($script);
     }
 
+    public function testReplacedRegularScriptIsRejectedByFileIdentity(): void
+    {
+        $path = $this->path('replaced.php');
+        file_put_contents($path, '<?php echo "original";');
+        $script = new Script($path, 'replaced.php');
+        $replacement = $this->path('replacement.php');
+        file_put_contents($replacement, '<?php echo "replacement";');
+        self::assertTrue(rename($replacement, $path));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('replaced before execution');
+        (new ScriptExecutor([$this->temporaryDirectory]))->execute($script);
+    }
+
     public function testRemovedScriptIsRejected(): void
     {
         $path = $this->path('removed.php');
@@ -225,6 +271,52 @@ final class ScriptRunnerTest extends TestCase
         self::assertSame(0, (new TerminalMenu($terminal))->choose('Menu', [], 'Exit'));
     }
 
+    public function testTerminalValidatesStreamsAndReportsClosedResources(): void
+    {
+        $input = fopen('php://memory', 'r+');
+        $output = fopen('php://memory', 'r+');
+        $error = fopen('php://memory', 'r+');
+        self::assertIsResource($input);
+        self::assertIsResource($output);
+        self::assertIsResource($error);
+
+        foreach (
+            [
+                // @phpstan-ignore argument.type
+                fn () => new Terminal($this->invalidStream(), $output, $error),
+                fn () => new Terminal($input, $this->invalidStream(), $error),
+                fn () => new Terminal($input, $output, $this->invalidStream()),
+            ] as $invalid
+        ) {
+            try {
+                $invalid();
+                self::fail('Each terminal stream must be a resource.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+
+        $terminal = new Terminal($input, $output, $error);
+        fclose($input);
+        fclose($output);
+        fclose($error);
+
+        foreach (
+            [
+                static fn () => $terminal->read(),
+                static fn () => $terminal->write('text'),
+                static fn () => $terminal->error('text'),
+            ] as $operation
+        ) {
+            try {
+                $operation();
+                self::fail('Closed terminal streams must report an error.');
+            } catch (RuntimeException) {
+                self::addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testRunnerNavigatesExecutesAndAllowsRerun(): void
     {
         file_put_contents($this->path('hello.php'), '<?php echo "hello runner";');
@@ -239,6 +331,35 @@ final class ScriptRunnerTest extends TestCase
         self::assertSame('', $this->contents($error));
     }
 
+    public function testRunnerNavigatesBackFromNestedDirectoriesAndDisplaysStderr(): void
+    {
+        mkdir($this->path('nested'));
+        file_put_contents(
+            $this->path('nested/fails.php'),
+            '<?php fwrite(STDOUT, "out"); fwrite(STDERR, "problem\n"); exit(4);',
+        );
+        [$terminal, $output, $error] = $this->terminal("1\n1\n1\n2\n0\n0\n0\n");
+
+        (new ScriptRunner([$this->temporaryDirectory], PHP_BINARY, $terminal))->run();
+
+        self::assertStringContainsString('nested/', $this->contents($output));
+        self::assertStringContainsString('out' . PHP_EOL, $this->contents($output));
+        self::assertStringContainsString('Exit Code: 4', $this->contents($output));
+        self::assertStringContainsString('problem' . PHP_EOL, $this->contents($error));
+    }
+
+    public function testScriptRunnerSkipsInvalidMenuChoicesAndHandlesEmptyNestedDirectories(): void
+    {
+        mkdir($this->path('empty'));
+        file_put_contents($this->path('root.php'), '<?php echo "root";');
+        [$terminal, $output] = $this->terminal("invalid\n1\n1\n0\n0\n0\n");
+
+        (new ScriptRunner([$this->temporaryDirectory], PHP_BINARY, $terminal))->run();
+
+        self::assertStringContainsString('Opcao invalida', $this->contents($output));
+        self::assertStringContainsString('Nenhum script PHP encontrado', $this->contents($output));
+    }
+
     public function testRunnerReportsEmptyRootAndConfigurationErrors(): void
     {
         [$terminal, $output] = $this->terminal('');
@@ -248,6 +369,67 @@ final class ScriptRunnerTest extends TestCase
         [$terminal, , $error] = $this->terminal('');
         (new ScriptRunner([$this->path('missing')], PHP_BINARY, $terminal))->run();
         self::assertStringContainsString('Erro:', $this->contents($error));
+    }
+
+    public function testRunnerReportsProcessStartFailures(): void
+    {
+        file_put_contents($this->path('hello.php'), '<?php echo "hello";');
+        [$terminal, , $error] = $this->terminal("1\n1\n0\n0\n");
+
+        (new ScriptRunner([$this->temporaryDirectory], $this->path('missing-php'), $terminal))->run();
+
+        self::assertStringContainsString('Falha ao executar PHP: Unable to start PHP process', $this->contents($error));
+    }
+
+    public function testScriptAndExecutorRejectInvalidConfiguration(): void
+    {
+        try {
+            new Script('', 'name.php');
+            self::fail('An empty script path must be rejected.');
+        } catch (InvalidArgumentException) {
+            self::addToAssertionCount(1);
+        }
+
+        try {
+            new ScriptExecutor([], PHP_BINARY);
+            self::fail('At least one execution root is required.');
+        } catch (InvalidArgumentException) {
+            self::addToAssertionCount(1);
+        }
+
+        $this->expectException(InvalidArgumentException::class);
+        new ScriptExecutor([$this->temporaryDirectory], "bad\0binary");
+    }
+
+    public function testScriptAndExecutorRejectMissingPathsAndSymbolicRoots(): void
+    {
+        try {
+            new ScriptExecutor([$this->path('missing')]);
+            self::fail('A missing allowed directory must be rejected.');
+        } catch (InvalidArgumentException) {
+            self::addToAssertionCount(1);
+        }
+
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Symbolic link setup differs on Windows.');
+        }
+
+        $scriptPath = $this->path('valid.php');
+        $linkPath = $this->path('script-link.php');
+        file_put_contents($scriptPath, '<?php');
+        symlink($scriptPath, $linkPath);
+
+        try {
+            new Script($linkPath, 'script-link.php');
+            self::fail('A symbolic link cannot be selected as a script.');
+        } catch (InvalidArgumentException) {
+            self::addToAssertionCount(1);
+        }
+
+        $directoryLink = $this->path('directory-link');
+        symlink($this->temporaryDirectory, $directoryLink);
+        $this->expectException(InvalidArgumentException::class);
+        new ScriptExecutor([$directoryLink]);
     }
 
     /** @return array{Terminal, resource, resource} */
@@ -288,6 +470,11 @@ final class ScriptRunnerTest extends TestCase
     private function path(string $name): string
     {
         return $this->temporaryDirectory . DIRECTORY_SEPARATOR . $name;
+    }
+
+    private function invalidStream(): mixed
+    {
+        return new \stdClass();
     }
 
     private function remove(string $path): void

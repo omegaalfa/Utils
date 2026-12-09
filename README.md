@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%">
+
 # Omegaalfa Utils
 
 **Utilitários PHP pequenos, tipados e sem dependências de runtime.**
@@ -15,7 +17,7 @@ Um ecossistema modular para scripts, aplicações CLI e microsserviços.
 
 ## Visão geral
 
-O Omegaalfa Utils reúne componentes independentes para problemas recorrentes de infraestrutura PHP. O projeto prioriza APIs pequenas, comportamento explícito e baixo custo de adoção.
+O Omegaalfa Utils reúne 21 componentes independentes para problemas recorrentes de infraestrutura PHP — de leitura de arrays e JSON até execução de processos, rate limiting e hashing seguro. O projeto prioriza APIs pequenas, comportamento explícito e baixo custo de adoção.
 
 Cada módulo possui responsabilidade e documentação próprias. Você pode usar somente as APIs necessárias; nenhum framework, container ou ciclo de vida global é imposto pelo pacote.
 
@@ -101,6 +103,7 @@ Os requisitos de ambiente são compartilhados enquanto os módulos estiverem no 
 - tipos estritos e PHP moderno;
 - namespaces PSR-4 sob `Omegaalfa\Utils`;
 - falhas explícitas por exceptions;
+- segurança por contrato: comandos sem shell, comparações em tempo constante e locks por arquivo;
 - processamento incremental quando aplicável;
 - ausência de integração obrigatória com frameworks;
 - testes automatizados e PHPStan no nível máximo.

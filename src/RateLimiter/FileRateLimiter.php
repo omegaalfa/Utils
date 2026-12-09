@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Omegaalfa\Utils\RateLimiter;
 
 use InvalidArgumentException;
+use JsonException;
 use RuntimeException;
 
 /**
@@ -171,7 +172,11 @@ final class FileRateLimiter
                 throw new RuntimeException("Unable to read rate limiter file for key: {$key}");
             }
 
-            $decoded = $raw === '' ? [] : json_decode($raw, true);
+            try {
+                $decoded = $raw === '' ? [] : json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                throw new RuntimeException("Unable to decode rate limiter file for key: {$key}", 0, $exception);
+            }
             $hits = is_array($decoded) ? self::timestamps($decoded) : [];
 
             [$hits, $result] = $operation($hits);

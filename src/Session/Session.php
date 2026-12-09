@@ -42,7 +42,10 @@ final class Session
         if (headers_sent($file, $line)) {
             throw new RuntimeException("Cannot start session after headers were sent at {$file}:{$line}.");
         }
-        session_set_cookie_params($this->cookieOptions($cookieOptions));
+        $options = $this->cookieOptions($cookieOptions);
+        if ((bool) ini_get('session.use_cookies')) {
+            session_set_cookie_params($options);
+        }
         if (!session_start()) {
             throw new RuntimeException('Unable to start PHP session.');
         }

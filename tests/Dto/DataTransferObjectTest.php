@@ -32,6 +32,16 @@ final readonly class CredentialsData extends DataTransferObject
     }
 }
 
+final readonly class PartiallyInitializedData extends DataTransferObject
+{
+    /** @phpstan-ignore property.uninitializedReadonly */
+    public string $optional;
+
+    public function __construct(public string $value)
+    {
+    }
+}
+
 final class DataTransferObjectTest extends TestCase
 {
     public function testCreatesTypedDtoNormally(): void
@@ -102,6 +112,11 @@ final class DataTransferObjectTest extends TestCase
         self::assertSame('other', $modified->name);
     }
 
+    public function testSkipsDeclaredPropertiesThatHaveNotBeenInitialized(): void
+    {
+        self::assertSame(['value' => 'present'], (new PartiallyInitializedData('present'))->toArray());
+    }
+
     public function testNativeConstructorEnforcesTypes(): void
     {
         $this->expectException(TypeError::class);
@@ -124,4 +139,5 @@ final class DataTransferObjectTest extends TestCase
             'unknown' => true,
         ]);
     }
+
 }

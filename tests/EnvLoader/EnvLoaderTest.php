@@ -58,6 +58,16 @@ final class EnvLoaderTest extends TestCase
         self::assertSame('a "quote" and \ slash', EnvLoader::get('ESCAPED'));
     }
 
+    public function testLoadsBomAndTrimsUnquotedValuesAndComments(): void
+    {
+        $file = $this->envFile("\xEF\xBB\xBF BOM_VALUE=  padded value  # comment\nHASH_VALUE=value#literal\n");
+
+        EnvLoader::load($file);
+
+        self::assertSame('padded value', EnvLoader::get('BOM_VALUE'));
+        self::assertSame('value#literal', EnvLoader::get('HASH_VALUE'));
+    }
+
     public function testUsesCurrentWorkingDirectoryByDefault(): void
     {
         $this->envFile('DEFAULT_PATH_VALUE=loaded');
@@ -82,6 +92,30 @@ final class EnvLoaderTest extends TestCase
         $this->setEnvironment('OVERWRITTEN_VALUE', 'old');
         EnvLoader::load($this->envFile('OVERWRITTEN_VALUE=new'), overwrite: true);
         self::assertSame('new', EnvLoader::get('OVERWRITTEN_VALUE'));
+    }
+
+    public function testLoadingTheSameCanonicalFileTwiceDoesNotReapplyChanges(): void
+    {
+        $file = $this->envFile('CACHED_ENV_VALUE=first');
+        EnvLoader::load($file);
+        self::assertSame('first', EnvLoader::get('CACHED_ENV_VALUE'));
+
+        self::assertNotFalse(file_put_contents($file, 'CACHED_ENV_VALUE=second'));
+        EnvLoader::load($file, overwrite: true);
+
+        self::assertSame('first', EnvLoader::get('CACHED_ENV_VALUE'));
+    }
+
+    public function testScalarBooleanValuesAreStringifiedConsistently(): void
+    {
+        $this->keys[] = 'BOOLEAN_FALSE_VALUE';
+        $_ENV['BOOLEAN_FALSE_VALUE'] = false;
+        $this->keys[] = 'BOOLEAN_TRUE_VALUE';
+        $_ENV['BOOLEAN_TRUE_VALUE'] = true;
+
+        self::assertTrue(EnvLoader::has('BOOLEAN_FALSE_VALUE'));
+        self::assertSame('0', EnvLoader::get('BOOLEAN_FALSE_VALUE'));
+        self::assertSame('1', EnvLoader::get('BOOLEAN_TRUE_VALUE'));
     }
 
     public function testMissingOptionalFileIsIgnored(): void
@@ -127,6 +161,27 @@ final class EnvLoaderTest extends TestCase
         self::assertSame(8080, EnvLoader::getInt('ABSENT_INTEGER', 8080));
         self::assertTrue(EnvLoader::getBool('ABSENT_BOOLEAN', true));
         self::assertSame('fallback', EnvLoader::get('ABSENT_STRING', 'fallback'));
+    }
+
+    #[DataProvider('booleanValues')]
+    public function testBooleanAccessorAcceptsDocumentedRepresentations(string $value, bool $expected): void
+    {
+        $this->setEnvironment('BOOLEAN_VARIANT', $value);
+
+        self::assertSame($expected, EnvLoader::getBool('BOOLEAN_VARIANT'));
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function booleanValues(): iterable
+    {
+        yield 'one' => ['1', true];
+        yield 'true case-insensitive' => ['TRUE', true];
+        yield 'yes' => ['yes', true];
+        yield 'on' => ['on', true];
+        yield 'zero' => ['0', false];
+        yield 'false case-insensitive' => ['FALSE', false];
+        yield 'no' => ['no', false];
+        yield 'off' => ['OFF', false];
     }
 
     public function testIntegerAccessorRejectsInvalidValue(): void
@@ -189,6 +244,16 @@ final class EnvLoaderTest extends TestCase
         EnvLoader::load($this->envFile(str_repeat('A', 1_048_577)));
     }
 
+    public function testAcceptsAFileExactlyAtTheSafetyLimit(): void
+    {
+        $prefix = 'MAX_SIZE_VALUE=';
+        $value = str_repeat('x', 1_048_576 - strlen($prefix));
+
+        EnvLoader::load($this->envFile($prefix . $value));
+
+        self::assertSame(strlen($value), strlen(EnvLoader::get('MAX_SIZE_VALUE') ?? ''));
+    }
+
     public function testStrictPermissionsRejectBroadUnixPermissions(): void
     {
         if (PHP_OS_FAMILY === 'Windows') {
@@ -199,6 +264,39 @@ final class EnvLoaderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('permissions are too broad');
         EnvLoader::load($file, strictPermissions: true);
+    }
+
+    public function testStrictPermissionsAcceptPrivateUnixFiles(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Unix file permissions are not available on Windows.');
+        }
+
+        $file = $this->envFile('PRIVATE_VALUE=secret');
+        self::assertTrue(chmod($file, 0600));
+
+        EnvLoader::load($file, strictPermissions: true);
+
+        self::assertSame('secret', EnvLoader::get('PRIVATE_VALUE'));
+    }
+
+    public function testIntegerAccessorRejectsTrailingNewlines(): void
+    {
+        $this->setEnvironment('TRAILING_NEWLINE_INTEGER', "12\n");
+
+        $this->expectException(InvalidArgumentException::class);
+        EnvLoader::getInt('TRAILING_NEWLINE_INTEGER');
+    }
+
+    public function testReadsProcessEnvironmentWhenSuperglobalsDoNotContainTheKey(): void
+    {
+        $key = 'OMEGA_UTILS_GETENV_ONLY';
+        $this->keys[] = $key;
+        unset($_ENV[$key], $_SERVER[$key]);
+        putenv($key . '=from-process');
+
+        self::assertTrue(EnvLoader::has($key));
+        self::assertSame('from-process', EnvLoader::get($key));
     }
 
     private function envFile(string $contents): string

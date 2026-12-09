@@ -30,6 +30,18 @@ final class IdentifierTest extends TestCase
         self::assertLessThan(0, strcmp($first, $second));
     }
 
+    public function testUuidRoundTripsTimestampBoundaries(): void
+    {
+        $maximum = 281_474_976_710_655;
+
+        self::assertSame(0, Uuid::timestamp(Uuid::v7(0)));
+        self::assertSame($maximum, Uuid::timestamp(Uuid::v7($maximum)));
+        self::assertStringStartsWith('000000000001', str_replace('-', '', Uuid::v7(1)));
+        self::assertStringStartsWith('ffffffffffff', str_replace('-', '', Uuid::v7($maximum)));
+        self::assertTrue(Uuid::isValid(strtoupper(Uuid::v7(0))));
+        self::assertFalse(Uuid::isValid('80000000-0000-7000-7000-000000000000'));
+    }
+
     public function testUuidRandomComponentsProduceUniqueValues(): void
     {
         self::assertNotSame(
@@ -69,6 +81,18 @@ final class IdentifierTest extends TestCase
 
         self::assertSame(1_700_000_000_000, Ulid::timestamp($first));
         self::assertLessThan(0, strcmp($first, $second));
+    }
+
+    public function testUlidRoundTripsTimestampBoundariesAndRejectsOverflowBits(): void
+    {
+        $maximum = 281_474_976_710_655;
+
+        self::assertSame(0, Ulid::timestamp(Ulid::generate(0)));
+        self::assertSame($maximum, Ulid::timestamp(Ulid::generate($maximum)));
+        self::assertStringStartsWith('0000000001', Ulid::generate(1));
+        self::assertStringStartsWith('7ZZZZZZZZZ', Ulid::generate($maximum));
+        self::assertFalse(Ulid::isValid('80000000000000000000000000'));
+        self::assertFalse(Ulid::isValid(Ulid::generate() . '0'));
     }
 
     public function testUlidRandomComponentsProduceUniqueValues(): void

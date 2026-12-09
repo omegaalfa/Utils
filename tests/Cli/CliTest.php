@@ -29,7 +29,9 @@ final class CliTest extends TestCase
         self::assertSame(['user@example.com', '--literal'], $input->arguments());
         self::assertSame('user@example.com', $input->argument(0));
         self::assertSame('fallback', $input->argument(99, 'fallback'));
+        self::assertSame('user@example.com', $input->argument(0, 'fallback'));
         self::assertSame('admin', $input->option('role'));
+        self::assertSame('admin', $input->option('role', 'fallback'));
         self::assertTrue($input->option('force'));
         self::assertTrue($input->option('v'));
         self::assertTrue($input->option('q'));
@@ -60,6 +62,36 @@ final class CliTest extends TestCase
         self::assertSame("Created wesley@example.com\n", stream_get_contents($stdout));
     }
 
+    public function testRunsCommandFromServerArgvWhenNoArgvIsPassed(): void
+    {
+        [$output, $stdout] = $this->cliOutput();
+        $application = new Application();
+        $application->command('cache:clear', '', static fn (): int => 0);
+        $previousArgv = $_SERVER['argv'] ?? null;
+
+        try {
+            $_SERVER['argv'] = ['console', 'cache:clear'];
+            self::assertSame(0, $application->run(output: $output));
+        } finally {
+            if ($previousArgv === null) {
+                unset($_SERVER['argv']);
+            } else {
+                $_SERVER['argv'] = $previousArgv;
+            }
+        }
+
+        self::assertSame('', $this->contents($stdout));
+    }
+
+    public function testRejectsDuplicateCommands(): void
+    {
+        $application = new Application();
+        $application->command('cache:clear', '', static fn (): int => 0);
+
+        $this->expectException(InvalidArgumentException::class);
+        $application->command('cache:clear', 'duplicate', static fn (): int => 0);
+    }
+
     public function testRendersCommandListAndHelp(): void
     {
         [$output, $stdout] = $this->cliOutput();
@@ -85,6 +117,43 @@ final class CliTest extends TestCase
         self::assertStringContainsString('Command not found: missing', stream_get_contents($stderr));
     }
 
+    public function testHelpAliasesWorkIndependentlyAndIncludeUsage(): void
+    {
+        foreach (['--help', '-h'] as $help) {
+            [$output, $stdout] = $this->cliOutput();
+            self::assertSame(0, (new Application())->run(['console', $help], $output));
+            self::assertStringContainsString('Usage: php console', $this->contents($stdout));
+        }
+
+        foreach (['--help', '-h'] as $help) {
+            [$output, $stdout] = $this->cliOutput();
+            $application = new Application();
+            $application->command('job:run', 'Run job', static fn (): int => 1);
+            self::assertSame(0, $application->run(['console', 'job:run', $help], $output));
+            self::assertMatchesRegularExpression('/job:run . Run job/', $this->contents($stdout));
+        }
+    }
+
+    public function testCommandNamesMustMatchEntireInput(): void
+    {
+        foreach (["valid\n", "valid\ninvalid", 'valid:bad!'] as $name) {
+            try {
+                (new Application())->command($name, '', static fn (): int => 0);
+                self::fail('Invalid command name must be rejected.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testOptionsPreserveAdditionalEqualsSigns(): void
+    {
+        $input = new Input(['--token=a=b', '-t=a=b']);
+        self::assertSame('a=b', $input->option('token'));
+        self::assertSame('a=b', $input->option('t'));
+        self::assertSame(['token' => 'a=b', 't' => 'a=b'], $input->options());
+    }
+
     public function testCommandExceptionIsRenderedAsFailure(): void
     {
         [$output, , $stderr] = $this->cliOutput();
@@ -94,8 +163,7 @@ final class CliTest extends TestCase
         });
 
         self::assertSame(1, $application->run(['console', 'job:run'], $output));
-        rewind($stderr);
-        self::assertStringContainsString('Job failed', stream_get_contents($stderr));
+        self::assertSame("Job failed\n", $this->contents($stderr));
     }
 
     public function testOutputSupportsColorsQuestionsAndTables(): void
@@ -112,18 +180,34 @@ final class CliTest extends TestCase
         $output = new Output($stdout, $stderr, $stdin, colors: true);
         self::assertSame('default', $output->ask('Name', 'default'));
         self::assertSame('Wesley', $output->ask('Name'));
+        self::assertSame('eof', $output->ask('Name', 'eof'));
         self::assertSame("\033[32mok\033[0m", $output->style('ok', 'green'));
 
         $output->table(
             ['Name', 'Age'],
-            [['Wesley', 45], ['Ada', 36]],
+            [['Wesley', 45], ['Ada', 36], [null, false]],
         );
 
         rewind($stdout);
         $contents = stream_get_contents($stdout);
         self::assertIsString($contents);
-        self::assertStringContainsString('| Wesley | 45  |', $contents);
-        self::assertStringContainsString('+--------+-----+', $contents);
+        self::assertSame(
+            "Name [default]: Name: Name [eof]: " .
+            "+--------+-------+\n" .
+            "| Name   | Age   |\n" .
+            "+--------+-------+\n" .
+            "| Wesley | 45    |\n" .
+            "| Ada    | 36    |\n" .
+            "|        | false |\n" .
+            "+--------+-------+\n",
+            $contents,
+        );
+    }
+
+    public function testOutputRejectsNonStreamResources(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Output($this->invalidStream());
     }
 
     public function testRejectsInvalidCommandsColorsAndTableRows(): void
@@ -214,6 +298,11 @@ final class CliTest extends TestCase
         self::assertIsString($contents);
 
         return $contents;
+    }
+
+    private function invalidStream(): mixed
+    {
+        return new \stdClass();
     }
 
     /** @return array{Output, resource, resource} */

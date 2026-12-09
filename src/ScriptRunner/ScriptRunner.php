@@ -13,8 +13,7 @@ final readonly class ScriptRunner
         private array     $directories,
         private string    $phpBinary = PHP_BINARY,
         private ?Terminal $terminal = null,
-    )
-    {
+    ) {
     }
 
     /**
@@ -75,12 +74,11 @@ final readonly class ScriptRunner
         ScriptExecutor $executor,
         TerminalMenu   $menu,
         Terminal       $terminal,
-    ): bool
-    {
+    ): bool {
         $stack = [$root];
 
         while (true) {
-            $current = $stack[array_key_last($stack)];
+            $current = $stack[count($stack) - 1];
             $entries = $finder->entries($current);
             $labels = [];
 
@@ -142,8 +140,7 @@ final readonly class ScriptRunner
         ScriptExecutor $executor,
         TerminalMenu   $menu,
         Terminal       $terminal,
-    ): bool
-    {
+    ): bool {
         while (true) {
             $terminal->writeln();
             $terminal->writeln('Executando:');

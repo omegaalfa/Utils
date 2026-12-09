@@ -19,8 +19,7 @@ final class FileLock implements LockInterface
     public function __construct(
         private readonly string $name,
         private readonly string $path,
-    )
-    {
+    ) {
     }
 
     /**

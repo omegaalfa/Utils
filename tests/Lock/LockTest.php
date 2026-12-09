@@ -63,6 +63,26 @@ final class LockTest extends TestCase
         $second->release();
     }
 
+    public function testBlockingAcquireAndReleaseBeforeAcquireAreSafe(): void
+    {
+        self::assertTrue(mkdir($this->directory, 0700));
+        $lock = new FileLock('blocking', $this->directory . '/blocking.lock');
+
+        $lock->release();
+        self::assertTrue($lock->acquire(blocking: true));
+        self::assertTrue($lock->isAcquired());
+        $lock->release();
+    }
+
+    public function testReportsWhenLockFileCannotBeOpened(): void
+    {
+        $lock = new FileLock('missing-parent', $this->directory . '/missing/lock');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unable to open lock file');
+        $lock->acquire();
+    }
+
     public function testDifferentNamesDoNotContend(): void
     {
         $factory = new LockFactory($this->directory);

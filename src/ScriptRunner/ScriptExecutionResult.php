@@ -17,7 +17,6 @@ final readonly class ScriptExecutionResult
         public string $stdout,
         public string $stderr,
         public int    $exitCode,
-    )
-    {
+    ) {
     }
 }

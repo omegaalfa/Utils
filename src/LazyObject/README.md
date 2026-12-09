@@ -1,6 +1,10 @@
 <div align="center">
 
+<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+
 # ⚡ Lazy Object
+
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
 
 ### Uma fachada pequena, tipada e fiel aos lazy objects nativos do PHP 8.4
 

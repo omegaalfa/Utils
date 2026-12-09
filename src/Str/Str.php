@@ -74,8 +74,7 @@ final class Str
         string $text,
         int    $length,
         string $append = '...',
-    ): string
-    {
+    ): string {
         if ($length < 0) {
             throw new InvalidArgumentException('Truncation length cannot be negative.');
         }
@@ -118,8 +117,7 @@ final class Str
         string $character,
         int    $index,
         ?int   $length = null,
-    ): string
-    {
+    ): string {
         if (strlen($character) !== 1) {
             throw new InvalidArgumentException('Mask character must contain exactly one byte.');
         }

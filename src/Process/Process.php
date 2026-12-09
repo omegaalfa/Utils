@@ -24,6 +24,7 @@ final class Process
      * @param list<string> $command The program followed by its arguments; never interpreted by a shell.
      * @param null|float $timeoutSeconds Maximum wall-clock time in seconds, or null to wait indefinitely.
      * @param null|string $workingDirectory Directory to run in; defaults to the current working directory.
+     * @param null|int $maxOutputBytes Optional per-stream output limit.
      *
      * @throws InvalidArgumentException When the command, timeout or working directory is invalid.
      * @throws ProcessTimedOutException When the process exceeds the timeout and is killed.
@@ -33,8 +34,9 @@ final class Process
         array $command,
         ?float $timeoutSeconds = 60.0,
         ?string $workingDirectory = null,
+        ?int $maxOutputBytes = null,
     ): ProcessResult {
-        self::validate($command, $timeoutSeconds, $workingDirectory);
+        self::validate($command, $timeoutSeconds, $workingDirectory, $maxOutputBytes);
 
         $stdoutPath = self::temporaryFile('omega-proc-out-');
         $stderrPath = self::temporaryFile('omega-proc-err-');
@@ -61,7 +63,9 @@ final class Process
                 fclose($pipes[0]);
             }
 
-            $exitCode = self::await($process, $timeoutSeconds, $command);
+            $exitCode = self::await($process, $timeoutSeconds, $command, $stdoutPath, $stderrPath, $maxOutputBytes);
+
+            self::assertOutputSize($stdoutPath, $stderrPath, $maxOutputBytes, null, $command);
 
             $stdout = file_get_contents($stdoutPath);
             $stderr = file_get_contents($stderrPath);
@@ -81,8 +85,12 @@ final class Process
      *
      * @throws InvalidArgumentException
      */
-    private static function validate(array $command, ?float $timeoutSeconds, ?string $workingDirectory): void
-    {
+    private static function validate(
+        array $command,
+        ?float $timeoutSeconds,
+        ?string $workingDirectory,
+        ?int $maxOutputBytes,
+    ): void {
         if ($command === []) {
             throw new InvalidArgumentException('Process command cannot be empty.');
         }
@@ -95,6 +103,10 @@ final class Process
 
         if ($timeoutSeconds !== null && $timeoutSeconds <= 0) {
             throw new InvalidArgumentException('Process timeout must be greater than zero.');
+        }
+
+        if ($maxOutputBytes !== null && $maxOutputBytes < 1) {
+            throw new InvalidArgumentException('Process output limit must be greater than zero.');
         }
 
         if ($workingDirectory !== null) {
@@ -113,8 +125,14 @@ final class Process
      *
      * @throws ProcessTimedOutException
      */
-    private static function await($process, ?float $timeoutSeconds, array $command): int
-    {
+    private static function await(
+        $process,
+        ?float $timeoutSeconds,
+        array $command,
+        string $stdoutPath,
+        string $stderrPath,
+        ?int $maxOutputBytes,
+    ): int {
         $startedAt = hrtime(true);
 
         while (true) {
@@ -126,6 +144,8 @@ final class Process
 
                 return $exitCode >= 0 ? $exitCode : $closed;
             }
+
+            self::assertOutputSize($stdoutPath, $stderrPath, $maxOutputBytes, $process, $command);
 
             if ($timeoutSeconds !== null) {
                 $elapsedSeconds = (hrtime(true) - $startedAt) / 1_000_000_000;
@@ -141,6 +161,35 @@ final class Process
             }
 
             usleep(self::POLL_MICROSECONDS);
+        }
+    }
+
+    /**
+     * @param resource|null $process
+     * @param list<string> $command
+     */
+    private static function assertOutputSize(
+        string $stdoutPath,
+        string $stderrPath,
+        ?int $maxOutputBytes,
+        $process,
+        array $command,
+    ): void {
+        if ($maxOutputBytes === null) {
+            return;
+        }
+
+        foreach ([$stdoutPath, $stderrPath] as $path) {
+            $size = filesize($path);
+            if ($size !== false && $size > $maxOutputBytes) {
+                if (is_resource($process)) {
+                    proc_terminate($process, 9);
+                    proc_close($process);
+                }
+                throw new RuntimeException(
+                    sprintf('Process output exceeded the limit of %d bytes: %s', $maxOutputBytes, implode(' ', $command)),
+                );
+            }
         }
     }
 

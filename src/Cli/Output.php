@@ -121,11 +121,7 @@ final class Output
 
     private function supportsColors(): bool
     {
-        if ($this->colors !== null) {
-            return $this->colors;
-        }
-
-        return function_exists('stream_isatty') && stream_isatty($this->stdout);
+        return $this->colors ?? (function_exists('stream_isatty') && stream_isatty($this->stdout));
     }
 
     /** @param resource $resource */

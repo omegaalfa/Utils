@@ -23,11 +23,12 @@ abstract readonly class DataTransferObject implements JsonSerializable
      * Returns every non-static property, including private and protected ones.
      *
      * @return array<string, mixed>
+     * @throws \ReflectionException
      */
     public function toArray(): array
     {
         $data = [];
-        foreach ((new ReflectionObject($this))->getProperties() as $property) {
+        foreach (new ReflectionObject($this)->getProperties() as $property) {
             if ($property->isStatic() || !$property->isInitialized($this)) {
                 continue;
             }
@@ -38,14 +39,18 @@ abstract readonly class DataTransferObject implements JsonSerializable
         return $data;
     }
 
-    /** @param array<string, mixed> $changes */
+    /** @param array<string, mixed> $changes
+     * @throws \ReflectionException
+     */
     public function with(array $changes): static
     {
         /** @phpstan-ignore new.static */
         return new static(...array_replace($this->toArray(), $changes));
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<string, mixed>
+     * @throws \ReflectionException
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

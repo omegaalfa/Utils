@@ -33,21 +33,42 @@
   "prefer-stable": true,
   "require-dev": {
     "roave/security-advisories": "dev-latest",
-    "phpunit/phpunit": "^11.0 || ^12.0",
-    "phpstan/phpstan": "^2.0"
+    "friendsofphp/php-cs-fixer": "^3.56",
+    "infection/infection": "^0.35",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^12.5"
   },
   "scripts": {
-    "test": "vendor/bin/phpunit --no-coverage",
-    "test:unit": "vendor/bin/phpunit --testsuite unit",
-    "test:coverage": "vendor/bin/phpunit --coverage-html coverage",
-    "analyse": "vendor/bin/phpstan analyse --no-progress --level=max src helpers tests",
-    "check": [
-      "@analyse",
-      "@test"
+    "test": "@php -d xdebug.mode=off vendor/bin/phpunit --no-coverage",
+    "test-coverage": [
+      "@php -d xdebug.mode=coverage vendor/bin/phpunit -c phpunit.xml --coverage-html=coverage --coverage-text --coverage-clover=coverage.xml",
+      "@php tools/check-coverage.php coverage.xml 95"
+    ],
+    "quality:stan": "phpstan analyse --configuration=phpstan.neon --no-progress",
+    "quality:cs": "php-cs-fixer fix --dry-run --diff --allow-risky=yes --sequential --config=.php-cs-fixer.php",
+    "quality:fix": "php-cs-fixer fix --allow-risky=yes --sequential --config=.php-cs-fixer.php",
+    "quality:mutation": [
+      "Composer\\Config::disableProcessTimeout",
+      "mkdir -p /tmp/functional-router-infection-reports",
+      "infection --configuration=infection.json5 --test-framework=phpunit --only-covering-test-cases --threads=1 --min-msi=90 --min-covered-msi=90 --initial-tests-php-options='-d error_log=/tmp/functional-router-infection-reports/php-error.log'",
+      "@php tools/check-mutation.php /tmp/utils/infection-summary.log"
+    ],
+    "quality": [
+      "@test",
+      "@quality:stan",
+      "@quality:cs"
+    ],
+    "quality:full": [
+      "@quality",
+      "@test-coverage",
+      "@quality:mutation"
     ]
   },
   "config": {
     "sort-packages": true,
-    "optimize-autoloader": true
+    "optimize-autoloader": true,
+    "allow-plugins": {
+      "infection/extension-installer": true
+    }
   }
 }

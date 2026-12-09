@@ -42,6 +42,30 @@ final class FileRateLimiterTest extends TestCase
         self::assertSame(0, $limiter->remaining('api:1'));
     }
 
+    public function testDefaultAttemptLimitIsSixty(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+
+        for ($attempt = 0; $attempt < 60; $attempt++) {
+            self::assertTrue($limiter->attempt('default-limit'));
+        }
+
+        self::assertFalse($limiter->attempt('default-limit'));
+        self::assertSame(0, $limiter->remaining('default-limit'));
+    }
+
+    public function testDefaultWindowKeepsAnAttemptYoungerThanSixtySeconds(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+        $path = $this->directory . '/' . hash('sha256', 'default-window') . '.json';
+        self::assertTrue(file_put_contents(
+            $path,
+            json_encode([microtime(true) - 59.5], JSON_THROW_ON_ERROR),
+        ) > 0);
+
+        self::assertSame(59, $limiter->remaining('default-window'));
+    }
+
     public function testKeysAreIsolated(): void
     {
         $limiter = new FileRateLimiter($this->directory, maxAttempts: 1, decaySeconds: 60);
@@ -169,5 +193,71 @@ final class FileRateLimiterTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $limiter->tooManyAttempts('api:1', 1, 0);
+    }
+
+    public function testCustomLimitOfOneIsValid(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+
+        self::assertFalse($limiter->tooManyAttempts('single-limit', 1, 60));
+        self::assertTrue($limiter->attempt('single-limit'));
+        self::assertTrue($limiter->tooManyAttempts('single-limit', 1, 60));
+    }
+
+    public function testRejectsCorruptedStorageInsteadOfResettingTheLimit(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+        $path = $this->directory . '/' . hash('sha256', 'api:1') . '.json';
+        $limiter->attempt('api:1');
+        file_put_contents($path, '{not-json');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to decode rate limiter file');
+        $limiter->attempt('api:1');
+    }
+
+    public function testIgnoresNonTimestampValuesInReadableStorage(): void
+    {
+        $limiter = new FileRateLimiter($this->directory, maxAttempts: 2);
+        $path = $this->directory . '/' . hash('sha256', 'api:1') . '.json';
+        file_put_contents($path, json_encode([null, 'invalid', microtime(true)], JSON_THROW_ON_ERROR));
+
+        self::assertTrue($limiter->attempt('api:1'));
+        self::assertFalse($limiter->attempt('api:1'));
+    }
+
+    public function testRejectsSymbolicLinkStorageDirectory(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Symbolic link setup differs on Windows.');
+        }
+
+        $target = $this->directory . '-target';
+        $link = $this->directory . '-link';
+        self::assertTrue(mkdir($target, 0700));
+        self::assertTrue(symlink($target, $link));
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            new FileRateLimiter($link);
+        } finally {
+            unlink($link);
+            rmdir($target);
+        }
+    }
+
+    public function testReportsWhenAKeyCannotOpenItsStorageFile(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+        $path = $this->directory . '/' . hash('sha256', 'blocked') . '.json';
+        self::assertTrue(mkdir($path, 0700));
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Unable to open rate limiter file');
+            $limiter->attempt('blocked');
+        } finally {
+            rmdir($path);
+        }
     }
 }

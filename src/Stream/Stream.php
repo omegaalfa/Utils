@@ -311,8 +311,7 @@ final class Stream
         string $enclosure = '"',
         string $escape = '',
         bool   $rewind = true,
-    ): Generator
-    {
+    ): Generator {
         if (strlen($separator) !== 1 || strlen($enclosure) !== 1 || strlen($escape) > 1) {
             throw new InvalidArgumentException('CSV controls must be one-byte characters.');
         }

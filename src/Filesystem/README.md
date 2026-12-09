@@ -1,4 +1,8 @@
+<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+
 # Filesystem
+
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
 
 > Camada root-scoped, segura e previsível sobre arquivos e diretórios nativos.
 
@@ -49,7 +53,7 @@ Symlinks que resolvem dentro da raiz são seguidos normalmente. Um destino que �
 
 A escrita atômica cria um temporário no mesmo diretório, grava, aplica permissões e usa `rename()`. Isso reduz arquivos parcialmente escritos; a semântica final depende do filesystem.
 
-`write()` cria ou substitui o arquivo deliberadamente. Em `copy()` e `move()`, a substituição exige `overwrite: true`. O movimento preserva o destino em backup quando a plataforma não permite substituição atômica direta.
+`write()` cria ou substitui o arquivo deliberadamente. Em `copy()` e `move()`, a substituição exige `overwrite: true`. `copy()` preserva os bits de permissão da origem. O movimento preserva o destino em backup quando a plataforma não permite substituição atômica direta.
 
 ## Casos de uso
 

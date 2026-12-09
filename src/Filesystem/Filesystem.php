@@ -131,6 +131,11 @@ final class Filesystem
         if (!@copy($sourcePath, $destinationPath)) {
             throw new RuntimeException("Unable to copy {$source} to {$destination}.");
         }
+
+        $permissions = fileperms($sourcePath);
+        if ($permissions === false || !@chmod($destinationPath, $permissions & 0777)) {
+            throw new RuntimeException("Unable to preserve permissions while copying {$source}.");
+        }
     }
 
     public function move(string $source, string $destination, bool $overwrite = false): void

@@ -1,0 +1,10 @@
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    phpVersion: 80600
+    tmpDir: /tmp/omega-utils-phpstan-cache
+    bootstrapFiles:
+        - helpers/functions.php
+        - helpers/debug.php

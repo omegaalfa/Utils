@@ -1,4 +1,8 @@
+<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+
 # Process
+
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
 
 > Executar comandos sem shell, capturando saída, erro e código de saída.
 
@@ -89,6 +93,7 @@ $result = Process::run(
 | `command` | obrigatório | `list<string>`: programa seguido dos argumentos. |
 | `timeoutSeconds` | 60.0 | Teto em segundos; `null` espera indefinidamente. |
 | `workingDirectory` | null | Diretório existente; padrão é o cwd atual. |
+| `maxOutputBytes` | null | Limite opcional aplicado separadamente a stdout e stderr; exceder o limite encerra o processo e lança `RuntimeException`. |
 
 Retorna `ProcessResult` (read-only):
 

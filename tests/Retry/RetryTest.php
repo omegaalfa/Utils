@@ -209,6 +209,95 @@ final class RetryTest extends TestCase
         self::assertSame([10, 20], $delays);
     }
 
+    public function testCapsEveryRetryDelayAtTheConfiguredMaximum(): void
+    {
+        $delays = [];
+        $calls = 0;
+
+        try {
+            Retry::attempt(
+                operation: static function () use (&$calls): never {
+                    $calls++;
+                    throw new RuntimeException('retry');
+                },
+                attempts: 4,
+                delayMilliseconds: 10,
+                multiplier: 3.0,
+                maxDelayMilliseconds: 25,
+                sleeper: static function (int $delay) use (&$delays): void {
+                    $delays[] = $delay;
+                },
+            );
+        } catch (RuntimeException) {
+            self::addToAssertionCount(1);
+        }
+
+        self::assertSame(4, $calls);
+        self::assertSame([10, 25, 25], $delays);
+    }
+
+    public function testDefaultAttemptsAndDelayAreApplied(): void
+    {
+        $calls = 0;
+        $delays = [];
+
+        $result = Retry::attempt(
+            operation: static function () use (&$calls): string {
+                $calls++;
+                if ($calls < 3) {
+                    throw new RuntimeException('retry');
+                }
+
+                return 'done';
+            },
+            sleeper: static function (int $delay) use (&$delays): void {
+                $delays[] = $delay;
+            },
+        );
+
+        self::assertSame('done', $result);
+        self::assertSame(3, $calls);
+        self::assertSame([], $delays);
+    }
+
+    public function testRetryDelayRoundsUpAndDefaultMaximumIncludesSixtySeconds(): void
+    {
+        $delays = [];
+        $calls = 0;
+        try {
+            Retry::attempt(
+                operation: static function () use (&$calls): never {
+                    $calls++;
+                    throw new RuntimeException('retry');
+                },
+                attempts: 4,
+                delayMilliseconds: 3,
+                multiplier: 1.5,
+                maxDelayMilliseconds: 8,
+                sleeper: static function (int $delay) use (&$delays): void {
+                    $delays[] = $delay;
+                },
+            );
+        } catch (RuntimeException) {
+            self::addToAssertionCount(1);
+        }
+
+        self::assertSame(4, $calls);
+        self::assertSame([3, 5, 8], $delays);
+
+        self::assertSame(
+            'ready',
+            Retry::attempt(
+                static fn (): string => 'ready',
+                attempts: 1,
+                delayMilliseconds: 60_000,
+            ),
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        Retry::attempt(static fn (): null => null, delayMilliseconds: 60_001);
+    }
+
     public function testSleeperIsNotCalledWhenTheOperationSucceeds(): void
     {
         $delays = [];
