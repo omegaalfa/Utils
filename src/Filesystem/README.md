@@ -1,10 +1,12 @@
-# Arquivos sob uma raiz
+# Filesystem operations under a root
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Filesystem.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -32,14 +34,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-Raiz canônica, cwd por padrão; cria diretórios ausentes. Rejeita NUL, traversal .. e destinos resolvidos fora da raiz. write() substitui deliberadamente, por padrão com temporário e rename no mesmo diretório. copy()/move() exigem overwrite:true para destino existente. move() tenta rename e depois backup/rollback; falhas podem deixar backup e exigem inspeção operacional. files()/find() retornam caminhos relativos ordenados, find() usa basename e filtros callables. delete() recusa diretórios; deleteRecursive() não segue symlinks e exige force para diretório não vazio.
+The canonical root defaults to the current directory and missing directories are created. NUL bytes, traversal, and resolved destinations outside the root are rejected. write() intentionally replaces content, using a temporary file and same-directory rename by default. copy()/move() require overwrite:true for an existing destination. move() tries rename then backup/rollback; failures can leave backups requiring operational inspection. files()/find() return sorted relative paths; find() matches basenames and accepts callable filters. delete() refuses directories; deleteRecursive() does not follow symlinks and requires force for non-empty directories.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para caminhos/permissões/padrões/filtros inválidos; RuntimeException para confinamento ou I/O falho. Guards de caminho não são sandbox contra escritores hostis concorrentes (TOCTOU). Use raiz privada; atomicidade/durabilidade dependem do filesystem, sem promessa de fsync, transação ou comportamento igual em rede.
+InvalidArgumentException is thrown for invalid paths, permissions, patterns, or filters; RuntimeException for confinement or I/O failures. Path guards are not a sandbox against concurrent hostile writers (TOCTOU). Use a private root. Atomicity/durability depend on the filesystem; fsync, transactions, and network filesystem behavior are not guaranteed.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

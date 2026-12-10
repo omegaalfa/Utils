@@ -1,10 +1,12 @@
-# Exclusão mútua local
+# Filesystem locks
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Lock.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -34,14 +36,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-LockFactory cria diretório privado e nomes SHA-256, retorna LockInterface/FileLock. acquire(false) é não bloqueante: false por disputa, true se adquirido ou já pertencente ao objeto. acquire(true) pode aguardar indefinidamente; sem TTL, timeout ou fairness. release() é idempotente; destrutor tenta liberar e suprime falhas. isAcquired() consulta posse pelo resource local, não disponibilidade global. Arquivos persistem após release: não os remova em uma aplicação concorrente; o exemplo remove apenas sua raiz privada sem outros workers.
+Lock files live in a private directory and use hashed names. Non-blocking acquire() returns false on contention and true when acquired or already held by the same object. Blocking acquisition can wait indefinitely: there is no TTL, timeout, or fairness guarantee. release() is idempotent; the destructor attempts best-effort release. Ownership state is local to the object; lock files remain on disk.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para nomes/diretório vazios; RuntimeException para diretório inseguro ou falhas de fopen/flock. Lock cooperativo, local, dependente do mount: não é lock distribuído. Não serialize nem clone handles; não compartilhe diretório com usuários hostis.
+InvalidArgumentException is thrown for invalid configuration; RuntimeException for I/O failures. Locks are cooperative and filesystem-local, not distributed.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

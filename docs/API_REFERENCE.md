@@ -1,19 +1,21 @@
-# Referência das APIs públicas
+# Public API Reference
 
-Snapshot de 9 de dezembro de 2026, extraído por Reflection do código atual: 40 classes/interfaces (incluindo LatinText interno), 193 métodos públicos declarados e 13 helpers opt-in. Métodos herdados de classes/interfaces nativas não são repetidos. Nomes de parâmetros fazem parte da API para chamadas nomeadas. Os blocos `text` são assinaturas de referência, não programas executáveis.
+[English](API_REFERENCE.md) | [Português (Brasil)](pt-BR/API_REFERENCE.md)
 
-Os guias por módulo descrevem exceções e precondições. `TypeError`, `ValueError`, erros nativos de extensões e exceções de callbacks podem propagar; `@throws` não é uma lista exaustiva. Resources aparecem como tipos PHPDoc porque não há tipo nativo `resource`. Arrays dependem dos shapes/generics PHPDoc, não apenas do tipo nativo `array`.
+Snapshot dated December 9, 2026, extracted by Reflection from the current code: 40 classes/interfaces (including internal LatinText), 193 declared public methods, and 13 opt-in helpers. Methods inherited from native classes/interfaces are not repeated. Parameter names are part of the API for named arguments. The `text` blocks are reference signatures, not executable programs.
 
-Ressalvas aos PHPDocs existentes, sem editar produção nesta fase:
+Module guides describe exceptions and preconditions. `TypeError`, `ValueError`, native extension errors, and callback exceptions may propagate; `@throws` is not exhaustive. Resources appear as PHPDoc types because PHP has no native `resource` type. Array contracts rely on PHPDoc shapes/generics, not only the native `array` type.
 
-- EnvLoader::has(): `true` não garante que require() aceite string vazia; require() rejeita vazio. A garantia de leitura do PHPDoc deve ser interpretada apenas como valor escalar disponível.
-- Json::encode(): JSON_PARTIAL_OUTPUT_ON_ERROR prevalece sobre JSON_THROW_ON_ERROR; pode produzir saída parcial em vez de lançar.
-- Session::close(): há dois blocos de comentário adjacentes; o comportamento é gravar/liberar lock quando ativa e no-op quando inativa.
-- Muitos métodos de I/O não declaram todos os @throws no próprio PHPDoc. Os guias documentam RuntimeException/InvalidArgumentException e falhas nativas; ausência de tag não significa ausência de exceções.
+Caveats in the existing PHPDocs; production source was not edited in this phase:
+
+- EnvLoader::has(): `true` does not guarantee that require() accepts an empty string; require() rejects empty input. Interpret the PHPDoc read guarantee only as a scalar value being available.
+- Json::encode(): JSON_PARTIAL_OUTPUT_ON_ERROR takes precedence over JSON_THROW_ON_ERROR and may produce partial output instead of throwing.
+- Session::close(): has two adjacent comment blocks; it writes/releases the lock when active and is a no-op when inactive.
+- Many I/O methods do not declare every @throws in their PHPDoc. The guides document RuntimeException/InvalidArgumentException and native failures; a missing tag does not mean exceptions cannot occur.
 
 ## Omegaalfa\Utils\Arr\Arr
 
-[Fonte](../src/Arr/Arr.php).
+[Source](../src/Arr/Arr.php).
 
 ### `static get(array $array, string|int $key, mixed $default = NULL): mixed`
 
@@ -125,7 +127,7 @@ Returns the last element (or last match), or $default when none exists.
 
 ## Omegaalfa\Utils\Cli\Application
 
-[Fonte](../src/Cli/Application.php).
+[Source](../src/Cli/Application.php).
 
 ### `__construct(string $name = 'Console', string $version = '1.0.0')`
 
@@ -143,7 +145,7 @@ Returns the last element (or last match), or $default when none exists.
 
 ## Omegaalfa\Utils\Cli\Input
 
-[Fonte](../src/Cli/Input.php).
+[Source](../src/Cli/Input.php).
 
 ### `__construct(array $tokens)`
 
@@ -171,7 +173,7 @@ Returns the last element (or last match), or $default when none exists.
 
 ## Omegaalfa\Utils\Cli\Output
 
-[Fonte](../src/Cli/Output.php).
+[Source](../src/Cli/Output.php).
 
 ### `__construct(mixed $stdout = NULL, mixed $stderr = NULL, mixed $stdin = NULL, ?bool $colors = NULL)`
 
@@ -196,7 +198,7 @@ Returns the last element (or last match), or $default when none exists.
 
 ## Omegaalfa\Utils\Cli\ProgressBar
 
-[Fonte](../src/Cli/ProgressBar.php).
+[Source](../src/Cli/ProgressBar.php).
 
 ### `__construct(Omegaalfa\Utils\Cli\Output $output, int $max, int $width = 30)`
 
@@ -224,13 +226,13 @@ Advances the bar by the given number of steps and redraws it.
 
 ## Omegaalfa\Utils\Clock\Clock
 
-[Fonte](../src/Clock/Clock.php).
+[Source](../src/Clock/Clock.php).
 
 ### `now(): DateTimeImmutable`
 
 ## Omegaalfa\Utils\Clock\FrozenClock
 
-[Fonte](../src/Clock/FrozenClock.php).
+[Source](../src/Clock/FrozenClock.php).
 
 ### `__construct(DateTimeImmutable $instant)`
 
@@ -238,7 +240,7 @@ Advances the bar by the given number of steps and redraws it.
 
 ## Omegaalfa\Utils\Clock\OffsetClock
 
-[Fonte](../src/Clock/OffsetClock.php).
+[Source](../src/Clock/OffsetClock.php).
 
 ### `__construct(Omegaalfa\Utils\Clock\Clock $clock, DateInterval $offset)`
 
@@ -246,13 +248,13 @@ Advances the bar by the given number of steps and redraws it.
 
 ## Omegaalfa\Utils\Clock\SystemClock
 
-[Fonte](../src/Clock/SystemClock.php).
+[Source](../src/Clock/SystemClock.php).
 
 ### `now(): DateTimeImmutable`
 
 ## Omegaalfa\Utils\Debug\Debug
 
-[Fonte](../src/Debug/Debug.php).
+[Source](../src/Debug/Debug.php).
 
 ### `static dump(mixed ...$values): void`
 
@@ -262,7 +264,7 @@ Advances the bar by the given number of steps and redraws it.
 
 ## Omegaalfa\Utils\Dto\DataTransferObject
 
-[Fonte](../src/Dto/DataTransferObject.php).
+[Source](../src/Dto/DataTransferObject.php).
 
 ### `static fromArray(array $data): static`
 
@@ -295,7 +297,7 @@ Returns every non-static property, including private and protected ones.
 
 ## Omegaalfa\Utils\EnvLoader\EnvLoader
 
-[Fonte](../src/EnvLoader/EnvLoader.php).
+[Source](../src/EnvLoader/EnvLoader.php).
 
 ### `static load(?string $path = NULL, bool $required = false, bool $overwrite = false, bool $strictPermissions = false): void`
 
@@ -352,7 +354,7 @@ A `true` result guarantees that {@see self::get()} and
 
 ## Omegaalfa\Utils\Filesystem\Filesystem
 
-[Fonte](../src/Filesystem/Filesystem.php).
+[Source](../src/Filesystem/Filesystem.php).
 
 ### `__construct(?string $root = NULL)`
 
@@ -403,7 +405,7 @@ pattern (`*` and `?` wildcards) and accepted by every filter.
 
 ## Omegaalfa\Utils\Hasher\Hasher
 
-[Fonte](../src/Hasher/Hasher.php).
+[Source](../src/Hasher/Hasher.php).
 
 ### `static passwordHash(string $password, string $algorithm = Omegaalfa\Utils\Hasher\PASSWORD_DEFAULT, array $options = array ( )): string`
 
@@ -458,13 +460,13 @@ Compares two strings without leaking timing information about the contents.
 
 ## Omegaalfa\Utils\Helpers\LatinText
 
-[Fonte](../src/Helpers/LatinText.php) — **interno, sem compromisso de API pública**.
+[Source](../src/Helpers/LatinText.php) — **internal; not part of the public API**.
 
 ### `static transliterate(string $value): string`
 
 ## Omegaalfa\Utils\Identifier\Ulid
 
-[Fonte](../src/Identifier/Ulid.php).
+[Source](../src/Identifier/Ulid.php).
 
 ### `static generate(?int $timestampMilliseconds = NULL): string`
 
@@ -474,7 +476,7 @@ Compares two strings without leaking timing information about the contents.
 
 ## Omegaalfa\Utils\Identifier\Uuid
 
-[Fonte](../src/Identifier/Uuid.php).
+[Source](../src/Identifier/Uuid.php).
 
 ### `static v7(?int $timestampMilliseconds = NULL): string`
 
@@ -484,7 +486,7 @@ Compares two strings without leaking timing information about the contents.
 
 ## Omegaalfa\Utils\Json\Json
 
-[Fonte](../src/Json/Json.php).
+[Source](../src/Json/Json.php).
 
 ### `static encode(mixed $value, int $flags = 0): string`
 
@@ -510,7 +512,7 @@ Decodes a JSON document, throwing on malformed input.
 
 ## Omegaalfa\Utils\LazyObject\LazyObject
 
-[Fonte](../src/LazyObject/LazyObject.php).
+[Source](../src/LazyObject/LazyObject.php).
 
 ### `static proxy(object|string $class, Closure $factory, int $options = 0): object`
 
@@ -542,7 +544,7 @@ Creates a PHP native lazy ghost.
 
 ## Omegaalfa\Utils\Lock\FileLock
 
-[Fonte](../src/Lock/FileLock.php).
+[Source](../src/Lock/FileLock.php).
 
 ### `__construct(string $name, string $path)`
 
@@ -574,7 +576,7 @@ Creates a PHP native lazy ghost.
 
 ## Omegaalfa\Utils\Lock\LockFactory
 
-[Fonte](../src/Lock/LockFactory.php).
+[Source](../src/Lock/LockFactory.php).
 
 ### `__construct(?string $directory = NULL)`
 
@@ -597,7 +599,7 @@ Creates a PHP native lazy ghost.
 
 ## Omegaalfa\Utils\Lock\LockInterface
 
-[Fonte](../src/Lock/LockInterface.php).
+[Source](../src/Lock/LockInterface.php).
 
 ### `acquire(bool $blocking = false): bool`
 
@@ -607,7 +609,7 @@ Creates a PHP native lazy ghost.
 
 ## Omegaalfa\Utils\Process\Process
 
-[Fonte](../src/Process/Process.php).
+[Source](../src/Process/Process.php).
 
 ### `static run(array $command, ?float $timeoutSeconds = 60.0, ?string $workingDirectory = NULL, ?int $maxOutputBytes = NULL): Omegaalfa\Utils\Process\ProcessResult`
 
@@ -626,7 +628,7 @@ Runs a command, optionally killing it after a timeout.
 
 ## Omegaalfa\Utils\Process\ProcessResult
 
-[Fonte](../src/Process/ProcessResult.php).
+[Source](../src/Process/ProcessResult.php).
 
 ### `__construct(array $command, string $stdout, string $stderr, int $exitCode)`
 
@@ -657,13 +659,13 @@ Returns the argv-style command that produced this result.
 
 ## Omegaalfa\Utils\Process\ProcessTimedOutException
 
-[Fonte](../src/Process/ProcessTimedOutException.php).
+[Source](../src/Process/ProcessTimedOutException.php).
 
 ## Omegaalfa\Utils\Profiler\Measurement
 
-[Fonte](../src/Profiler/Measurement.php).
+[Source](../src/Profiler/Measurement.php).
 
-Propriedades públicas:
+Public properties:
 
 ```text
 readonly string $name
@@ -677,9 +679,9 @@ readonly int $memoryDeltaBytes
 
 ## Omegaalfa\Utils\Profiler\ProfileEntry
 
-[Fonte](../src/Profiler/ProfileEntry.php).
+[Source](../src/Profiler/ProfileEntry.php).
 
-Propriedades públicas:
+Public properties:
 
 ```text
 readonly string $name
@@ -700,7 +702,7 @@ readonly int $totalMemoryDeltaBytes
 
 ## Omegaalfa\Utils\Profiler\Profiler
 
-[Fonte](../src/Profiler/Profiler.php).
+[Source](../src/Profiler/Profiler.php).
 
 ### `start(string $name): void`
 
@@ -737,7 +739,7 @@ Returns entries ordered by total measured duration, descending.
 
 ## Omegaalfa\Utils\RateLimiter\FileRateLimiter
 
-[Fonte](../src/RateLimiter/FileRateLimiter.php).
+[Source](../src/RateLimiter/FileRateLimiter.php).
 
 ### `__construct(string $directory, int $maxAttempts = 60, int $decaySeconds = 60)`
 
@@ -796,7 +798,7 @@ Clears every stored attempt for the given key.
 
 ## Omegaalfa\Utils\Retry\Retry
 
-[Fonte](../src/Retry/Retry.php).
+[Source](../src/Retry/Retry.php).
 
 ### `static attempt(callable $operation, int $attempts = 3, int $delayMilliseconds = 0, float $multiplier = 2.0, bool $jitter = false, array $retryOn = array ( 0 => 'Throwable', ), ?callable $shouldRetry = NULL, ?callable $onFailure = NULL, int $maxDelayMilliseconds = 60000, ?callable $sleeper = NULL): mixed`
 
@@ -813,9 +815,9 @@ Clears every stored attempt for the given key.
 
 ## Omegaalfa\Utils\ScriptRunner\Script
 
-[Fonte](../src/ScriptRunner/Script.php).
+[Source](../src/ScriptRunner/Script.php).
 
-Propriedades públicas:
+Public properties:
 
 ```text
 readonly string $path
@@ -830,9 +832,9 @@ readonly string $relativePath
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptExecutionResult
 
-[Fonte](../src/ScriptRunner/ScriptExecutionResult.php).
+[Source](../src/ScriptRunner/ScriptExecutionResult.php).
 
-Propriedades públicas:
+Public properties:
 
 ```text
 readonly Omegaalfa\Utils\ScriptRunner\Script $script
@@ -852,7 +854,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptExecutor
 
-[Fonte](../src/ScriptRunner/ScriptExecutor.php).
+[Source](../src/ScriptRunner/ScriptExecutor.php).
 
 ### `__construct(array $allowedDirectories, string $phpBinary = Omegaalfa\Utils\ScriptRunner\PHP_BINARY)`
 
@@ -864,7 +866,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptFinder
 
-[Fonte](../src/ScriptRunner/ScriptFinder.php).
+[Source](../src/ScriptRunner/ScriptFinder.php).
 
 ### `__construct(array $directories)`
 
@@ -901,7 +903,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptRunner
 
-[Fonte](../src/ScriptRunner/ScriptRunner.php).
+[Source](../src/ScriptRunner/ScriptRunner.php).
 
 ### `__construct(array $directories, string $phpBinary = Omegaalfa\Utils\ScriptRunner\PHP_BINARY, ?Omegaalfa\Utils\ScriptRunner\Terminal $terminal = NULL)`
 
@@ -917,7 +919,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\ScriptRunner\Terminal
 
-[Fonte](../src/ScriptRunner/Terminal.php).
+[Source](../src/ScriptRunner/Terminal.php).
 
 ### `__construct(mixed $input = NULL, mixed $output = NULL, mixed $error = NULL)`
 
@@ -967,7 +969,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\ScriptRunner\TerminalMenu
 
-[Fonte](../src/ScriptRunner/TerminalMenu.php).
+[Source](../src/ScriptRunner/TerminalMenu.php).
 
 ### `__construct(Omegaalfa\Utils\ScriptRunner\Terminal $terminal)`
 
@@ -983,7 +985,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\Session\Session
 
-[Fonte](../src/Session/Session.php).
+[Source](../src/Session/Session.php).
 
 ### `__construct(bool $autoStart = true, array $cookieOptions = array ( ))`
 
@@ -1072,7 +1074,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\Str\Str
 
-[Fonte](../src/Str/Str.php).
+[Source](../src/Str/Str.php).
 
 ### `static contains(string $haystack, string $needle): bool`
 
@@ -1137,7 +1139,7 @@ readonly int $exitCode
 
 ## Omegaalfa\Utils\Stream\Stream
 
-[Fonte](../src/Stream/Stream.php).
+[Source](../src/Stream/Stream.php).
 
 ### `__construct(mixed $resource = 'php://temp', string $mode = 'r+b')`
 
@@ -1285,9 +1287,9 @@ number of bytes written to the destination.
 @return int
 ```
 
-## Helpers globais opt-in
+## Opt-in global helpers
 
-Carregue helpers/functions.php ou helpers/debug.php explicitamente (caminho dentro do pacote instalado). Cada nome é definido somente se ainda não existir. Veja o [guia dos helpers](../helpers/README.md).
+Explicitly load helpers/functions.php or helpers/debug.php (path within the installed package). Each function is defined only if it does not already exist. See the [helpers guide](../helpers/README.md).
 
 ```text
 removerAcentos(string $string): string

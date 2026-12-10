@@ -1,10 +1,12 @@
-# Janela deslizante por arquivo
+# File-backed sliding-window rate limiting
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/RateLimiter.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -32,18 +34,24 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-Um arquivo SHA-256.json por chave, com timestamps microtime(true). attempt() poda, consome se permitido e persiste sob LOCK_EX; rejeição não consome. Callback roda após liberar o lock; sua falha não desfaz o consumo e não fica serializada. tooManyAttempts() exige limites explícitos, usa LOCK_SH quando existe arquivo e não cria/poda/regrava estado. remaining() é operação de escrita/poda sob lock exclusivo; reset() grava lista vazia, não remove arquivo. Use janelas coerentes na mesma chave: attempt() descarta hits segundo a janela da instância.
+State is stored in one SHA-256-named JSON file per key with microtime(true) timestamps. attempt() prunes, consumes when allowed, and writes under LOCK_EX; rejection does not consume. The callback runs after lock release, so callback failure does not undo consumption and is not serialized. tooManyAttempts() requires explicit limits and uses LOCK_SH for an existing file; it does not create, prune, or rewrite state. remaining() prunes/writes under an exclusive lock; reset() writes an empty list rather than removing the file. Keep windows consistent for a key: attempt() prunes using the instance window.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para chave/limites/diretório inválidos; RuntimeException para I/O/JSON falho. Proteja diretório privado de symlinks/escritores hostis; locks cooperativos dependem do filesystem. Não é limite distribuído nem armazenamento crash-safe; sem fsync, TTL de arquivo ou coleta automática de chaves. Relógio de parede pode avançar/retroceder. Consulta seguida de outra ação não reserva cota: use attempt().
+InvalidArgumentException is thrown for invalid keys/limits/directories; RuntimeException for I/O/JSON failures. Protect the directory from symlinks and hostile writers. Cooperative locks depend on the filesystem. This is not distributed or crash-safe storage; there is no fsync, file TTL, or automatic key cleanup. Wall-clock changes affect windows. A query does not reserve capacity: call attempt().
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
 
-## Como a contenção afeta capacidade?
+## How does contention affect capacity?
 
-Nos [resultados reproduzíveis](../../benchmarks/results/SUMMARY.md), quatro workers em chaves separadas alcançaram aproximadamente 51–53 mil tentativas/s; na mesma chave, cerca de 3,7–3,8 mil/s. O cenário compartilhado também aumentou o histórico de 200 para 800 hits, combinando volume e contenção. Consulta de chave fixa com 256 hits escalou de aproximadamente 15–16 mil para 60 mil consultas/s. Dados locais em tmpfs, sem garantia de capacidade em produção. Estado cresce por chave/hits; não há coleta automática de arquivos.
+In the [reproducible results](../../benchmarks/results/SUMMARY.md), four workers
+using separate keys reached about 51–53 thousand attempts/s, compared with
+3.7–3.8 thousand/s on one key. The shared scenario also grew history from 200
+to 800 hits, combining volume and contention. Queries on a fixed key with 256
+hits scaled from about 15–16 thousand to 60 thousand queries/s. These are local
+tmpfs measurements, not production capacity guarantees. State grows with keys
+and hits; files are not collected automatically.

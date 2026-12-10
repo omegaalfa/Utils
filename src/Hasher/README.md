@@ -1,10 +1,12 @@
-# Senhas e HMAC
+# Password hashing and HMAC
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Hasher.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -29,14 +31,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-passwordHash()/passwordVerify()/passwordNeedsRehash() delegam aos algoritmos nativos disponíveis em password_algos(). O cost=4 do exemplo reduz apenas o custo da demonstração: escolha parâmetros de produção medindo seu ambiente. Não use o exemplo como política de senha. hmac()/hmacVerify() usam payload e chave em bytes; chave vazia ou com NUL é rejeitada. equals() usa hash_equals(); raw=true produz assinatura binária.
+The component uses PHP native password-hashing functions. The low cost in the example is for demonstration only. HMAC signs the exact payload bytes using the provided key; empty and NUL-containing keys are rejected. equals() uses hash_equals() and compares raw binary values.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para algoritmo/chave inválidos; erros nativos de opções/password_hash podem propagar. Comparação timing-safe não torna toda a aplicação constante em tempo. Use segredo real protegido e protocolo antirreplay para webhooks.
+InvalidArgumentException is thrown for invalid algorithms or keys; native password_hash option errors may propagate. Timing-safe comparison does not make the whole application constant-time. Protect secrets and add replay protection to webhook protocols.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

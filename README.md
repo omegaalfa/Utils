@@ -4,54 +4,55 @@
 
 # Omegaalfa Utils
 
-**Utilitários PHP pequenos, tipados e sem pacotes externos em runtime.**
+**Small, typed PHP utilities with no external runtime packages.**
 
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Tests](https://github.com/omegaalfa/Utils/actions/workflows/ci.yaml/badge.svg)](https://github.com/omegaalfa/Utils/actions/workflows/ci.yaml)
 [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](LICENSE)
 [![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-0EA5E9.svg)](composer.json)
 
-Um ecossistema modular para scripts, aplicações CLI e microsserviços.
+A modular toolkit for scripts, CLI applications, and microservices.
+
+[English](README.md) | [Português (Brasil)](docs/pt-BR/README.md)
 
 </div>
 
-## Para que serve?
+## What is it for?
 
-O Omegaalfa Utils reúne 21 componentes independentes para problemas recorrentes de infraestrutura PHP — de leitura de arrays e JSON até execução de processos, rate limiting e hashing seguro. O projeto prioriza APIs pequenas, comportamento explícito e baixo custo de adoção.
+Omegaalfa Utils provides 21 independent components for recurring PHP infrastructure tasks, from reading arrays and JSON to running processes, rate limiting, and secure hashing. The project favors small APIs, explicit behavior, and low adoption cost.
 
-Cada módulo possui responsabilidade e documentação próprias. Você pode usar somente as APIs necessárias; nenhum framework, container ou ciclo de vida global é imposto pelo pacote.
+Each module has its own responsibility and documentation. Use only the APIs you need; the package imposes no framework, container, or global lifecycle.
 
-<a id="instalação"></a>
+## How do I install it?
 
-## Como instalar?
-
-Todos os módulos são distribuídos atualmente pelo mesmo pacote Composer:
+All modules are currently distributed in the same Composer package:
 
 ```bash
 composer require omegaalfa/utils
 ```
 
-Requisitos:
+Requirements:
 
-| Requisito | Versão |
+| Requirement | Version |
 |---|---|
-| PHP | 8.4 ou superior |
-| Extensões obrigatórias adicionais | mbstring |
-| Pacotes externos em runtime | Nenhum; extensões PHP continuam necessárias |
-| Autoload | PSR-4; helpers globais são opt-in |
+| PHP | 8.4 or later |
+| Additional required extensions | mbstring |
+| External runtime packages | None; PHP extensions are still required |
+| Autoloading | PSR-4; global helpers are opt-in |
 
-Compatibilidade validada em PHP **8.4, 8.5 e 8.6**, em Linux 64 bits.
-Composer declara `php >=8.4`, sem limite superior; versões posteriores não
-foram validadas. `ext-intl` não é necessária: transliteração usa mapa latino
-limitado. Além de mbstring, os módulos usam recursos nativos como JSON, hash,
-SPL, session e filter. Process/ScriptRunner requerem `proc_open` habilitado e
-temporários graváveis; Session requer sessões disponíveis e save handler
-configurado. `pcntl` é usado apenas em testes concorrentes, não em runtime.
-Veja [limitações por módulo](docs/OPERATIONS.md).
+Compatibility was validated on PHP **8.4, 8.5, and 8.6** on 64-bit Linux.
+Composer declares `php >=8.4` with no upper bound; later versions have not been
+validated. `ext-intl` is not required: transliteration uses a limited Latin
+mapping. In addition to mbstring, modules use native features such as JSON,
+hash, SPL, sessions, and filters. Process and ScriptRunner require enabled
+`proc_open` and writable temporary storage; Session requires sessions and a
+configured save handler. `pcntl` is used only by concurrency tests, not at
+runtime. See [module limitations](docs/OPERATIONS.md).
 
-## Como executar o primeiro exemplo?
+## How do I run the first example?
 
-Salve como `example.php` na raiz que contém `vendor/` e execute `php example.php`:
+Save this as `example.php` in the directory containing `vendor/`, then run
+`php example.php` from that directory:
 
 ```php
 <?php
@@ -72,81 +73,81 @@ try {
 }
 ```
 
-[Referência completa das APIs](docs/API_REFERENCE.md): assinaturas, defaults,
-nomes de parâmetros, propriedades públicas e PHPDocs. Cada guia abaixo contém
-um exemplo completo e seus contratos de erro.
+The [complete API reference](docs/API_REFERENCE.md) lists signatures, defaults,
+parameter names, public properties, and PHPDocs. Each module guide includes a
+complete example and its error contracts.
 
-## Qual módulo escolher?
+## Which module should I choose?
 
-| Módulo | Responsabilidade | Use quando | Documentação |
+| Module | Responsibility | Use it when | Documentation |
 |---|---|---|---|
-| EnvLoader | Ler configuração de arquivos `.env` confiáveis | Scripts, CLIs e desenvolvimento local precisam carregar variáveis | [Guia do EnvLoader](src/EnvLoader/README.md) |
-| Stream | Encapsular resources nativos com leitura incremental | Você precisa manipular arquivos, memória, linhas ou CSV sem carregar tudo | [Guia de Stream](src/Stream/README.md) |
-| Session | Gerenciar a sessão nativa preservando tipos | Uma aplicação HTTP pequena precisa de uma API previsível sobre `$_SESSION` | [Guia de Session](src/Session/README.md) |
-| Helpers | Funções opcionais de texto, JSON e validação | Um script aceita importar explicitamente funções globais | [Guia de Helpers](helpers/README.md) |
-| Debug | Dump tipado com atalhos globais opcionais | Você precisa inspecionar valores durante o desenvolvimento | [Guia de Debug](src/Debug/README.md) |
-| Clock | Tempo atual injetável e determinístico | Regras temporais precisam ser testadas sem depender do relógio real | [Guia de Clock](src/Clock/README.md) |
-| LazyObject | Fachada tipada sobre lazy objects nativos | Construção ou hidratação cara deve ocorrer somente no primeiro uso | [Guia de LazyObject](src/LazyObject/README.md) |
-| ScriptRunner | Descobrir e executar scripts PHP por menu seguro | Rotinas locais precisam de navegação, isolamento e captura de resultado | [Guia de ScriptRunner](src/ScriptRunner/README.md) |
-| String Utils | Operações estáticas de string | Você precisa de consultas, slug, truncamento, random ou máscara | [Guia de String Utils](src/Str/README.md) |
-| Lock | Exclusão mútua entre processos locais | Uma operação não pode executar simultaneamente | [Guia de Lock](src/Lock/README.md) |
-| Profiler | Tempo, memória, chamadas e etapas | Você precisa localizar gargalos com dados reais | [Guia de Profiler](src/Profiler/README.md) |
-| Filesystem | Arquivos e diretórios com raiz isolada e operações previsíveis | Você precisa controlar caminhos, escrita, cópia, movimentação ou streams | [Guia de Filesystem](src/Filesystem/README.md) |
-| UUID e ULID | Identificadores únicos e ordenáveis por tempo | Você precisa gerar IDs sem depender do banco de dados | [Guia de UUID e ULID](src/Identifier/README.md) |
-| Retry | Repetição controlada de operações temporariamente instáveis | APIs, bancos ou filas podem falhar de forma transitória | [Guia de Retry](src/Retry/README.md) |
-| CLI | Comandos, argumentos, opções e saída de terminal | Você precisa estruturar ferramentas de linha de comando pequenas | [Guia de CLI](src/Cli/README.md) |
-| DTO | Objetos imutáveis e tipados para transporte de dados | Arrays sem contrato precisam virar dados previsíveis entre camadas | [Guia de DTO](src/Dto/README.md) |
-| Arr | Acesso e transformação de arrays com notação em ponto | Estruturas aninhadas precisam ser lidas ou reescritas sem mutação | [Guia de Arr](src/Arr/README.md) |
-| Process | Executar comandos sem shell, com timeout e captura de saída | Um binário externo precisa rodar com argumentos seguros e resultado previsível | [Guia de Process](src/Process/README.md) |
-| Hasher | Hash de senhas, HMAC e comparação nativa timing-safe | Você precisa das APIs nativas de senha e assinatura | [Guia de Hasher](src/Hasher/README.md) |
-| RateLimiter | Limite de tentativas por chave com janela deslizante | Login, APIs locais e cotas precisam bloquear abuso entre processos | [Guia de RateLimiter](src/RateLimiter/README.md) |
-| Json | Codificação e decodificação JSON com falhas explícitas | Payloads e configuração não devem tratar `false`/`null` silencioso | [Guia de Json](src/Json/README.md) |
+| EnvLoader | Read configuration from trusted `.env` files | Scripts, CLIs, or local development need to load variables | [EnvLoader guide](src/EnvLoader/README.md) |
+| Stream | Wrap native resources for incremental I/O | You need to handle files, memory, lines, or CSV without loading everything | [Stream guide](src/Stream/README.md) |
+| Session | Manage native sessions while preserving types | A small HTTP application needs a predictable API over `$_SESSION` | [Session guide](src/Session/README.md) |
+| Helpers | Optional text, JSON, and validation functions | A script explicitly opts into global functions | [Helpers guide](helpers/README.md) |
+| Debug | Typed dumps with optional global shortcuts | You need to inspect values during development | [Debug guide](src/Debug/README.md) |
+| Clock | Injectable, deterministic current time | Time-based rules need testing without the wall clock | [Clock guide](src/Clock/README.md) |
+| LazyObject | Typed facade over native lazy objects | Expensive construction or hydration should happen on first use | [LazyObject guide](src/LazyObject/README.md) |
+| ScriptRunner | Discover and run PHP scripts from a menu | Local routines need navigation, validation, and captured results | [ScriptRunner guide](src/ScriptRunner/README.md) |
+| Str | Static string operations | You need contains, slug, truncation, random strings, or masking | [Str guide](src/Str/README.md) |
+| Lock | Mutual exclusion between local processes | An operation must not run simultaneously | [Lock guide](src/Lock/README.md) |
+| Profiler | Measure time, memory, calls, and steps | You need data to locate bottlenecks | [Profiler guide](src/Profiler/README.md) |
+| Filesystem | Files and directories under a root | You need predictable path, write, copy, move, or stream operations | [Filesystem guide](src/Filesystem/README.md) |
+| UUID and ULID | Unique identifiers with time ordering | You need IDs without relying on a database | [Identifier guide](src/Identifier/README.md) |
+| Retry | Controlled retries for transient failures | APIs, databases, or queues may fail temporarily | [Retry guide](src/Retry/README.md) |
+| CLI | Commands, arguments, options, and terminal output | You need to structure a small command-line tool | [CLI guide](src/Cli/README.md) |
+| DTO | Immutable, typed data-transfer objects | Untyped arrays need a predictable contract across layers | [DTO guide](src/Dto/README.md) |
+| Arr | Read and transform arrays with dot notation | Nested structures need to be read or rewritten without mutation | [Arr guide](src/Arr/README.md) |
+| Process | Run commands without a shell, with timeout and output capture | An external binary needs safe arguments and predictable results | [Process guide](src/Process/README.md) |
+| Hasher | Password hashes, HMAC, and native timing-safe comparison | You need native password or signature APIs | [Hasher guide](src/Hasher/README.md) |
+| RateLimiter | Per-key attempt limits with a sliding window | Logins, local APIs, or quotas must limit abuse between processes | [RateLimiter guide](src/RateLimiter/README.md) |
+| Json | JSON encoding and decoding with explicit failures | Payloads and configuration must not silently treat `false` or `null` as success | [Json guide](src/Json/README.md) |
 
-## Escolha rápida
+## How do I choose quickly?
 
 ```mermaid
 flowchart TD
-    A[Qual problema preciso resolver?]
-    A -->|Configuração .env| B[EnvLoader]
-    A -->|I/O incremental| C[Stream]
-    A -->|Estado HTTP por usuário| D[Session]
-    A -->|Transformação pequena| F[Helpers]
-    A -->|Operações de texto| G[Str]
-    A -->|Evitar execução simultânea| H[Lock]
-    A -->|Localizar gargalos| I[Profiler]
-    A -->|Operar arquivos com segurança| J[Filesystem]
-    A -->|Gerar identificadores| K[UUID e ULID]
-    A -->|Repetir falhas temporárias| L[Retry]
-    A -->|Criar comandos| M[CLI]
-    A -->|Transportar dados tipados| N[DTO]
-    A -->|Inspecionar valores| O[Debug]
-    A -->|Controlar o tempo em testes| P[Clock]
-    A -->|Adiar construção de objetos| Q[LazyObject]
-    A -->|Executar scripts por menu| R[ScriptRunner]
-    A -->|Ler ou reescrever arrays aninhados| S[Arr]
-    A -->|Rodar comando externo sem shell| T[Process]
-    A -->|Hash de senha ou HMAC seguro| U[Hasher]
-    A -->|Limitar tentativas por chave| V[RateLimiter]
-    A -->|Codificar ou decodificar JSON| X[Json]
+    A[What problem do I need to solve?]
+    A -->|.env configuration| B[EnvLoader]
+    A -->|Incremental I/O| C[Stream]
+    A -->|Per-user HTTP state| D[Session]
+    A -->|Small transformations| F[Helpers]
+    A -->|Text operations| G[Str]
+    A -->|Prevent simultaneous execution| H[Lock]
+    A -->|Find bottlenecks| I[Profiler]
+    A -->|Operate on files safely| J[Filesystem]
+    A -->|Generate identifiers| K[UUID and ULID]
+    A -->|Retry temporary failures| L[Retry]
+    A -->|Create commands| M[CLI]
+    A -->|Transfer typed data| N[DTO]
+    A -->|Inspect values| O[Debug]
+    A -->|Control time in tests| P[Clock]
+    A -->|Defer object construction| Q[LazyObject]
+    A -->|Run scripts from a menu| R[ScriptRunner]
+    A -->|Read or rewrite nested arrays| S[Arr]
+    A -->|Run an external command without a shell| T[Process]
+    A -->|Hash a password or create an HMAC| U[Hasher]
+    A -->|Limit attempts per key| V[RateLimiter]
+    A -->|Encode or decode JSON| X[Json]
 ```
 
 > [!IMPORTANT]
-> Os módulos permanecem no mesmo pacote Composer; instale omegaalfa/utils e importe somente as APIs desejadas.
+> Modules remain in the same Composer package. Install `omegaalfa/utils` and import only the APIs you need.
 
-Os requisitos de ambiente são compartilhados enquanto os módulos estiverem no mesmo pacote. Helpers globais não são registrados automaticamente.
+Modules share platform requirements while they remain in the same package. Global helpers are not registered automatically.
 
-## Princípios do ecossistema
+## What are the project principles?
 
-- zero pacotes externos em produção;
-- tipos estritos e PHP moderno;
-- namespaces PSR-4 sob `Omegaalfa\Utils`;
-- falhas explícitas por exceptions;
-- segurança por contrato: comandos sem shell, comparações em tempo constante e locks por arquivo;
-- processamento incremental quando aplicável;
-- ausência de integração obrigatória com frameworks;
-- testes automatizados e PHPStan no nível máximo.
+- zero external production packages;
+- strict types and modern PHP;
+- PSR-4 namespaces under `Omegaalfa\Utils`;
+- explicit failures through exceptions;
+- contract-based security: commands without a shell, timing-safe comparisons, and file locks;
+- incremental processing where applicable;
+- no required framework integration;
+- automated tests and PHPStan at maximum level.
 
-## Como desenvolver e validar?
+## How do I develop and validate changes?
 
 ```bash
 composer install
@@ -155,50 +156,51 @@ composer test-coverage
 composer audit
 ```
 
-`composer check` executa os gates sem mutação (incluindo lint, testes,
-PHPStan MAX e CS Fixer). `composer test-coverage` gera e verifica coverage
-≥95%, exigindo driver de cobertura. `composer quality:full` inclui Infection:
-reserve-o para validação final de mudanças relevantes; não o repita por
-documentação ou benchmarks. Veja [CONTRIBUTING.md](CONTRIBUTING.md).
+`composer check` runs the non-mutation gates, including lint, tests, PHPStan MAX,
+and CS Fixer. `composer test-coverage` generates and checks coverage of at least
+95%; a coverage driver is required. `composer quality:full` includes Infection:
+reserve it for the final validation of relevant changes, and do not rerun it for
+documentation or benchmarks alone. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Quais resultados de qualidade e desempenho foram comprovados?
+## Which quality and performance results have been measured?
 
-Baseline local consolidada: **397 testes, 1270 asserções**
-na matriz PHP 8.4/8.5/8.6; coverage **1659/1745 = 95,0716%**; MSI e Covered
-MSI **2273/2515 = 90,3777%**, zero erros/timeouts. São resultados locais
-datados, não uma promessa sobre cada ambiente ou CI remoto.
+The consolidated local baseline is **397 tests and 1,270 assertions** on PHP
+8.4/8.5/8.6; coverage **1659/1745 = 95.0716%**; MSI and Covered MSI
+**2273/2515 = 90.3777%**, with zero mutation errors or timeouts. These are dated
+local results, not a promise for every environment or remote CI run.
 
-Nos benchmarks controlados da Fase 4, Stream::copyTo() com buffer padrão para
-/dev/null manteve aproximadamente **34 KiB de pico incremental PHP** em
-entradas de 1 KiB a 16 MiB. Não é RSS nem limite para CSV, linhas grandes ou
-consumidores que acumulam dados. RateLimiter escala melhor em chaves distintas:
-quatro workers atingiram cerca de 51–53 mil tentativas/s, contra 3,7–3,8 mil/s
-na mesma chave com histórico crescente. Os cenários combinam volume e
-contenção; números em tmpfs/cache quente não são SLA. [Dados e metodologia](benchmarks/README.md).
+In controlled Phase 4 benchmarks, `Stream::copyTo()` with the default buffer to
+`/dev/null` used about **34 KiB of incremental PHP peak allocation** for inputs
+from 1 KiB to 16 MiB. This is not RSS or a limit for large CSV rows or consumers
+that retain data. RateLimiter performed better across distinct keys: four
+workers reached about 51–53 thousand attempts/s, versus 3.7–3.8 thousand/s on
+one key with a growing history. Those scenarios combine volume and contention;
+measurements on warm tmpfs are not an SLA. See [benchmark data and methodology](benchmarks/README.md).
 
-## Quais limites de segurança e operação devo conhecer?
+## What security and operational limits should I know about?
 
-Process evita interpretação por shell, mas executa com as permissões do
-usuário. Filesystem valida caminhos, mas não é sandbox contra alterações
-hostis concorrentes. Locks e RateLimiter são cooperativos e dependem do mount,
-sem coordenação distribuída. Sessões exigem política de cookie/CSRF/autorização
-na aplicação; DTO exporta inclusive propriedades não públicas inicializadas.
-Não exponha Debug em produção. Consulte [operação e segurança](docs/OPERATIONS.md).
+Process avoids shell interpretation but still runs with the user's permissions.
+Filesystem validates paths but is not a sandbox against concurrent hostile
+writers. Locks and RateLimiter are cooperative and depend on the filesystem
+mount; they do not coordinate across hosts. Applications must set cookie,
+CSRF, and authorization policies for sessions; DTO exports initialized
+non-public properties too. Do not expose Debug in production. See
+[operations and security limits](docs/OPERATIONS.md).
 
-## Como contribuir?
+## How can I contribute?
 
-Antes de propor um novo módulo, confirme que ele:
+Before proposing a module, confirm that it:
 
-1. resolve uma responsabilidade pequena e bem definida;
-2. não duplica uma solução nativa simples sem ganho claro;
-3. não introduz dependência de runtime sem justificativa;
-4. possui contratos tipados, testes e documentação independente;
-5. não mistura responsabilidades de outro módulo.
+1. solves a small, well-defined responsibility;
+2. does not duplicate a simple native solution without a clear benefit;
+3. adds no runtime dependency without justification;
+4. has typed contracts, tests, and independent documentation;
+5. does not mix responsibilities from another module.
 
-Abra uma issue para discutir alterações amplas. Pull requests devem passar por `composer check` e `composer audit`.
+Open an issue to discuss broad changes. Pull requests should pass `composer check` and `composer audit`.
 
-Consulte o [guia de contribuição](CONTRIBUTING.md) e o [histórico ainda não publicado](CHANGELOG.md).
+See the [contribution guide](CONTRIBUTING.md) and the [unreleased changelog](CHANGELOG.md).
 
-## Licença
+## License
 
-Distribuído sob a [licença MIT](LICENSE).
+Distributed under the [MIT license](LICENSE).

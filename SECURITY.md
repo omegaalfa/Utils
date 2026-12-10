@@ -1,5 +1,7 @@
 # Security Policy
 
+[English](SECURITY.md) | [Português (Brasil)](docs/pt-BR/SECURITY.md)
+
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately by email to the package

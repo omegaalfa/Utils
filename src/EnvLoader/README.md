@@ -1,10 +1,12 @@
-# Configuração e ambiente
+# Environment configuration
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/EnvLoader.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -29,14 +31,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-load() aceita arquivo ou diretório (.env), cwd por padrão. Arquivo opcional ausente é ignorado; required exige existência. Limite 1 MiB, lock compartilhado e cache por caminho canônico: arquivo já carregado não é reaplicado mesmo com overwrite. Precedência $_ENV → getenv() → $_SERVER; overwrite=false preserva valor existente utilizável. has() valida nome e existência escalar, mas string vazia faz require() lançar. getInt() aceita decimal negativo e zeros à esquerda, rejeita overflow, espaços e sinal +. Defaults são usados na ausência, não para mascarar valores inválidos. getBool() aceita 1/true/yes/on e 0/false/no/off, case-insensitive.
+load() reads a file or a directory containing .env; the current directory is the default. Optional missing files are ignored, while required files must exist. Files are limited to 1 MiB. A canonical-path cache and shared lock prevent reapplying a cached file. Precedence is ENV, getenv(), then SERVER; overwrite is disabled by default. getInt() accepts valid integers including leading zeros and rejects overflow; defaults apply only when a value is missing, not invalid.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para sintaxe, nomes e getters incompatíveis; RuntimeException para ausência obrigatória, não escalar ou I/O inseguro. .env é configuração confiável, não entrada de usuário. Use strictPermissions:true e chmod 600 em POSIX; a verificação de permissões é ignorada no Windows. Não há interpolação de variáveis nem parser shell completo.
+InvalidArgumentException is thrown for syntax, names, or incompatible getters; RuntimeException for required-file absence, non-scalar values, or unsafe I/O. Treat .env as trusted configuration, not user input. Use strictPermissions:true and chmod 600 on POSIX; permission checks are skipped on Windows. There is no variable interpolation or full shell parser.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

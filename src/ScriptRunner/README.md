@@ -1,10 +1,12 @@
-# Scripts PHP confiáveis
+# Trusted PHP scripts
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/ScriptRunner.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -36,14 +38,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-ScriptFinder canoniciza raízes legíveis, ignora ocultos e symlinks na descoberta e ordena naturalmente. Script registra device/inode; execute() revalida identidade, extensão PHP e raiz permitida antes de proc_open sem shell. ScriptExecutionResult expõe script/stdout/stderr/exitCode readonly. ScriptRunner oferece menu; run() captura Throwable no fluxo e escreve erro no Terminal, sem retorno de exit code. Terminal/TerminalMenu são públicas e aceitam resources; EOF equivale a sair.
+ScriptFinder canonicalizes readable roots, skips hidden files and symlinks during discovery, and sorts naturally. Script records device/inode; execute() revalidates identity, PHP extension, and allowed root before proc_open without a shell. ScriptExecutionResult exposes readonly script/stdout/stderr/exitCode. ScriptRunner provides a menu; run() catches Throwable and writes to Terminal without returning an exit code. Terminal/TerminalMenu accept resources; EOF exits.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para raízes/binário/script inválidos; RuntimeException para validação/I/O; erros nativos podem propagar. Não é sandbox: script herda permissões/ambiente, sem timeout, limite de saída ou kill de descendentes. Identidade inode/device não impede edição in-place nem remove TOCTOU. Execute somente scripts confiáveis em raízes privadas.
+InvalidArgumentException is thrown for invalid roots/binary/scripts; RuntimeException for validation/I/O failures; native errors may propagate. This is not a sandbox: scripts inherit permissions/environment and have no timeout, output limit, or descendant termination. Device/inode identity does not prevent in-place edits or TOCTOU. Run only trusted scripts from private roots.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

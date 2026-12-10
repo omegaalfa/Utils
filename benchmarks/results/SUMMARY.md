@@ -1,10 +1,12 @@
-# Medianas entre rodadas
+[English](SUMMARY.md) | [Português (Brasil)](../../docs/pt-BR/benchmarks/results/SUMMARY.md)
 
-Serial: mediana ns / p95 ns / pico bytes. Concorrência: mediana ns / p95 ns / ops/s / pico máximo por worker bytes.
+# Medians across rounds
+
+Serial: median ns / p95 ns / peak bytes. Concurrency: median ns / p95 ns / ops/s / maximum peak bytes per worker.
 
 ## PHP 8.4
 
-| Caso / bytes | mediana | p95 | pico |
+| Case / bytes | median | p95 | peak |
 |---|---:|---:|---:|
 | Arr.get 1024 | 510.0 | 630.0 | 496 |
 | Str.contains 1024 | 80.0 | 120.0 | 0 |
@@ -55,7 +57,7 @@ Serial: mediana ns / p95 ns / pico bytes. Concorrência: mediana ns / p95 ns / o
 | EnvLoader.getInt 16777216 | 590.0 | 730.0 | 216 |
 | Identifier.uuid7 16777216 | 1580.0 | 2030.0 | 216 |
 
-| Caso / workers | mediana | p95 | ops/s | pico por worker |
+| Case / workers | median | p95 | ops/s | peak per worker |
 |---|---:|---:|---:|---:|
 | shared workers=1 | 73964.0 | 146139.0 | 12752.3 | 47688 |
 | shared workers=2 | 342902.5 | 587263.0 | 5552.3 | 64072 |
@@ -78,7 +80,7 @@ Serial: mediana ns / p95 ns / pico bytes. Concorrência: mediana ns / p95 ns / o
 
 ## PHP 8.5
 
-| Caso / bytes | mediana | p95 | pico |
+| Case / bytes | median | p95 | peak |
 |---|---:|---:|---:|
 | Arr.get 1024 | 490.0 | 610.0 | 496 |
 | Str.contains 1024 | 80.0 | 120.0 | 0 |
@@ -129,7 +131,7 @@ Serial: mediana ns / p95 ns / pico bytes. Concorrência: mediana ns / p95 ns / o
 | EnvLoader.getInt 16777216 | 460.0 | 530.0 | 216 |
 | Identifier.uuid7 16777216 | 1295.0 | 1590.0 | 216 |
 
-| Caso / workers | mediana | p95 | ops/s | pico por worker |
+| Case / workers | median | p95 | ops/s | peak per worker |
 |---|---:|---:|---:|---:|
 | shared workers=1 | 74504.0 | 124879.0 | 12913.5 | 47688 |
 | shared workers=2 | 323687.5 | 525426.0 | 6113.1 | 64072 |
@@ -152,7 +154,7 @@ Serial: mediana ns / p95 ns / pico bytes. Concorrência: mediana ns / p95 ns / o
 
 ## PHP 8.6
 
-| Caso / bytes | mediana | p95 | pico |
+| Case / bytes | median | p95 | peak |
 |---|---:|---:|---:|
 | Arr.get 1024 | 460.0 | 600.0 | 512 |
 | Str.contains 1024 | 70.0 | 110.0 | 0 |
@@ -203,7 +205,7 @@ Serial: mediana ns / p95 ns / pico bytes. Concorrência: mediana ns / p95 ns / o
 | EnvLoader.getInt 16777216 | 430.0 | 560.0 | 216 |
 | Identifier.uuid7 16777216 | 1255.0 | 1740.0 | 240 |
 
-| Caso / workers | mediana | p95 | ops/s | pico por worker |
+| Case / workers | median | p95 | ops/s | peak per worker |
 |---|---:|---:|---:|---:|
 | shared workers=1 | 72934.5 | 137259.0 | 12522.7 | 47720 |
 | shared workers=2 | 329442.5 | 553085.0 | 6203.9 | 64104 |

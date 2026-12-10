@@ -1,10 +1,12 @@
-# Tentativas com backoff
+# Retries with backoff
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Retry.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -30,14 +32,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-attempts inclui a primeira execução; delayMilliseconds inicial 0, multiplier finito >=1, jitter opcional entre 0 e delay, maxDelayMilliseconds >= delay inicial e não negativo. retryOn não pode ser vazio e exige classes Throwable; shouldRetry/onFailure recebem tentativa 1-based. Exceção final original é relançada. onFailure recebe willRetry calculado antes de chamá-lo. Sleeper injetado recebe milissegundos; nativo usa usleep e rejeita conversão que exceda PHP_INT_MAX. Delay zero não chama sleeper. O teto limita cada intervalo, não toda a duração.
+The attempt count includes the first call. Delay starts at zero; multiplier must be finite and at least 1; jitter is between zero and delay; maxDelay must be non-negative and at least the initial delay. retryOn must contain throwable classes. Hooks receive 1-based attempt numbers; the original exception is rethrown after exhaustion. onFailure receives whether another retry will occur. An injected sleeper receives milliseconds; native sleeping uses microseconds with overflow validation. Zero delay does not call the sleeper. The cap applies per interval, not to total duration.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para configuração/overflow nativo. Exceções de operação, filtros, hooks e sleeper propagam; falha em hook pode substituir a falha original. Não há cancelamento ou timeout da operação: configure internamente. Só repita ações idempotentes ou com chave de idempotência.
+InvalidArgumentException is thrown for invalid configuration or native delay overflow. Operation, filter, hook, and sleeper exceptions propagate; hook failure can replace the original failure. There is no cancellation or operation timeout. Retry only idempotent actions or actions protected by an idempotency key.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

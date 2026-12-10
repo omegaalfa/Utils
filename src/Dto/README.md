@@ -1,10 +1,12 @@
-# DTOs readonly
+# Readonly data transfer objects
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Dto.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -29,14 +31,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-Base abstrata readonly implementa JsonSerializable. fromArray() e with() usam argumentos nomeados do construtor; chaves/tipos devem corresponder a ele. toArray() inclui propriedades inicializadas não estáticas, inclusive privadas/protegidas: não armazene segredos que não devam ser exportados. Conversão rasa, não recursiva; propriedades com nomes iguais podem colidir na representação por nome. with() cria nova instância, não clona o estado fora do construtor.
+The abstract readonly base implements JsonSerializable. fromArray() and with() use named constructor arguments, so keys and types must match the constructor. toArray() includes initialized non-static properties, including private/protected ones; do not store secrets that should not be exported. Conversion is shallow. Properties with the same name can collide in the name-keyed representation. with() constructs a new instance and does not clone state outside the constructor.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-TypeError/ArgumentCountError/Error nativos para dados incompatíveis; ReflectionException pode propagar na exportação. json_encode() pode lançar JsonException quando usado com JSON_THROW_ON_ERROR.
+Native TypeError/ArgumentCountError/Error can occur for incompatible data; ReflectionException may propagate during export. json_encode() can throw JsonException when JSON_THROW_ON_ERROR is used.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

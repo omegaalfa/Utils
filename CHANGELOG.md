@@ -2,34 +2,38 @@
 
 ## Unreleased
 
-Este histórico descreve a árvore de trabalho consolidada nas fases de auditoria;
-não atribui versão, tag ou data de publicação a mudanças ainda não lançadas.
+This entry describes the worktree consolidated during the audit phases; it does
+not assign a version, tag, or publication date to unreleased changes.
 
-### Correções
+### Fixes
 
-- Process rejeita timeouts não finitos; null continua permitindo espera sem teto.
-- RateLimiter::tooManyAttempts() consulta sem criar/podar/regravar estado, com
-  lock compartilhado em arquivo existente; remaining() continua podando e gravando.
-- EnvLoader::getInt() rejeita overflow e preserva inteiros válidos/zeros à esquerda.
-- Retry evita overflow na conversão nativa para microssegundos; sleeper injetado
-  continua recebendo milissegundos.
-- Session evita configurar parâmetros de cookie quando cookies estão desabilitados.
+- Process rejects non-finite timeouts; `null` still means wait without a time limit.
+- `RateLimiter::tooManyAttempts()` checks state without creating, pruning, or
+  rewriting it, using a shared lock for an existing file; `remaining()` still
+  prunes and writes.
+- `EnvLoader::getInt()` rejects overflow and preserves valid integers and leading zeros.
+- Retry prevents overflow when converting native delays to microseconds; an
+  injected sleeper still receives milliseconds.
+- Session avoids configuring cookie parameters when cookies are disabled.
 
-### Infraestrutura e testes
+### Infrastructure and tests
 
-- Scripts Composer e validação para PHP 8.4/8.5/8.6; PHPStan MAX; requisito
-  ext-intl removido após validação da Fase 2. ext-mbstring permanece requerido.
-- Coverage consolidada em 95,0716%; MSI/Covered MSI 90,3777%; zero timeouts
-  de mutação na validação final da Fase 3.3.
-- Benchmarks seriais/concorrentes reproduzíveis da Fase 4; sem otimização de
-  produção aplicada por métricas exploratórias.
+- Composer scripts and validation for PHP 8.4/8.5/8.6; PHPStan MAX; `ext-intl`
+  removed after Phase 2 validation. `ext-mbstring` remains required.
+- Consolidated coverage: 95.0716%; MSI/Covered MSI: 90.3777%; zero mutation
+  timeouts in the final Phase 3.3 validation.
+- Reproducible serial and concurrent Phase 4 benchmarks; no production
+  optimization was applied based on exploratory metrics.
 
-### Documentação
+### Documentation
 
-- Referência de assinaturas públicas, exemplos completos por módulo, requisitos
-  de instalação e limitações de segurança/operação alinhados ao código atual.
-- JSON parcial documentado conforme precedência nativa; Process continua
-  rejeitando argumentos vazios; UUID/ULID documentam faixa de 48 bits e 64 bits.
-- Contribuição e uso dos gates esclarecem quando reutilizar resultados de mutação.
+- Public API signatures, complete module examples, installation requirements,
+  and security/operational limitations aligned with the current code.
+- Partial JSON behavior documented according to native flag precedence;
+  Process continues to reject empty arguments; UUID/ULID document their 48-bit
+  and 64-bit ranges.
+- Contribution guidance and quality gates explain when mutation results can be reused.
 
-Não foi reconstruído histórico de releases sem evidência de tags/publicações.
+No release history was reconstructed without evidence of published tags or releases.
+
+[English](CHANGELOG.md) | [Português (Brasil)](docs/pt-BR/README.md)

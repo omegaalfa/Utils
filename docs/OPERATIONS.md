@@ -1,47 +1,50 @@
-# Quais requisitos e limites operacionais considerar?
+# What platform requirements and operational limits should I consider?
 
-Instale com Composer e preserve suas verificações de plataforma. O pacote
-declara PHP >=8.4 e ext-mbstring, sem pacotes externos em runtime nem ext-intl.
-A matriz validada é PHP 8.4/8.5/8.6 em Linux de 64 bits; versões posteriores,
-PHP de 32 bits, Windows e filesystems de rede não receberam a mesma validação.
-Os componentes também dependem das funções nativas usadas (JSON/hash/SPL,
-session/filter/Reflection, CSPRNG, streams e processos quando aplicável).
+[English](OPERATIONS.md) | [Português (Brasil)](pt-BR/OPERATIONS.md)
 
-## Onde ficam os limites de confiança?
+Install with Composer and keep its platform checks enabled. The package declares
+PHP >=8.4 and ext-mbstring, with no external runtime packages and no ext-intl.
+The validated matrix is PHP 8.4/8.5/8.6 on 64-bit Linux; later PHP versions,
+32-bit PHP, Windows, and network filesystems have not received the same
+validation. Components also require the native features they use (JSON/hash/SPL,
+session/filter/Reflection, CSPRNG, streams, and processes where applicable).
 
-| Componente | Precondição e responsabilidade da aplicação |
+## Where are the trust boundaries?
+
+| Component | Preconditions and application responsibilities |
 |---|---|
-| Filesystem | Raiz privada, sem escritores hostis concorrentes. Validação de caminho não elimina TOCTOU nem implementa sandbox. rename/rollback não equivalem a transação durável. |
-| Stream | Valide URI/protocolo antes de abrir. O objeto assume posse do handle; detach transfere o fechamento. Buffer pequeno não limita CSV/linha gigante nem memória do consumidor. |
-| Process | Binário/argumentos confiáveis ou validados. Sem shell não impede opções perigosas do executável. Temporários consomem disco; captura final consome RAM. Timeout/limite por polling não são limites rígidos do SO e não controlam todos os descendentes. |
-| ScriptRunner | Somente scripts confiáveis; executa com ambiente/permissões do usuário. Device/inode não detectam edição in-place. Sem timeout, quota de saída ou sandbox. |
-| Lock / RateLimiter | Todos os participantes devem cooperar com flock no mesmo armazenamento. Não substituir/remover lockfiles usados. Diretórios privados e política de limpeza de chaves fora da carga ativa. Sem garantia distribuída ou crash durability. |
-| RateLimiter | attempt reserva cota; callback ocorre fora do lock e não é revertido em falha. tooManyAttempts apenas observa; remaining grava/poda. Relógio de parede e janelas diferentes podem afetar histórico. |
-| Session | Save handler confiável, início antes de saída, cookie seguro explícito atrás de proxy, regeneração no login e política CSRF/autorização próprias. close libera lock conforme save handler. |
-| EnvLoader | .env confiável, protegido e pequeno (até 1 MiB). Em POSIX use strictPermissions e modo 0600. Em produção prefira variáveis injetadas pelo gestor de processos. Cache impede recarga do mesmo caminho. |
-| DTO / Debug | DTO exporta também propriedades privadas/protegidas inicializadas. Debug pode revelar conteúdo não escapado e credenciais; restringir a desenvolvimento. |
-| Json / Helpers | Validade JSON não implica schema válido. Impor limites de payload antes de materializar. Identificador SQL validado não substitui allowlist nem binding de valores. |
-| Identifier / Str / Hasher | IDs temporais expõem tempo e não autorizam acesso. CSPRNG exige fonte nativa funcional. Não derivar segurança de comprimento curto ou slug. Hashing de senha exige política de custo própria. |
-| Retry / Profiler / Clock | Retry exige idempotência e timeout interno; callbacks podem falhar. Profiler não mede RSS nem processos filhos; Clock usa relógio de parede. |
-| CLI / LazyObject | Tratar falhas de streams e dados de terminal; lazy callbacks podem lançar no primeiro acesso e seguem restrições da engine, não uma validação completa antecipada. |
+| Filesystem | Use a private root without concurrent hostile writers. Path validation does not eliminate TOCTOU or provide a sandbox. Rename/rollback is not a durable transaction. |
+| Stream | Validate the URI/protocol before opening it. The object takes ownership of its handle; `detach()` transfers closing responsibility. A small buffer does not limit a CSV/line size or consumer memory. |
+| Process | Trust or validate the executable and arguments. Avoiding a shell does not prevent dangerous executable options. Temporary files use disk; final capture uses memory. Polling timeout/output limits are not hard OS quotas and do not control every descendant. |
+| ScriptRunner | Run trusted scripts only; they inherit the user's environment and permissions. Device/inode checks do not detect in-place edits. No timeout, output quota, or sandbox is provided. |
+| Lock / RateLimiter | All participants must cooperate with `flock` on the same storage. Do not replace or remove active lock files. Use private directories and clean up inactive keys outside the active workload. No distributed-lock or crash-durability guarantee. |
+| RateLimiter | `attempt()` reserves quota; its callback runs outside the lock and is not rolled back on failure. `tooManyAttempts()` only observes state; `remaining()` writes/prunes. Wall-clock changes and mixed windows can affect history. |
+| Session | Use a trusted save handler, start before output, configure secure cookies explicitly behind a proxy, regenerate on login, and provide your own CSRF/authorization policies. `close()` releases the lock according to the save handler. |
+| EnvLoader | Use a trusted, protected `.env` file no larger than 1 MiB. On POSIX, use `strictPermissions` and mode 0600. In production, prefer variables injected by the process manager. A path is cached and is not reloaded. |
+| DTO / Debug | DTO exports initialized private and protected properties too. Debug can expose unescaped content and credentials; restrict it to development. |
+| Json / Helpers | Valid JSON does not imply a valid schema. Enforce payload limits before materializing input. SQL identifier validation is not a substitute for an allowlist or binding values. |
+| Identifier / Str / Hasher | Time-based IDs reveal approximate time and do not authorize access. CSPRNG needs a working native source. Do not infer security from short random strings or slugs. Password hashing needs an application-specific cost policy. |
+| Retry / Profiler / Clock | Retry needs idempotency and an operation timeout; callbacks may fail. Profiler does not measure RSS or child processes; Clock uses wall time. |
+| CLI / LazyObject | Handle terminal stream failures and input safely. Lazy callbacks may throw on first access and follow engine restrictions rather than providing full eager validation. |
 
-## Quais exceções podem propagar?
+## Which exceptions can propagate?
 
-Tipos nativos são a fronteira inicial (`TypeError`, `ValueError`, `Error`).
-Validações próprias normalmente usam InvalidArgumentException; falhas de I/O
-usam RuntimeException. ProcessTimedOutException estende RuntimeException.
-JsonException segue regras nativas, inclusive saída parcial quando solicitada.
-Exceções de callbacks não são normalizadas em Retry, Profiler, LazyObject ou
-RateLimiter. Application converte falha de handler em exit code 1; ScriptRunner
-relata falhas no terminal. Não use ausência de @throws como promessa de sucesso:
-veja [referência](API_REFERENCE.md) e os guias dos módulos.
+Native types form the first boundary (`TypeError`, `ValueError`, `Error`). The
+library generally uses `InvalidArgumentException` for validation and
+`RuntimeException` for I/O failures. `ProcessTimedOutException` extends
+`RuntimeException`. `JsonException` follows native rules, including partial
+output when requested. Exceptions from callbacks are not normalized in Retry,
+Profiler, LazyObject, or RateLimiter. Application converts handler failures to
+exit code 1; ScriptRunner reports failures in the terminal. Missing `@throws`
+annotations are not a promise of success; see the [API reference](API_REFERENCE.md)
+and module guides.
 
-## Como interpretar métricas?
+## How should I interpret the metrics?
 
-Os [resultados reproduzíveis](../benchmarks/results/SUMMARY.md) caracterizam
-cache quente, tmpfs, quatro CPUs e builds locais, com Xdebug descarregado.
-Contenção por chave e volume de histórico limitam RateLimiter. Stream mantém
-baixo pico incremental na cópia em blocos; getContents e cast para string
-materializam dados. Não há SLA geral de latência, throughput ou memória.
-Não foram prometidos disco frio, cluster, RSS agregado ou parsing completo
-de .env com base em medições de getter. [Reprodução e dados](../benchmarks/README.md).
+The [reproducible results](../benchmarks/results/SUMMARY.md) describe warm-cache,
+tmpfs, four CPUs, and local builds with Xdebug unloaded. Per-key contention and
+history size limit RateLimiter. Stream has low incremental peak allocation
+while copying chunks; `getContents()` and string conversion materialize data.
+There is no general latency, throughput, or memory SLA. The measurements do not
+claim cold-disk, cluster, aggregate RSS, or full `.env` parsing behavior based
+on a getter benchmark. See [how to reproduce them](../benchmarks/README.md).

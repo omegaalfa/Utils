@@ -1,12 +1,14 @@
-# Como contribuir?
+# How can I contribute?
 
-Use PHP 8.4 como versão mínima de sintaxe; valide também em 8.5 e 8.6. Instale
-dependências de desenvolvimento com `composer install`; mantenha extensões
-requeridas por PHPUnit e pelas ferramentas locais habilitadas. `pcntl_fork()`
-permite executar o teste concorrente em vez de ignorá-lo. Cobertura precisa de
-Xdebug em modo coverage ou outro driver suportado pelo PHPUnit.
+[English](CONTRIBUTING.md) | [Português (Brasil)](docs/pt-BR/CONTRIBUTING.md)
 
-## Quais gates executar?
+Use PHP 8.4 as the minimum syntax version; also validate on 8.5 and 8.6. Install
+development dependencies with `composer install`; keep extensions required by
+PHPUnit and local tools enabled. `pcntl_fork()` allows the concurrency test to
+run instead of being skipped. Coverage requires Xdebug in coverage mode or
+another driver supported by PHPUnit.
+
+## Which quality gates should I run?
 
 ```bash
 composer validate --strict
@@ -16,35 +18,34 @@ composer quality
 composer test-coverage
 ```
 
-`composer quality` já contém validate/audit/platform/lint/test/PHPStan/CS Fixer;
-os comandos isolados acima servem para diagnóstico e não precisam ser repetidos
-na mesma árvore. Gates: coverage de linhas ≥95%; MSI global e Covered MSI
-≥90% usando contagens sem arredondamento; PHPStan MAX em src/tests; lint e CS
-Fixer sem erros; PHPUnit em PHP 8.4/8.5/8.6. Não criar exclusões ou testes sem
-valor semântico para obter percentuais.
+`composer quality` already runs validate/audit/platform/lint/test/PHPStan/CS
+Fixer; isolated commands are for diagnosis and need not be repeated on the same
+tree. Gates: line coverage ≥95%; global MSI and Covered MSI ≥90% using exact
+counts, without rounding; PHPStan MAX on src/tests; lint and CS Fixer without
+errors; PHPUnit on PHP 8.4/8.5/8.6. Do not add exclusions or semantically empty
+tests to reach percentages.
 
-Durante implementação, rode testes direcionados. Consolide mudanças relevantes
-antes de uma única execução integral final de `composer quality:full` (inclui
-Infection). Se executar Infection separadamente, reutilize seu resultado válido
-na validação, sem disparar outra rodada indiretamente. Documentação/benchmarks
-sem alterações relevantes em produção/testes reutilizam baseline consolidada.
-Erros/timeouts de mutação exigem triagem individual; sobrevivente não é
-automaticamente defeito nem equivalente.
+During implementation, run targeted tests. Consolidate relevant changes before
+one final full `composer quality:full` run (includes Infection). If Infection
+was run separately, reuse its valid result for validation instead of triggering
+another run indirectly. Documentation or benchmark-only changes reuse the
+consolidated baseline. Mutation errors/timeouts require individual triage; a
+survivor is not automatically a defect or an equivalent mutant.
 
-## Como propor mudanças de API?
+## How should I propose API changes?
 
-Preserve assinaturas, parâmetros nomeados, tipos, exceções, chaves/ordem e
-efeitos colaterais. Não adicione pacotes externos em runtime. Corrija defeitos
-com reprodução e regressão semanticamente útil; documente alterações no guia
-do módulo, referência de API e CHANGELOG. Propostas amplas devem discutir custo,
-segurança e compatibilidade antes da implementação.
+Preserve signatures, named parameters, types, exceptions, keys/order, and side
+effects. Do not add external runtime packages. Fix defects with a reproduction
+and a semantically useful regression test; document changes in the module guide,
+API reference, and CHANGELOG. Discuss broad proposals, their cost, security, and
+compatibility before implementation.
 
-## Como alterar documentação e benchmarks?
+## How should I change documentation and benchmarks?
 
-Cada exemplo PHP deve carregar autoload, importar classes, inicializar suas
-entradas e explicitar erros/cleanup. Execute exemplos em fixtures privadas;
-não use arquivos reais do usuário. Assinaturas de referência usam blocos text,
-não são exemplos executáveis. Documente o que foi executado e o que foi apenas
-revisado. Para medições, siga [benchmarks/README.md](benchmarks/README.md), com
-Xdebug descarregado e nenhuma outra carga de QA simultânea. Não extrapole
-throughput local para produção ou compare contratos diferentes como equivalentes.
+Every PHP example should load the autoloader, import classes, initialize its
+inputs, and make errors/cleanup explicit. Run examples against private fixtures;
+do not use real user files. API signatures use `text` blocks and are not
+executable examples. Document what was executed and what was only reviewed. For
+measurements, follow [benchmarks/README.md](benchmarks/README.md), with Xdebug
+unloaded and no concurrent QA load. Do not extrapolate local throughput to
+production or compare different contracts as equivalent.

@@ -1,10 +1,12 @@
-# Texto e bytes
+# Text and byte utilities
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Str.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -26,14 +28,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-contains/startsWith/endsWith delegam a funções nativas. slugify() usa mapa latino determinístico, sem ext-intl; scripts não mapeados são removidos, não há transliteração Unicode completa. Divisor validado por tamanho de um byte e não alfanumérico ASCII (a mensagem menciona ASCII mas não há validação geral de codepoint). truncate() conta caracteres UTF-8 e acrescenta append após o limite, podendo excedê-lo. random() retorna comprimento exato em caracteres hexadecimais (não bytes aleatórios decodificados). mask() conta bytes; maskUtf8() conta caracteres e exige entrada UTF-8 válida.
+contains()/startsWith()/endsWith() use native string operations. Slug transliteration uses a limited map and does not require ext-intl; unsupported scripts may be removed. The divider is one byte and non-alphanumeric ASCII. truncate() counts UTF-8 characters and may append a suffix beyond the requested length. random() returns the requested number of hexadecimal characters. mask() works in bytes; maskUtf8() works in UTF-8 characters.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para comprimento negativo ou máscara inválida; índices negativos são aceitos em mask()/maskUtf8(). RuntimeException se regex de slug falhar; Random\RandomException pode propagar. mbstring é requisito do pacote. Não use slug como sanitização, random de comprimento curto como segredo forte, ou máscara como remoção definitiva de dados sensíveis.
+InvalidArgumentException is thrown for negative lengths or invalid masks; negative indexes are accepted by mask()/maskUtf8(). RuntimeException may occur if the slug regex fails; RandomException may propagate. mbstring is required. Do not treat slugs as sanitization, short random strings as strong secrets, or masking as secure deletion.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

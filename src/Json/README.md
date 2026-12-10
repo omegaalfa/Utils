@@ -1,10 +1,12 @@
-# JSON com contratos nativos
+# JSON encoding and decoding
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Json.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -29,16 +31,14 @@ try {
 }
 ```
 
-<a id="validar-entrada-antes-de-decodificar"></a>
+## Contracts to preserve
 
-## Quais contratos devo preservar?
+decode() parses once and returns arrays/objects in associative mode by default; scalar and null JSON are valid. encode() enables exception flags; JSON_PARTIAL_OUTPUT_ON_ERROR can take precedence and return partial output (for example, NAN can become 0). The default depth is 512. isValid() delegates to native json_validate().
 
-decode() valida e decodifica numa única passagem; retorna arrays por padrão ou objetos com associative:false. Raiz escalar e null são JSON válidos. encode() combina flags com JSON_THROW_ON_ERROR; JSON_PARTIAL_OUTPUT_ON_ERROR prevalece e pode retornar saída parcial (por exemplo NAN vira 0). Profundidade fixa 512. isValid() usa json_validate() sem materializar o resultado; use para validação isolada, não antes de decode() quando precisa do dado.
+## Errors and limitations
 
-## Quais falhas e limites devo tratar?
+JsonException is thrown for encoding/decoding failures when configured; native JSON UTF-8 and depth behavior applies. There is no schema validation or input-size limit.
 
-JsonException para encode/decode inválidos no modo padrão; opções parciais seguem a precedência nativa. UTF-8, recursos, recursão e limites de profundidade seguem PHP. O helper não aplica schema, limites de payload ou validação de domínio.
+## API reference
 
-## Onde consultar todas as assinaturas?
-
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

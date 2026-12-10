@@ -1,10 +1,12 @@
-# I/O incremental
+# Incremental stream I/O
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Stream.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -35,18 +37,18 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-Construtor/attach() assumem propriedade do resource; close()/destrutor o fecham. detach() transfere responsabilidade ao chamador. attach() fecha o anterior após validar/abrir o novo: não reanexe o mesmo handle. read(0) retorna vazio; read() e write() podem ser parciais. copyTo(Stream $out, int $bufferSize=8192) parte da posição atual, completa writes parciais e lança se destino aceitar zero; read vazio encerra o loop mesmo sem EOF. Não é bomba não bloqueante/event loop. lines()/csvRows() rebobinam por padrão; use rewind:false se não seekable. Generator valida no consumo; limite de CSV/linha é o registro completo, não bufferSize. getContents()/cast string materializam conteúdo; cast captura RuntimeException e retorna vazio.
+The constructor and attach() take ownership of the resource; close()/destruction close it. detach() transfers responsibility to the caller. attach() closes the previous stream after validating/opening the new one; do not attach the same handle. read(0) returns empty; reads/writes may be partial. copyTo() starts at the current position, completes partial writes, and throws if the destination accepts zero bytes; an empty read ends the loop even without EOF. This is not a non-blocking event loop. lines()/csvRows() rewind by default; use rewind:false for non-seekable streams. Generators validate during iteration. CSV row size is the full record, not bufferSize. getContents()/string conversion materialize data; string conversion catches RuntimeException and returns empty.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para resource/buffer/controles inválidos; RuntimeException para stream fechado, modo incompatível ou I/O/seek falho. Acesso a URI não é confinado: valide protocolo/caminho de entrada. buffer não limita memória do consumidor nem de php://temp que pode migrar para disco.
+InvalidArgumentException is thrown for invalid resources, buffers, or controls; RuntimeException for closed streams, incompatible modes, and I/O/seek failures. URI access is not confined; validate protocols and paths. The buffer does not limit consumer memory or php://temp storage, which may spill to disk.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
 
-## Qual eficiência de memória foi medida?
+## What memory efficiency was measured?
 
-Nos [resultados reproduzíveis](../../benchmarks/results/SUMMARY.md), copiar para /dev/null com buffer padrão manteve pico incremental de aproximadamente 34 KiB de alocações PHP, entre 1 KiB e 16 MiB de entrada, nos três runtimes. read() materializado de 16 MiB usou cerca de 16 MiB adicionais. São resultados de contratos distintos, em tmpfs/cache quente; não medem RSS nem garantem memória constante para linhas/CSV gigantes ou consumidores que acumulam dados.
+In the [reproducible results](../../benchmarks/results/SUMMARY.md), copying to /dev/null with the default buffer retained an incremental PHP allocation peak of about 34 KiB for inputs from 1 KiB to 16 MiB on all three runtimes. Materializing a 16 MiB read used about 16 MiB more. These are different contracts, measured with tmpfs/warm cache; they do not measure RSS or guarantee constant memory for huge lines/CSV rows or consumers that accumulate data.

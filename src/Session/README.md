@@ -1,10 +1,12 @@
-# Sessões nativas
+# Native PHP sessions
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Session.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -31,14 +33,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-Construtor inicia por padrão; autoStart:false apenas cria fachada. instance() é singleton com defaults; start() é no-op se já ativa e não reaplica opções. Exige iniciar antes de saída. Valores preservam tipos; null conta como chave existente. Operações de dados exigem sessão ativa e chave não vazia. pull() lê/remove; regenerate() troca ID; close() grava/libera lock e depois operações exigem nova sessão. destroy() expira cookie quando usado e destrói estado. Cookies desabilitados evitam session_set_cookie_params(); opções ainda são validadas ao iniciar.
+Autostart is enabled by default; autoStart:false allows explicit lifecycle control. Singleton defaults are used. start() is a no-op when already active, so new options are not reapplied; start before output. Stored values preserve types and distinguish a present null. Keys must be non-empty while active. pull() reads and deletes; regenerate() changes the ID. close() writes/releases the lock and requires restarting the session before further access. destroy() expires the cookie; when cookies are disabled it skips cookie parameter changes while still validating options.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para chave/opções; RuntimeException para sessão inativa, headers enviados ou falha nativa. Cookies secure/httponly/SameSite não substituem CSRF, autorização ou regeneração após login. Secure automático usa $_SERVER['HTTPS'], não interpreta proxy headers; configure explicitamente atrás de proxy. Use save handler confiável; duração do lock depende dele.
+Native session errors and RuntimeException failures may propagate. Cookie flags do not replace CSRF protection. Secure-cookie detection reads $_SERVER[HTTPS]; configure proxy handling carefully. The save handler controls locking behavior.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

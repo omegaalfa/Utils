@@ -1,10 +1,12 @@
-# UUID v7 e ULID
+# Identifiers
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Identifier.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -27,14 +29,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-Timestamp opcional em milissegundos entre 0 e 2^48−1; padrão usa relógio de parede. Uuid::isValid() aceita versões 1–8 e variante RFC; timestamp() exige v7. ULID é canônico uppercase Crockford, 26 caracteres; lowercase, ambiguidades e overflow são rejeitados. Aleatoriedade via random_bytes(); não há contador monotônico para IDs no mesmo milissegundo. IDs expõem tempo aproximado e não substituem autorização.
+Timestamps use milliseconds in the range 0..2^48−1, defaulting to wall-clock time. UUID accepts versions 1–8 with the RFC variant; timestamp extraction requires version 7. ULIDs use 26 uppercase Crockford Base32 characters. Lowercase, ambiguous characters, and overflow are rejected. Randomness comes from random_bytes(); generation is not monotonic.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para timestamp/identificador inválido; Random\RandomException pode propagar. Geração temporal pressupõe build com inteiros de 64 bits para toda a faixa.
+InvalidArgumentException is thrown for malformed identifiers or out-of-range timestamps; RandomException may propagate. The timestamp range assumes 64-bit PHP integers.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

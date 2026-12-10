@@ -1,10 +1,12 @@
-# Inspeção de valores
+# Value inspection
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Debug.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -24,14 +26,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-dump()/ss() imprimem e continuam; dd() termina com exit(1), retorno never. Nenhum argumento significa nenhuma saída. HTML é usado fora de CLI; var_dump() não é um renderizador seguro para dados não confiáveis. OMEGA_DEBUG_COLORS=1 força ANSI em CLI, NO_COLOR tem precedência. Helpers globais opt-in dump_debug(), ss(), dd() ficam em helpers/debug.php.
+dump()/ss() print and continue; dd() prints and exits with status 1. Calls without arguments produce no output. HTML output is not escaped for untrusted values. OMEGA_DEBUG_COLORS can force ANSI colors; NO_COLOR takes precedence. Global helpers are opt-in.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-Pode expor segredos, estrutura de objetos e conteúdo não escapado. Use apenas em desenvolvimento e nunca despeje entrada não confiável em respostas HTML.
+Debug output can expose secrets, object internals, and unescaped content. Use only during development; never dump untrusted input into HTML responses.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

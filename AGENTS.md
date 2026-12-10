@@ -1,25 +1,27 @@
-# Instruções de engenharia — omegaalfa/utils
-## Quality gates e conclusão
+# Engineering instructions — omegaalfa/utils
 
-Uma mudança só está pronta quando todos os gates aplicáveis passam:
+## Quality gates and completion
 
-- Para release, PHPUnit e cobertura de linhas ≥95%; ela não deve ser alcançada
-  por exclusões ou testes sem valor semântico.
-- MSI global e Covered MSI ≥90%.
-- PHPStan `level: max` sem diagnósticos em `src/` e `tests/`.
+A change is ready only when all applicable gates pass:
+
+- For release, PHPUnit and line coverage ≥95%; do not reach this by exclusions
+  or tests without semantic value.
+- Global MSI and Covered MSI ≥90%.
+- PHPStan `level: max` with no diagnostics in `src/` and `tests/`.
 - `composer validate --strict`, `composer audit`, `composer check-platform-reqs`,
-  lint e CS Fixer com exit code zero.
-- Matriz CI verde em PHP 8.4, 8.5 e 8.6.
-- Erros e timeouts do Infection precisam de triagem individual. Um relatório de
-  mutação com esses diagnósticos não é `READY` enquanto não houver causa
-  reproduzível, decisão aprovada e risco residual documentado.
-- Documentação, changelog e roadmap descrevem qualquer mudança de contrato.
+  lint, and CS Fixer all exit successfully.
+- CI matrix is green on PHP 8.4, 8.5, and 8.6.
+- Triage Infection errors and timeouts individually. A mutation report with
+  these diagnostics is not `READY` until there is a reproducible cause, an
+  approved decision, and documented residual risk.
+- Documentation, changelog, and roadmap describe contract changes.
 
-Durante uma fase de auditoria, registrar a baseline antes de editar configuração
-e não corrigir produção antes da aprovação do roadmap correspondente.
+During an audit phase, record the baseline before editing configuration. Do not
+change production code before approval of the corresponding roadmap.
 
-## Disciplina de Engenharia (Regras de Karpathy)
-1. **Pense antes de programar:** Explicite premissas, aponte casos de borda ou ambiguidades antes de alterar qualquer arquivo.
-2. **Mantenha simples:** Escreva o mínimo de código necessário para resolver o problema com clareza, sem abstrações especulativas ou over-engineering.
-3. **Mexa apenas no que foi pedido:** Faça alterações cirúrgicas. Não refatore, reformate ou altere trechos não relacionados à tarefa.
-4. **Prove que funciona:** Valide cada mudança executando testes, comandos de verificação ou análise estática antes de encerrar.
+## Engineering discipline (Karpathy rules)
+
+1. **Think before coding:** State assumptions, edge cases, and ambiguities before editing.
+2. **Keep it simple:** Write the minimum clear code that solves the request; avoid speculative abstractions and overengineering.
+3. **Make surgical changes:** Change only what was requested. Do not refactor or reformat unrelated sections.
+4. **Prove it works:** Validate each change with the applicable tests, commands, or static analysis before finishing.

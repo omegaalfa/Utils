@@ -1,7 +1,10 @@
-# Como usar os helpers globais?
+# Optional global helpers
 
-Helpers são opt-in: Composer registra apenas PSR-4. Salve o exemplo como
-example.php na raiz com vendor/ e execute `php example.php` nessa raiz.
+[English](README.md) | [Português (Brasil)](../docs/pt-BR/modules/helpers.md)
+
+Helpers are opt-in: Composer registers PSR-4 only. Save the example as
+`example.php` at the application root containing `vendor/`, then run
+`php example.php` there.
 
 ```php
 <?php
@@ -24,30 +27,32 @@ try {
 }
 ```
 
-Em aplicação instalada, também é possível usar diretamente
-`vendor/omegaalfa/utils/helpers/functions.php`; Debug global está em
-`vendor/omegaalfa/utils/helpers/debug.php`. Cada função é definida apenas se
-seu nome ainda não existir: colisões globais podem manter outra implementação.
+In an installed application, you can also include
+`vendor/omegaalfa/utils/helpers/functions.php` directly; global Debug helpers
+are in `vendor/omegaalfa/utils/helpers/debug.php`. Each function is defined
+only if its name does not already exist, so an existing global function keeps
+its current implementation.
 
-## Quais contratos e falhas existem?
+## Contracts and failure behavior
 
-- slugify() delega a Str::slugify(); removerAcentos() usa mapa latino limitado e
-  remove símbolos fora de ASCII/números/espaço. Não há transliteração Unicode completa.
-- normalizarEspacos() colapsa whitespace Unicode; UTF-8 inválido recebe apenas trim.
-- filter_validate_int/float/email retornam null se inválidos; filtros não
-  sanitizam valores. Email recebe trim. FILTER_VALIDATE_INT não compartilha a
-  normalização de zeros à esquerda de EnvLoader::getInt().
-- filter_validate_sql() aceita identificador ASCII simples; não torna SQL seguro.
-  Use allowlist de identificadores e prepared statements para valores.
-- arrayToJson() retorna null em falha; throw:true propaga JsonException.
-- jsonToArray() exige objeto/array na raiz, retorna null para erro ou escalar;
-  throw:true propaga JsonException/UnexpectedValueException. Não valide antes
-  de decodificar se precisa do dado.
-- timestamp() usa America/Sao_Paulo por padrão, formato Y-m-d H:i:s, sem mudar
-  timezone global; timezone inválida gera exceção nativa de DateTimeZone.
-- dump_debug()/ss() imprimem; dd() termina com exit(1). Não use Debug com
-  segredos ou entrada não confiável em respostas HTML.
+- `slugify()` delegates to `Str::slugify()`; `removerAcentos()` uses a limited
+  Latin map and removes characters outside ASCII, digits, and whitespace. It is
+  not full Unicode transliteration.
+- `normalizarEspacos()` collapses Unicode whitespace; invalid UTF-8 receives
+  trimming only.
+- `filter_validate_int/float/email` return null for invalid values; filters do
+  not sanitize. Email is trimmed. `FILTER_VALIDATE_INT` does not share
+  `EnvLoader::getInt()` leading-zero normalization.
+- `filter_validate_sql()` accepts a simple ASCII identifier; it does not make SQL
+  safe. Use an identifier allowlist and prepared statements for values.
+- `arrayToJson()` returns null on failure; `throw:true` propagates JsonException.
+- `jsonToArray()` requires an object/array at the root and returns null for an
+  error or scalar; `throw:true` propagates JsonException or
+  UnexpectedValueException. Do not validate by decoding twice.
+- `timestamp()` defaults to America/Sao_Paulo and `Y-m-d H:i:s`; it does not
+  change the global timezone. An invalid timezone raises native
+  DateTimeZone exceptions.
+- `dump_debug()/ss()` print; `dd()` exits with status 1. Do not use Debug with
+  secrets or untrusted input in HTML responses.
 
-Assinaturas exatas dos 13 helpers e tipos estão na
-[referência de API](../docs/API_REFERENCE.md). Requisitos no
-[README principal](../README.md); [limites operacionais](../docs/OPERATIONS.md).
+Exact signatures and types for all 13 helpers are in the [API reference](../docs/API_REFERENCE.md). See the [main README](../README.md) for requirements and [operational limits](../docs/OPERATIONS.md).

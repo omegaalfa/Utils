@@ -1,10 +1,12 @@
-# Processos sem shell
+# Process execution
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Process.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -27,16 +29,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-run() recebe lista argv não vazia; nenhum argumento pode ser vazio ou conter NUL. Não interpreta shell, fecha stdin e captura stdout/stderr em temporários separados; retorna ProcessResult com command, stdout, stderr, exitCode, successful()/ok(). Timeout padrão 60s: valor positivo finito ou null para aguardar indefinidamente. maxOutputBytes positivo é limite por stream verificado por polling, não quota rígida de disco; pode haver overshoot entre checks. Captura final materializa as duas saídas em memória. Poll de 10 ms; benchmark trivial incluindo startup PHP ficou perto de 20,6 ms.
+Commands are non-empty argument vectors with no empty or NUL-containing arguments; no shell is invoked. stdin is closed, stdout and stderr are captured separately through temporary streams. The default timeout is 60 seconds; accepted timeouts are finite positive values or null. Output limits are checked while polling and may be exceeded slightly; captured output is materialized in memory. Poll interval is 10 ms.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para parâmetros inválidos; ProcessTimedOutException (subclasse de RuntimeException) para timeout; RuntimeException para I/O e limite de saída. proc_open/proc_terminate e diretório temporário gravável precisam estar disponíveis. Não é sandbox; proteja executável/argv e ambiente. Encerrar o processo não garante encerrar descendentes; sem captura incremental ou stdin customizado.
+InvalidArgumentException is thrown for invalid commands/options; RuntimeException for process startup and I/O failures. proc_open must be available. This is not a sandbox and does not control descendant processes.
 
-<a id="api"></a>
+## API reference
 
-## Onde consultar todas as assinaturas?
-
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).

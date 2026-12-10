@@ -1,10 +1,12 @@
-# Arrays com caminhos em ponto
+# Arrays with dot paths
 
-Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
+[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Arr.md)
 
-## Como usar?
+This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
 
-Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
+## Usage
+
+Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
 
 ```php
 <?php
@@ -27,14 +29,14 @@ try {
 }
 ```
 
-## Quais contratos devo preservar?
+## Contracts to preserve
 
-get()/has() aceitam array na raiz; níveis internos também podem ser ArrayAccess ou objetos com propriedades públicas. null existente difere de chave ausente. pluck() preserva chaves; set()/forget() retornam arrays novos e substituem intermediários escalares quando necessário. Caminhos vazios, com NUL ou segmentos vazios são inválidos. groupBy() exige chave string ou int no resultado (inclusive quando produzida por callback); string/int são caminhos, callbacks devem ser callables não-string. dot()/undot() não garantem round-trip para chaves que já contêm pontos.
+get()/has() accept an array at the root; nested levels may also be ArrayAccess values or objects with public properties. An existing null differs from a missing key. pluck() preserves keys; set()/forget() return new arrays and replace scalar intermediate values as needed. Empty paths, NUL bytes, and empty segments are invalid. groupBy() requires a string or integer result key (including callback results); strings/integers are paths, while callbacks must be non-string callables. dot()/undot() do not guarantee a round trip for keys that already contain dots.
 
-## Quais falhas e limites devo tratar?
+## Errors and limitations
 
-InvalidArgumentException para caminhos e agrupamentos inválidos. Erros de callbacks/ArrayAccess propagam.
+InvalidArgumentException is thrown for invalid paths and grouping keys. Exceptions from callbacks and ArrayAccess implementations propagate.
 
-## Onde consultar todas as assinaturas?
+## API reference
 
-A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
+The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
