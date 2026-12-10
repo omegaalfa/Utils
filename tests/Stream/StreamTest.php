@@ -48,7 +48,157 @@ final class PartialWriteStreamWrapper
         return true;
     }
 
-    /** @return array<string, int> */
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
+final class FailingReadStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_read(int $count): false
+    {
+        return false;
+    }
+
+    public function stream_eof(): bool
+    {
+        return false;
+    }
+
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
+final class FailingWriteStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_write(string $data): false
+    {
+        return false;
+    }
+
+    public function stream_eof(): bool
+    {
+        return false;
+    }
+
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
+final class BoundedPartialWriteStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    public static int $calls = 0;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_write(string $data): int
+    {
+        self::$calls++;
+        if (self::$calls > 8) {
+            return -1;
+        }
+
+        return 1;
+    }
+
+    public function stream_eof(): bool
+    {
+        return true;
+    }
+
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
+final class ZeroWriteStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+    public static int $calls = 0;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_write(string $data): int
+    {
+        self::$calls++;
+        if (self::$calls > 4) {
+            return -1;
+        }
+
+        return 0;
+    }
+
+    public function stream_eof(): bool
+    {
+        return true;
+    }
+
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
+final class OneThenZeroWriteStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+    public static int $calls = 0;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_write(string $data): int
+    {
+        self::$calls++;
+        return self::$calls === 1 ? 1 : 0;
+    }
+
+    public function stream_eof(): bool
+    {
+        return true;
+    }
+
+    /** @return array<string, mixed> */
     public function stream_stat(): array
     {
         return [];
@@ -70,6 +220,17 @@ final class StreamTest extends TestCase
         self::assertSame('Omega', $stream->read(5));
         self::assertSame(' Utils', $stream->getContents());
         self::assertTrue($stream->eof());
+    }
+
+    public function testReportsPositionAndZeroLengthReads(): void
+    {
+        $stream = new Stream();
+        self::assertSame(0, $stream->tell());
+        self::assertSame(0, $stream->getSize());
+        self::assertSame('', $stream->read(0));
+
+        $stream->write('data');
+        self::assertSame(4, $stream->tell());
     }
 
     public function testStringConversionReadsFromBeginning(): void
@@ -154,6 +315,25 @@ final class StreamTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $stream->read(-1);
+    }
+
+    public function testReadAndGetContentsReportUnderlyingReadFailures(): void
+    {
+        stream_wrapper_register('omega-failing-read', FailingReadStreamWrapper::class);
+        try {
+            $stream = new Stream('omega-failing-read://value', 'rb');
+
+            try {
+                $stream->read(1);
+                self::fail('A failed fread must be reported.');
+            } catch (RuntimeException $exception) {
+                self::assertSame('Unable to read from the stream.', $exception->getMessage());
+            }
+
+            self::assertSame('', $stream->getContents());
+        } finally {
+            stream_wrapper_unregister('omega-failing-read');
+        }
     }
 
     public function testEnforcesReadAndWriteModes(): void
@@ -250,8 +430,32 @@ final class StreamTest extends TestCase
         }
     }
 
+    public function testReportsPositionAndWriteFailuresFromNativeStreams(): void
+    {
+        stream_wrapper_register('omega-failing-write', FailingWriteStreamWrapper::class);
+        try {
+            $stream = new Stream('omega-failing-write://value', 'w+b');
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Unable to write');
+            $stream->write('payload');
+        } finally {
+            stream_wrapper_unregister('omega-failing-write');
+        }
+    }
+
     public function testCopyToTransfersBytesAndReportsCount(): void
     {
+        self::assertTrue(stream_wrapper_register('omega-first-copy-guard', OneThenZeroWriteStreamWrapper::class));
+        OneThenZeroWriteStreamWrapper::$calls = 0;
+        try {
+            $guardSource = $this->streamContaining('a');
+            $guardTarget = new Stream('omega-first-copy-guard://destination', 'w+b');
+            self::assertSame(1, $guardSource->copyTo($guardTarget, bufferSize: 1));
+            $guardTarget->close();
+        } finally {
+            stream_wrapper_unregister('omega-first-copy-guard');
+        }
+
         $source = $this->streamContaining('payload');
         $target = new Stream();
 
@@ -296,6 +500,59 @@ final class StreamTest extends TestCase
             $target->close();
         } finally {
             stream_wrapper_unregister('omega-partial');
+        }
+    }
+
+    public function testCopyToProgressesWithBoundedPartialWrites(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-bounded-partial', BoundedPartialWriteStreamWrapper::class));
+        BoundedPartialWriteStreamWrapper::$calls = 0;
+        try {
+            $source = $this->streamContaining('abc');
+            $target = new Stream('omega-bounded-partial://destination', 'w+b');
+
+            self::assertSame(3, $source->copyTo($target, bufferSize: 3));
+            self::assertSame(3, BoundedPartialWriteStreamWrapper::$calls);
+            $target->close();
+        } finally {
+            stream_wrapper_unregister('omega-bounded-partial');
+        }
+    }
+
+    public function testCopyToRejectsAZeroByteDestinationWrite(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-zero-write', ZeroWriteStreamWrapper::class));
+        ZeroWriteStreamWrapper::$calls = 0;
+        try {
+            $source = $this->streamContaining('abc');
+            $target = new Stream('omega-zero-write://destination', 'w+b');
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('accepted zero bytes');
+            $source->copyTo($target, bufferSize: 3);
+        } finally {
+            stream_wrapper_unregister('omega-zero-write');
+        }
+    }
+
+    public function testCopyToStopsWhenProgressBecomesImpossibleAfterPartialWrite(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-one-zero-write', OneThenZeroWriteStreamWrapper::class));
+        OneThenZeroWriteStreamWrapper::$calls = 0;
+        try {
+            $source = $this->streamContaining('ab');
+            $target = new Stream('omega-one-zero-write://destination', 'w+b');
+
+            try {
+                $source->copyTo($target, bufferSize: 2);
+                self::fail('Copy must stop when the destination stops making progress.');
+            } catch (RuntimeException $exception) {
+                self::assertSame('Destination stream accepted zero bytes.', $exception->getMessage());
+            }
+            self::assertGreaterThan(1, OneThenZeroWriteStreamWrapper::$calls);
+            self::assertLessThanOrEqual(8, OneThenZeroWriteStreamWrapper::$calls);
+            $target->close();
+        } finally {
+            stream_wrapper_unregister('omega-one-zero-write');
         }
     }
 

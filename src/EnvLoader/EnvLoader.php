@@ -129,7 +129,16 @@ final class EnvLoader
         if (!preg_match('/^-?\d+$/D', $value)) {
             throw new InvalidArgumentException("Environment variable {$key} must be an integer.");
         }
-        return (int)$value;
+        $negative = str_starts_with($value, '-');
+        $digits = ltrim($negative ? substr($value, 1) : $value, '0');
+        $digits = $digits === '' ? '0' : $digits;
+        $normalized = $negative && $digits !== '0' ? '-' . $digits : $digits;
+        $integer = filter_var($normalized, FILTER_VALIDATE_INT);
+        if ($integer === false) {
+            throw new InvalidArgumentException("Environment variable {$key} is outside the integer range.");
+        }
+
+        return $integer;
     }
 
     /**

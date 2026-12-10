@@ -1,142 +1,49 @@
-<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+# Janela deslizante por arquivo
 
-# RateLimiter
+Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
 
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
+## Como usar?
 
-> Limite de tentativas por chave com janela deslizante em arquivos locais.
-
-[← Portal](../../README.md)
-
-## Introdução
-
-FileRateLimiter controla quantas ações uma chave pode executar dentro de uma janela de tempo. Cada chave é um arquivo JSON com os timestamps das tentativas recentes; toda gravação usa lock exclusivo, então processos paralelos não estouram o limite.
-
-Use em proteção de login, APIs locais e cotas de tarefa. Não use como rate limiting distribuído entre servidores — para isso existe Redis/outro armazenamento compartilhado.
-
-## Recursos
-
-- ✅ janela deslizante por chave;
-- ✅ lock exclusivo (`flock`) por arquivo;
-- ✅ `attempt()` com callback opcional;
-- ✅ consulta somente-leitura `tooManyAttempts()`;
-- ✅ `remaining()` e `reset()`;
-- ✅ chave isolada por SHA-256 no nome do arquivo;
-- ✅ diretório configurável;
-- ✅ zero dependências.
-
-## Início rápido
+Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
 use Omegaalfa\Utils\RateLimiter\FileRateLimiter;
 
-$limiter = new FileRateLimiter('/var/tmp/rl', maxAttempts: 5, decaySeconds: 60);
+require getcwd() . '/vendor/autoload.php';
 
-if (!$limiter->attempt('login:' . $email)) {
-    // bloqueie a tentativa
+try {
+    $directory = sys_get_temp_dir() . '/utils-rate-' . bin2hex(random_bytes(8));
+    $limiter = new FileRateLimiter($directory, maxAttempts: 2, decaySeconds: 60);
+    try {
+        var_export($limiter->attempt('example'));
+        var_export($limiter->tooManyAttempts('example', 2, 60));
+        echo ' Disponíveis: ', $limiter->remaining('example'), PHP_EOL;
+    } finally {
+        unlink($directory . '/' . hash('sha256', 'example') . '.json');
+        rmdir($directory);
+    }
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
 }
 ```
 
-PHP 8.4+.
+## Quais contratos devo preservar?
 
-## Conceitos
+Um arquivo SHA-256.json por chave, com timestamps microtime(true). attempt() poda, consome se permitido e persiste sob LOCK_EX; rejeição não consome. Callback roda após liberar o lock; sua falha não desfaz o consumo e não fica serializada. tooManyAttempts() exige limites explícitos, usa LOCK_SH quando existe arquivo e não cria/poda/regrava estado. remaining() é operação de escrita/poda sob lock exclusivo; reset() grava lista vazia, não remove arquivo. Use janelas coerentes na mesma chave: attempt() descarta hits segundo a janela da instância.
 
-A janela deslizante guarda o timestamp de cada tentativa permitida. Antes de decidir, entradas fora da janela são descartadas. `attempt()` consome uma unidade quando permite; `tooManyAttempts()` apenas consulta e nunca altera o estado.
+## Quais falhas e limites devo tratar?
 
-```mermaid
-flowchart TD
-    A[attempt] -->|lock EX| B[podar fora da janela]
-    B --> C{limite atingido?}
-    C -->|sim| D[false — sem callback]
-    C -->|não| E[registrar timestamp]
-    E --> F[callback opcional]
-    F --> G[true]
-```
+InvalidArgumentException para chave/limites/diretório inválidos; RuntimeException para I/O/JSON falho. Proteja diretório privado de symlinks/escritores hostis; locks cooperativos dependem do filesystem. Não é limite distribuído nem armazenamento crash-safe; sem fsync, TTL de arquivo ou coleta automática de chaves. Relógio de parede pode avançar/retroceder. Consulta seguida de outra ação não reserva cota: use attempt().
 
-## Casos de uso
+## Onde consultar todas as assinaturas?
 
-### Proteger login
+A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).
 
-```php
-$key = 'login:' . $email;
+## Como a contenção afeta capacidade?
 
-if (!$limiter->attempt($key)) {
-    throw new AuthenticationException('Muitas tentativas. Aguarde.');
-}
-
-// valide credenciais...
-```
-
-### Executar algo apenas quando permitido
-
-```php
-$limiter->attempt('sync', function () use ($service): void {
-    $service->run();
-});
-```
-
-### Consulta sem consumir cota
-
-```php
-if ($limiter->tooManyAttempts('export', maxAttempts: 3, decaySeconds: 3600)) {
-    return Response::tooManyRequests();
-}
-
-$available = $limiter->remaining('login:' . $email);
-```
-
-### Liberar após sucesso
-
-```php
-$limiter->reset('login:' . $email);
-```
-
-## API
-
-`new FileRateLimiter(string $directory, int $maxAttempts = 60, int $decaySeconds = 60)`
-
-| Método | Retorna | Comportamento |
-|---|---|---|
-| `attempt(string $key, ?callable $callback = null)` | `bool` | Consome uma unidade quando permite; callback roda só nesse caso. |
-| `tooManyAttempts(string $key, int $maxAttempts, int $decaySeconds)` | `bool` | Consulta somente-leitura com limites customizados. |
-| `remaining(string $key)` | `int` | Unidades restantes na janela configurada; nunca negativo. |
-| `reset(string $key)` | `void` | Zera todas as tentativas da chave. |
-
-O diretório é criado se não existir (modo `0700`); links simbólicos são rejeitados. Cada chave vira `<sha256>.json` dentro dele — a chave original nunca aparece no filesystem.
-
-## Performance e limitações
-
-Cada operação abre o arquivo da chave, toma `flock`, lê, reescreve e libera. O custo cresce com o número de chaves distintas no diretório, não com o total acumulado (arquivos antigos podem ser removidos externamente quando não há mais tráfego). Não há limpeza automática de chaves ociosas, compartilhamento entre hosts ou regra por IP/identidade — isso fica a cargo da aplicação.
-
-Janelas diferentes na mesma chave compartilham o mesmo log de timestamps. `tooManyAttempts()` nunca poda dados; `attempt()` poda com a janela da instância. Configure um limiter por regra, ou use a mesma janela nos dois caminhos.
-
-## Boas práticas
-
-- derive a chave de um identificador estável (usuário, IP + rota, cliente);
-- use diretório fora do público web e com permissão restrita;
-- não faça `attempt()` em transação que pode reverter sem querer consumir cota — o consumo é imediato;
-- combine com Retry apenas em operações idempotentes;
-- para limpar, remova arquivos antigos por fora (cron) quando as chaves forem de vida curta.
-
-## FAQ e troubleshooting
-
-**`attempt()` consome cota se o callback lançar?** Sim; a tentativa já foi registrada.
-
-**Race condition entre workers?** O `flock` serializa a decisão; um deles será rejeitado no limite.
-
-**Posso usar diretório do usuário atual?** Sim, desde que não seja symlink e o processo possa escrever nele.
-
-| Problema | Solução |
-|---|---|
-| `Unable to open rate limiter file` | Verifique permissões do diretório. |
-| `Symbolic links cannot be rate limiter directories` | Aponte para o diretório real. |
-| Limite nunca atinge | Confirme que `decaySeconds` é compatível com o intervalo das tentativas. |
-| Cota "sumiu" após recriar diretório | Estado é o arquivo; não delete o diretório em produção. |
-
-## Oportunidades de melhoria
-
-Token bucket, limpeza automática de chaves ociosas e armazenamento compartilhado (Redis) devem ser implementações separadas da mesma interface. Métricas podem integrar o [Profiler](../Profiler/README.md) sem criar dependência obrigatória.
-
-## Contribuição e licença
-
-Execute `composer check`; teste limite, isolamento de chave e concorrência. Licença [MIT](../../LICENSE).
+Nos [resultados reproduzíveis](../../benchmarks/results/SUMMARY.md), quatro workers em chaves separadas alcançaram aproximadamente 51–53 mil tentativas/s; na mesma chave, cerca de 3,7–3,8 mil/s. O cenário compartilhado também aumentou o histórico de 200 para 800 hits, combinando volume e contenção. Consulta de chave fixa com 256 hits escalou de aproximadamente 15–16 mil para 60 mil consultas/s. Dados locais em tmpfs, sem garantia de capacidade em produção. Estado cresce por chave/hits; não há coleta automática de arquivos.

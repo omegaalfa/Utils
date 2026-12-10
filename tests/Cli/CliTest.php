@@ -12,6 +12,33 @@ use Omegaalfa\Utils\Cli\ProgressBar;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+final class FailingCliWriteStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_write(string $data): false
+    {
+        return false;
+    }
+
+    public function stream_eof(): bool
+    {
+        return false;
+    }
+
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
 final class CliTest extends TestCase
 {
     public function testParsesArgumentsLongAndShortOptions(): void
@@ -208,6 +235,24 @@ final class CliTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new Output($this->invalidStream());
+    }
+
+    public function testOutputReportsAStreamWriteFailure(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-cli-failing-write', FailingCliWriteStreamWrapper::class));
+        try {
+            $stdout = fopen('omega-cli-failing-write://stdout', 'w');
+            $stderr = fopen('php://memory', 'w+b');
+            self::assertIsResource($stdout);
+            self::assertIsResource($stderr);
+            $output = new Output($stdout, $stderr, colors: false);
+
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Unable to write CLI output');
+            $output->write('failure');
+        } finally {
+            stream_wrapper_unregister('omega-cli-failing-write');
+        }
     }
 
     public function testRejectsInvalidCommandsColorsAndTableRows(): void

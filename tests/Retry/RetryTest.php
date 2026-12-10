@@ -31,6 +31,7 @@ final class RetryTest extends TestCase
     public function testRetriesUntilOperationSucceeds(): void
     {
         $calls = 0;
+        $delays = [];
 
         $result = Retry::attempt(
             operation: static function () use (&$calls): int {
@@ -41,10 +42,15 @@ final class RetryTest extends TestCase
                 return 42;
             },
             attempts: 3,
+            delayMilliseconds: 0,
+            sleeper: static function (int $delay) use (&$delays): void {
+                $delays[] = $delay;
+            },
         );
 
         self::assertSame(42, $result);
         self::assertSame(3, $calls);
+        self::assertSame([], $delays);
     }
 
     public function testRethrowsSameExceptionAfterLastAttempt(): void
@@ -312,6 +318,19 @@ final class RetryTest extends TestCase
         );
 
         self::assertSame([], $delays);
+    }
+
+    public function testDefaultSleeperRejectsDelaysThatOverflowMicroseconds(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('native sleeper range');
+
+        Retry::attempt(
+            static fn (): never => throw new RuntimeException('retry'),
+            attempts: 2,
+            delayMilliseconds: PHP_INT_MAX,
+            maxDelayMilliseconds: PHP_INT_MAX,
+        );
     }
 
     public function testRejectsInvalidConfiguration(): void

@@ -3,7 +3,7 @@ parameters:
     paths:
         - src
         - tests
-    phpVersion: 80600
+    phpVersion: 80400
     tmpDir: /tmp/omega-utils-phpstan-cache
     bootstrapFiles:
         - helpers/functions.php

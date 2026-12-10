@@ -1,155 +1,42 @@
-<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+# DTOs readonly
 
-# DTO
+Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
 
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
+## Como usar?
 
-> Base readonly mínima para transportar dados tipados entre camadas.
-
-[← Portal](../../README.md)
-
-## Introdução
-
-DataTransferObject substitui arrays sem estrutura por objetos com construtor e tipos definidos pela aplicação. A base acrescenta criação por array, exportação, JSON e cópia imutável sem reflection.
-
-Use em boundaries de controller, service, fila e integração. Não use como entidade de domínio, ORM, validador automático ou mapper recursivo.
-
-## Recursos
-
-- ✅ `abstract readonly class`;
-- ✅ tipos impostos pelo construtor filho;
-- ✅ named arguments;
-- ✅ `fromArray()`;
-- ✅ `toArray()`;
-- ✅ `with()` imutável;
-- ✅ `JsonSerializable`;
-- ✅ zero dependências externas;
-- ❌ `toArray()` usa reflection (uma vez por chamada);
-- ❌ sem validação de domínio;
-- ❌ sem hidratação recursiva;
-- ❌ sem atributos ou casts automáticos.
-
-## Início rápido
+Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
 use Omegaalfa\Utils\Dto\DataTransferObject;
 
-final readonly class CreateUserData extends DataTransferObject
-{
-    public function __construct(
-        public string $name,
-        public string $email,
-        public int $age,
-    ) {
+require getcwd() . '/vendor/autoload.php';
+
+try {
+    final readonly class ExampleUserData extends DataTransferObject
+    {
+        public function __construct(public string $name, public int $age) {}
     }
+    $data = ExampleUserData::fromArray(['name' => 'Ada', 'age' => 36]);
+    $updated = $data->with(['age' => 37]);
+    echo json_encode($updated, JSON_THROW_ON_ERROR), PHP_EOL;
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
 }
-
-$data = new CreateUserData(
-    name: 'Wesley',
-    email: 'wesley@example.com',
-    age: 45,
-);
-
-$service->create($data);
 ```
 
-## Conceitos
+## Quais contratos devo preservar?
 
-O DTO filho deve ser `readonly` e expor propriedades pelo construtor (públicas, protegidas ou privadas). O PHP valida tipos, argumentos ausentes e nomes desconhecidos. A base não usa setters nem estado oculto.
+Base abstrata readonly implementa JsonSerializable. fromArray() e with() usam argumentos nomeados do construtor; chaves/tipos devem corresponder a ele. toArray() inclui propriedades inicializadas não estáticas, inclusive privadas/protegidas: não armazene segredos que não devam ser exportados. Conversão rasa, não recursiva; propriedades com nomes iguais podem colidir na representação por nome. with() cria nova instância, não clona o estado fora do construtor.
 
-`toArray()` é raso: objetos internos permanecem objetos. Ele inclui propriedades privadas e protegidas para que `with()` consiga reconstruir a instância. `with()` reconstrói pelo construtor, portanto todas as invariantes do filho continuam aplicadas.
+## Quais falhas e limites devo tratar?
 
-## Casos de uso
+TypeError/ArgumentCountError/Error nativos para dados incompatíveis; ReflectionException pode propagar na exportação. json_encode() pode lançar JsonException quando usado com JSON_THROW_ON_ERROR.
 
-### Array de request confiável e já validado
+## Onde consultar todas as assinaturas?
 
-```php
-$data = CreateUserData::fromArray([
-    'name' => 'Ada',
-    'email' => 'ada@example.com',
-    'age' => 36,
-]);
-```
-
-> [!WARNING]
-> `fromArray()` não valida email, faixa de idade ou autorização. Valide entrada antes.
-
-### Cópia imutável
-
-```php
-$nextBirthday = $data->with([
-    'age' => $data->age + 1,
-]);
-```
-
-O objeto original não muda.
-
-### JSON
-
-```php
-$json = json_encode($data, JSON_THROW_ON_ERROR);
-```
-
-### Camadas
-
-```mermaid
-flowchart LR
- A[HTTP/CLI input] --> B[Validar]
- B --> C[DTO]
- C --> D[Service]
- D --> E[Repository/Queue]
-```
-
-## API
-
-| Método | Retorno | Contrato |
-|---|---|---|
-| `fromArray(array $data)` | `static` | Usa unpack por named arguments; errors nativos para shape/tipos inválidos. |
-| `toArray()` | `array<string,mixed>` | Todas as propriedades (inclusive privadas e protegidas), conversão rasa. |
-| `with(array $changes)` | `static` | Cria nova instância aplicando mudanças. |
-| `jsonSerialize()` | `array<string,mixed>` | Mesmo resultado de `toArray()`. |
-
-## Problema que resolve
-
-Arrays permitem typo de chave, campos ausentes e valores com tipos inesperados atravessarem camadas. DTOs tornam o contrato visível no construtor, analisável estaticamente e amigável a autocomplete.
-
-## Comparações e performance
-
-Uma classe readonly pura sem herança tem overhead mínimo e pode ser suficiente. Esta base agrega conversões comuns. Bibliotecas de DTO com reflection, attributes, casts e validation oferecem automação maior com custo e regras adicionais.
-
-Não há benchmark. Construção usa named argument unpack nativo; `toArray()` percorre as propriedades via reflection; `with()` aloca necessariamente outro objeto.
-
-## Boas práticas
-
-- mantenha DTO pequeno e específico por caso de uso;
-- use propriedades públicas readonly;
-- valide antes da construção ou no construtor;
-- não coloque persistência no DTO;
-- não herde DTOs concretos;
-- não envie arrays de request diretamente sem allow-list;
-- trate conversão aninhada explicitamente.
-
-## FAQ e troubleshooting
-
-**DTO valida email?** Não.
-
-**Propriedades privadas aparecem?** O contrato esperado são propriedades públicas promovidas.
-
-**FromArray ignora campos extras?** Não; o PHP gera Error.
-
-**With altera original?** Não.
-
-| Problema | Causa |
-|---|---|
-| Classe filha deve ser readonly | A base é readonly por design. |
-| Unknown named parameter | Chave não existe no construtor. |
-| TypeError | Valor incompatível com tipo nativo. |
-| Objeto interno não virou array | Conversão é rasa. |
-
-## Oportunidades de melhoria
-
-Interfaces opcionais de mapper e validação devem ficar separadas. Conversão recursiva precisa de política para datas, enums e objetos. Generics mais ricos dependem de ferramentas estáticas. Code generation pode atender grandes projetos, mas contraria a simplicidade do núcleo.
-
-## Contribuição e licença
-
-Execute `composer check`; preserve ausência de reflection e imutabilidade. Licença [MIT](../../LICENSE).
+A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).

@@ -1,13 +1,24 @@
 {
   "name": "omegaalfa/utils",
-  "description": "A lightweight, zero-dependency PHP utility package designed to provide essential helper functions for small scripts, microservices, and CLI applications.",
+  "description": "A lightweight, modular and type-safe PHP utility library for arrays, strings, configuration, filesystem operations, process management and common infrastructure tasks, with no third-party runtime dependencies.",
+  "type": "library",
   "license": "MIT",
+  "homepage": "https://github.com/omegaalfa/Utils",
   "keywords": [
-    ".env",
+    "php",
+    "utilities",
+    "helpers",
+    "toolkit",
+    "arrays",
+    "strings",
+    "filesystem",
+    "process",
     "configuration",
     "environment",
-    "env-loader",
-    "utilities"
+    "dotenv",
+    "cli",
+    "microservices",
+    "type-safe"
   ],
   "authors": [
     {
@@ -15,9 +26,20 @@
       "email": "webdesenvolver.agenda@gmail.com"
     }
   ],
+  "support": {
+    "issues": "https://github.com/omegaalfa/Utils/issues",
+    "source": "https://github.com/omegaalfa/Utils"
+  },
   "require": {
     "php": ">=8.4",
     "ext-mbstring": "*"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.56",
+    "infection/infection": "^0.35",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^12.5",
+    "roave/security-advisories": "dev-latest"
   },
   "autoload": {
     "psr-4": {
@@ -31,38 +53,56 @@
   },
   "minimum-stability": "stable",
   "prefer-stable": true,
-  "require-dev": {
-    "roave/security-advisories": "dev-latest",
-    "friendsofphp/php-cs-fixer": "^3.56",
-    "infection/infection": "^0.35",
-    "phpstan/phpstan": "^2.1",
-    "phpunit/phpunit": "^12.5"
-  },
   "scripts": {
     "test": "@php -d xdebug.mode=off vendor/bin/phpunit --no-coverage",
     "test-coverage": [
+      "Composer\\Config::disableProcessTimeout",
       "@php -d xdebug.mode=coverage vendor/bin/phpunit -c phpunit.xml --coverage-html=coverage --coverage-text --coverage-clover=coverage.xml",
       "@php tools/check-coverage.php coverage.xml 95"
     ],
-    "quality:stan": "phpstan analyse --configuration=phpstan.neon --no-progress",
-    "quality:cs": "php-cs-fixer fix --dry-run --diff --allow-risky=yes --sequential --config=.php-cs-fixer.php",
-    "quality:fix": "php-cs-fixer fix --allow-risky=yes --sequential --config=.php-cs-fixer.php",
+    "quality:validate": "@composer validate --strict",
+    "quality:audit": "@composer audit",
+    "quality:platform": "@composer check-platform-reqs",
+    "quality:lint": "@php tools/lint.php",
+    "check": "@quality",
+    "quality:stan": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress",
+    "quality:cs": "@php vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes --sequential --config=.php-cs-fixer.php",
+    "quality:fix": "@php vendor/bin/php-cs-fixer fix --allow-risky=yes --sequential --config=.php-cs-fixer.php",
     "quality:mutation": [
       "Composer\\Config::disableProcessTimeout",
-      "mkdir -p /tmp/functional-router-infection-reports",
-      "infection --configuration=infection.json5 --test-framework=phpunit --only-covering-test-cases --threads=1 --min-msi=90 --min-covered-msi=90 --initial-tests-php-options='-d error_log=/tmp/functional-router-infection-reports/php-error.log'",
+      "@php -r \"is_dir('/tmp/utils') || mkdir('/tmp/utils', 0777, true);\"",
+      "@php vendor/bin/infection --configuration=infection.json5 --test-framework=phpunit --only-covering-test-cases --threads=max --min-msi=90 --min-covered-msi=90 --initial-tests-php-options='-d error_log=/tmp/utils/php-error.log'",
       "@php tools/check-mutation.php /tmp/utils/infection-summary.log"
     ],
     "quality": [
+      "@quality:validate",
+      "@quality:audit",
+      "@quality:platform",
+      "@quality:lint",
       "@test",
       "@quality:stan",
       "@quality:cs"
     ],
     "quality:full": [
+      "Composer\\Config::disableProcessTimeout",
       "@quality",
       "@test-coverage",
       "@quality:mutation"
     ]
+  },
+  "scripts-descriptions": {
+    "test": "Run the PHPUnit test suite.",
+    "test-coverage": "Generate code coverage reports and enforce the coverage gate.",
+    "quality:validate": "Validate Composer configuration.",
+    "quality:audit": "Check dependencies for known security advisories.",
+    "quality:platform": "Validate PHP and extension requirements.",
+    "quality:lint": "Validate PHP source syntax.",
+    "quality:stan": "Run PHPStan static analysis.",
+    "quality:cs": "Check coding standards without modifying files.",
+    "quality:fix": "Automatically fix coding standards.",
+    "quality:mutation": "Run mutation testing and enforce mutation quality gates.",
+    "quality": "Run standard quality checks.",
+    "quality:full": "Run all quality checks, coverage and mutation testing."
   },
   "config": {
     "sort-packages": true,

@@ -110,8 +110,8 @@ final class FileRateLimiter
             throw new InvalidArgumentException('Rate limiter decay must be at least one second.');
         }
 
-        return $this->synchronized($key, static function (array $hits) use ($maxAttempts, $decaySeconds): array {
-            return [$hits, count(self::within($hits, $decaySeconds)) >= $maxAttempts];
+        return $this->readOnly($key, static function (array $hits) use ($maxAttempts, $decaySeconds): bool {
+            return count(self::within($hits, $decaySeconds)) >= $maxAttempts;
         });
     }
 
@@ -192,6 +192,47 @@ final class FileRateLimiter
             }
 
             return $result;
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param callable(list<float>): TResult $operation
+     * @return TResult
+     */
+    private function readOnly(string $key, callable $operation): mixed
+    {
+        $path = $this->pathFor($key);
+        if (!is_file($path)) {
+            return $operation([]);
+        }
+
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            throw new RuntimeException("Unable to open rate limiter file for key: {$key}");
+        }
+
+        try {
+            if (!flock($handle, LOCK_SH)) {
+                throw new RuntimeException("Unable to lock rate limiter file for key: {$key}");
+            }
+
+            $raw = stream_get_contents($handle);
+            if ($raw === false) {
+                throw new RuntimeException("Unable to read rate limiter file for key: {$key}");
+            }
+
+            try {
+                $decoded = $raw === '' ? [] : json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                throw new RuntimeException("Unable to decode rate limiter file for key: {$key}", 0, $exception);
+            }
+
+            return $operation(is_array($decoded) ? self::timestamps($decoded) : []);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);

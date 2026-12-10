@@ -101,7 +101,7 @@ final class Process
             }
         }
 
-        if ($timeoutSeconds !== null && $timeoutSeconds <= 0) {
+        if ($timeoutSeconds !== null && (!is_finite($timeoutSeconds) || $timeoutSeconds <= 0)) {
             throw new InvalidArgumentException('Process timeout must be greater than zero.');
         }
 

@@ -1,125 +1,44 @@
-<p align="center"><img src="../../.github/assets/utils-banner.svg" alt="Omegaalfa Utils — modular PHP utilities" width="100%"></p>
+# JSON com contratos nativos
 
-# Json
+Componente do pacote `omegaalfa/utils`, PHP 8.4/8.5/8.6, sem pacote externo em runtime. Instalação e extensões no [README principal](../../README.md).
 
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.4-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License](https://img.shields.io/badge/license-MIT-22C55E.svg)](../../LICENSE)
+## Como usar?
 
-> Codificação e decodificação JSON com falhas explícitas e sem ambiguidade.
-
-[← Portal](../../README.md)
-
-## Introdução
-
-Json concentra `json_encode`, `json_decode` e `json_validate` atrás de um contrato único: sucesso retorna valor, falha lança `JsonException` — nunca `false` ou `null` silencioso.
-
-Use em payloads de API, configuração serializada e validação de entrada. Não use para streaming NDJSON ou formatos binários; esses casos pedem [Stream](../Stream/README.md).
-
-## Recursos
-
-- ✅ `encode()` sempre com `JSON_THROW_ON_ERROR`;
-- ✅ flags nativas opcionais;
-- ✅ `decode()` associativo ou objeto;
-- ✅ `isValid()` sem materializar o conteúdo;
-- ✅ profundidade máxima fixa de 512;
-- ✅ zero dependências.
-
-## Início rápido
+Salve este exemplo como `example.php` na raiz da aplicação (onde está `vendor/`) e execute `php example.php` nessa raiz. O exemplo também funciona no checkout com `composer install` concluído.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
 use Omegaalfa\Utils\Json\Json;
 
-$json = Json::encode(['nome' => 'Ada']);
-$data = Json::decode($json);
-// ['nome' => 'Ada']
-
-Json::isValid('{"ok":true}'); // true
-```
-
-PHP 8.4+.
-
-## Conceitos
-
-```mermaid
-flowchart LR
-    A[valor] -->|encode| B[JSON string]
-    B -->|isValid| C{válido?}
-    C -->|sim| D[decode → mixed]
-    C -->|não| E[JsonException]
-```
-
-`encode()` e `decode()` nunca retornam `false`/`null` por erro: erro de sintaxe ou estrutura vira `JsonException`. `isValid()` é o único caminho não lançante.
-
-## Casos de uso
-
-### Serializar sem surpresas
-
-```php
-use JsonException;
-use Omegaalfa\Utils\Json\Json;
+require getcwd() . '/vendor/autoload.php';
 
 try {
-    $body = Json::encode($payload, JSON_UNESCAPED_UNICODE);
-} catch (JsonException $error) {
-    // recurso, NAN ou profundidade excedida
+    $raw = '{"name":"Ada"}';
+    try {
+        $data = Json::decode($raw);
+        echo Json::encode($data, JSON_UNESCAPED_UNICODE), PHP_EOL;
+    } catch (JsonException $error) {
+        fwrite(STDERR, 'JSON inválido: ' . $error->getMessage() . PHP_EOL);
+    }
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
 }
 ```
 
-### Validar entrada antes de decodificar
+<a id="validar-entrada-antes-de-decodificar"></a>
 
-```php
-if (!Json::isValid($raw)) {
-    return Response::badRequest();
-}
+## Quais contratos devo preservar?
 
-$data = Json::decode($raw);
-```
+decode() valida e decodifica numa única passagem; retorna arrays por padrão ou objetos com associative:false. Raiz escalar e null são JSON válidos. encode() combina flags com JSON_THROW_ON_ERROR; JSON_PARTIAL_OUTPUT_ON_ERROR prevalece e pode retornar saída parcial (por exemplo NAN vira 0). Profundidade fixa 512. isValid() usa json_validate() sem materializar o resultado; use para validação isolada, não antes de decode() quando precisa do dado.
 
-### Decodificar como objeto
+## Quais falhas e limites devo tratar?
 
-```php
-$config = Json::decode($raw, associative: false);
-```
+JsonException para encode/decode inválidos no modo padrão; opções parciais seguem a precedência nativa. UTF-8, recursos, recursão e limites de profundidade seguem PHP. O helper não aplica schema, limites de payload ou validação de domínio.
 
-## API
+## Onde consultar todas as assinaturas?
 
-| Método | Retorna | Comportamento |
-|---|---|---|
-| `Json::encode(mixed $value, int $flags = 0)` | `string` | Sempre aplica `JSON_THROW_ON_ERROR`; lança `JsonException` em falha. |
-| `Json::decode(string $json, bool $associative = true)` | `mixed` | Objeto vira array quando `$associative` é true; lança `JsonException` em JSON inválido. |
-| `Json::isValid(string $json)` | `bool` | Usa `json_validate()`; não lança e não aloca o valor. |
-
-`encode()` aceita qualquer flag de `json_encode()` além de `JSON_THROW_ON_ERROR`, que já está ativa. A profundidade máxima é 512 nos três métodos.
-
-## Performance e limitações
-
-O caminho feliz delega direto às funções nativas. `isValid()` evita o custo de materializar árvores grandes. Não há suporte a profundidade configurável, `JSON_INVALID_UTF8_*` automáticos ou streaming; documente isso na borda de integração.
-
-## Boas práticas
-
-- prefira `isValid()` quando só precisa confirmar a sintaxe;
-- trate `JsonException` na borda, não dentro de loops apertados;
-- use `JSON_UNESCAPED_UNICODE`/`JSON_UNESCAPED_SLASHES` consciente do contrato de consumo;
-- não concatene strings JSON manualmente — codifique estruturas;
-- para helpers globais `arrayToJson()`/`jsonToArray()`, veja [Helpers](../../helpers/README.md).
-
-## FAQ e troubleshooting
-
-**`decode('null')` retorna `null` e parece erro?** Não: JSON `null` é válido. Se precisa distinguir "ausente", verifique a string antes.
-
-**Por que não existe retorno `?string`?** Contrato único: ou a string, ou exception. Helpers globais oferecem o modo leniente.
-
-**`isValid('')` é `false`?** Sim; string vazia não é JSON.
-
-| Problema | Solução |
-|---|---|
-| `JsonException` em `encode()` | Remova resources, NAN/INF ou ciclos. |
-| Profundidade excedida | Achate a estrutura antes de codificar. |
-| Chaves numéricas viram strings | Comportamento nativo de objetos JSON; normalize na origem. |
-
-## Oportunidades de melhoria
-
-Profundidade configurável, flags de UTF-8 inválido por método e um encoder incremental para NDJSON devem ser APIs separadas. Integração com PSR-7 pode delegar a este módulo sem alterar o contrato.
-
-## Contribuição e licença
-
-Execute `composer check`; teste sucesso, exceções e `isValid()`. Licença [MIT](../../LICENSE).
+A [referência completa](../../docs/API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../../docs/OPERATIONS.md).

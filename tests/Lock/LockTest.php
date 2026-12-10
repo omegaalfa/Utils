@@ -172,6 +172,24 @@ final class LockTest extends TestCase
         }
     }
 
+    public function testRejectsDirectoryThatCannotBeCreated(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unable to create lock directory');
+        new LockFactory('/dev/null/omega-lock-child');
+    }
+
+    public function testRejectsExistingNonWritableDirectory(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows' || !is_dir('/sys') || is_writable('/sys')) {
+            self::markTestSkipped('A stable non-writable system directory is unavailable.');
+        }
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('must be writable');
+        new LockFactory('/sys');
+    }
+
     private function acquireFromChildProcess(string $name): string
     {
         $autoload = dirname(__DIR__, 2) . '/vendor/autoload.php';

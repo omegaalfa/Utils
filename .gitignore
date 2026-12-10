@@ -26,8 +26,6 @@ Thumbs.db
 .env.*.local
 
 # PHPUnit
-/phpunit.xml
-/phpunit.xml.dist
 /tests/_output/
 /junit.xml
 /.phpunit.result.cache
@@ -67,3 +65,15 @@ docker-compose.override.yml
 # Outros temporários
 *.swp
 *~
+
+# Relatórios internos de auditoria (preservados localmente)
+/docs/audit/
+
+# Cache local do PHP CS Fixer
+/.php-cs-fixer.cache
+
+# Artefatos brutos de benchmark; manter o sumário Markdown
+/benchmarks/results/*.json
+
+# Fixture de filesystem criada pelos testes
+/storage/

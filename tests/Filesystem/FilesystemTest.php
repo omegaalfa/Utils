@@ -51,6 +51,17 @@ final class FilesystemTest extends TestCase
         self::assertSame(realpath($this->root), $this->filesystem->getRoot());
     }
 
+    public function testCreatesMissingRootAndRejectsListingAFile(): void
+    {
+        $nestedRoot = $this->root . '/new-root';
+        $filesystem = new Filesystem($nestedRoot);
+        self::assertDirectoryExists($nestedRoot);
+        $filesystem->write('file.txt', 'payload');
+
+        $this->expectException(RuntimeException::class);
+        $filesystem->files('file.txt');
+    }
+
     public function testSupportsNonAtomicWriteAndPermissions(): void
     {
         $this->filesystem->write('plain.txt', 'first', 0600, atomic: false);
@@ -191,6 +202,13 @@ final class FilesystemTest extends TestCase
         $stream->close();
     }
 
+    public function testStreamReadRejectsMissingPath(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('does not exist inside filesystem root');
+        $this->filesystem->stream('missing.txt');
+    }
+
     public function testStreamSupportsAppendExclusiveCreateAndUpdateModes(): void
     {
         $this->filesystem->write('append.txt', 'old');
@@ -325,6 +343,105 @@ final class FilesystemTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Refusing to delete directory');
         $this->filesystem->delete('directory');
+    }
+
+    public function testReportsVirtualFilesystemWriteAndMoveFailures(): void
+    {
+        $proc = new Filesystem('/proc');
+        set_error_handler(static fn (): bool => true);
+        try {
+            try {
+                $proc->write('omegaalfa-utils-phase3', 'payload', atomic: false);
+                self::fail('A non-atomic procfs write must fail.');
+            } catch (RuntimeException $exception) {
+                self::assertStringContainsString('Unable to write file', $exception->getMessage());
+            }
+
+            try {
+                $proc->move('self/status', 'omegaalfa-utils-phase3-move');
+                self::fail('Moving a procfs entry must fail.');
+            } catch (RuntimeException $exception) {
+                self::assertStringContainsString('Unable to move', $exception->getMessage());
+            }
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function testOverwriteMoveReportsFailureToPreserveReadOnlyDestination(): void
+    {
+        if (!is_file('/proc/self/status') || !is_file('/proc/version')) {
+            self::markTestSkipped('Requires Linux procfs.');
+        }
+        $proc = new Filesystem('/proc');
+        $before = $proc->read('version');
+        set_error_handler(static fn (): bool => true);
+        try {
+            try {
+                $proc->move('self/status', 'version', overwrite: true);
+                self::fail('Read-only procfs entries cannot be replaced.');
+            } catch (RuntimeException $exception) {
+                self::assertStringContainsString('Move failed and destination rollback also failed', $exception->getMessage());
+                self::assertSame($before, $proc->read('version'));
+                self::assertTrue($proc->exists('self/status'));
+            }
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function testFindSkipsNamedPipesWithoutOpeningThem(): void
+    {
+        if (!function_exists('posix_mkfifo')) {
+            self::markTestSkipped('Requires POSIX named pipes.');
+        }
+        self::assertTrue(posix_mkfifo($this->root . '/pipe.txt', 0600));
+        $this->filesystem->write('regular.txt', 'payload');
+        self::assertSame(['regular.txt'], $this->filesystem->find('*.txt'));
+    }
+
+    public function testReportsCopyAndSymlinkFailuresOnVirtualFilesystem(): void
+    {
+        $proc = new Filesystem('/proc');
+        set_error_handler(static fn (): bool => true);
+        try {
+            try {
+                $proc->copy('self/status', 'omegaalfa-utils-phase3-copy');
+                self::fail('Copying a procfs entry must fail.');
+            } catch (RuntimeException $exception) {
+                self::assertStringContainsString('Unable to copy', $exception->getMessage());
+            }
+
+            try {
+                $proc->deleteRecursive('self/fd/1');
+                self::fail('Deleting a procfs descriptor link must fail.');
+            } catch (RuntimeException $exception) {
+                self::assertStringContainsString('symbolic link', $exception->getMessage());
+            }
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+
+    public function testReportsNativeFailuresForVirtualFilesystemEntries(): void
+    {
+        $proc = new Filesystem('/proc');
+
+        foreach (
+            [
+                static fn () => $proc->delete('self/status'),
+                static fn () => $proc->deleteRecursive('self/status'),
+                static fn () => $proc->changePermissions('self/status', 0600),
+            ] as $operation
+        ) {
+            try {
+                $operation();
+                self::fail('The virtual filesystem operation must fail.');
+            } catch (RuntimeException) {
+                self::addToAssertionCount(1);
+            }
+        }
     }
 
     public function testRejectsInvalidPermissions(): void

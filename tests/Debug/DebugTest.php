@@ -131,4 +131,30 @@ final class DebugTest extends TestCase
             (string) (new ReflectionMethod(Debug::class, 'dd'))->getReturnType(),
         );
     }
+
+    public function testGlobalDdHelperTerminatesTheChildProcess(): void
+    {
+        $helper = dirname(__DIR__, 2) . '/helpers/debug.php';
+        $autoload = dirname(__DIR__, 2) . '/vendor/autoload.php';
+        $script = sprintf(
+            'require %s; require %s; dd("helper stop");',
+            var_export($autoload, true),
+            var_export($helper, true),
+        );
+        $process = proc_open(
+            [PHP_BINARY, '-r', $script],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        self::assertIsResource($process);
+
+        $stdout = stream_get_contents($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        self::assertSame(1, proc_close($process), is_string($stderr) ? $stderr : '');
+        self::assertIsString($stdout);
+        self::assertStringContainsString('helper stop', $stdout);
+    }
 }

@@ -1,0 +1,17 @@
+# Omegaalfa Utils
+
+> Utilitários PHP 8.4/8.5/8.6, sem pacotes externos em runtime. Requisito Composer: ext-mbstring.
+
+## Documentation
+
+- [README](README.md): instalação, exemplo inicial e índice dos módulos.
+- [API](docs/API_REFERENCE.md): assinaturas públicas e PHPDocs.
+- [Operação](docs/OPERATIONS.md): segurança, concorrência e limites de confiança.
+- [Contribuição](CONTRIBUTING.md): gates e política de execução.
+
+## Optional
+
+- [Changelog](CHANGELOG.md): alterações ainda não publicadas.
+- [Benchmarks](benchmarks/README.md): reprodução e limites das medições.
+
+Links relativos à raiz do pacote; não implicam publicação dos documentos na branch remota.

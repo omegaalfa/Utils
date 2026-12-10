@@ -150,6 +150,18 @@ final class ProcessTest extends TestCase
         }
     }
 
+    public function testRejectsNonFiniteTimeouts(): void
+    {
+        foreach ([NAN, INF, -INF] as $timeout) {
+            try {
+                Process::run([PHP_BINARY, '-v'], timeoutSeconds: $timeout);
+                self::fail('Non-finite timeouts must be rejected.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testRejectsInvalidOutputLimit(): void
     {
         $this->expectException(InvalidArgumentException::class);

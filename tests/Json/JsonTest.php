@@ -36,6 +36,14 @@ final class JsonTest extends TestCase
         }
     }
 
+    public function testPartialOutputFlagUsesNativeJsonSemantics(): void
+    {
+        self::assertSame(
+            '{"amount":0}',
+            Json::encode(['amount' => NAN], JSON_PARTIAL_OUTPUT_ON_ERROR),
+        );
+    }
+
     public function testDecodesAssociativeArraysByDefault(): void
     {
         self::assertSame(['a' => 1, 'b' => ['c' => 2]], Json::decode('{"a":1,"b":{"c":2}}'));

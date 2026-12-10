@@ -7,6 +7,7 @@ namespace Tests\RateLimiter;
 use InvalidArgumentException;
 use Omegaalfa\Utils\RateLimiter\FileRateLimiter;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class FileRateLimiterTest extends TestCase
 {
@@ -40,6 +41,13 @@ final class FileRateLimiterTest extends TestCase
         self::assertFalse($limiter->attempt('api:1'));
 
         self::assertSame(0, $limiter->remaining('api:1'));
+    }
+
+    public function testRejectsDirectoryThatCannotBeCreated(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unable to create rate limiter directory');
+        new FileRateLimiter('/dev/null/omega-rate-limit-child');
     }
 
     public function testDefaultAttemptLimitIsSixty(): void
@@ -123,6 +131,67 @@ final class FileRateLimiterTest extends TestCase
 
         // The read-only check must not have consumed budget from the instance window.
         self::assertSame(8, $limiter->remaining('api:1'));
+    }
+
+    public function testReadOnlyCheckDoesNotCreateStorageForUnknownKey(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+
+        self::assertFalse($limiter->tooManyAttempts('unknown', 1, 60));
+        self::assertSame([], glob($this->directory . '/*'));
+    }
+
+    public function testReadOnlyCheckRejectsCorruptedExistingStorage(): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+        $path = $this->directory . '/' . hash('sha256', 'corrupted-read') . '.json';
+        self::assertNotFalse(file_put_contents($path, '{invalid'));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unable to decode rate limiter file');
+        $limiter->tooManyAttempts('corrupted-read', 1, 60);
+    }
+
+    public function testConcurrentAttemptsRespectTheConfiguredLimit(): void
+    {
+        if (!function_exists('pcntl_fork')) {
+            self::markTestSkipped('Process forking is unavailable.');
+        }
+
+        $limiter = new FileRateLimiter($this->directory, maxAttempts: 3, decaySeconds: 60);
+        $resultDirectory = $this->directory . '/results';
+        self::assertTrue(mkdir($resultDirectory, 0700));
+        $children = [];
+
+        for ($index = 0; $index < 8; $index++) {
+            $pid = pcntl_fork();
+            if ($pid === 0) {
+                $allowed = $limiter->attempt('concurrent');
+                file_put_contents($resultDirectory . '/' . $index, $allowed ? '1' : '0');
+                exit(0);
+            }
+            self::assertGreaterThan(0, $pid);
+            $children[] = $pid;
+        }
+
+        foreach ($children as $pid) {
+            $status = 0;
+            pcntl_waitpid($pid, $status);
+            self::assertIsInt($status);
+            self::assertSame(0, pcntl_wexitstatus($status));
+        }
+
+        $allowed = 0;
+        foreach (glob($resultDirectory . '/*') ?: [] as $file) {
+            $allowed += (int) file_get_contents($file);
+        }
+
+        self::assertSame(3, $allowed);
+
+        foreach (glob($resultDirectory . '/*') ?: [] as $file) {
+            unlink($file);
+        }
+        rmdir($resultDirectory);
     }
 
     public function testExpiredAttemptsArePrunedFromTheWindow(): void

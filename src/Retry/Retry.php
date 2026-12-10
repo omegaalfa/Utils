@@ -64,7 +64,11 @@ final class Retry
 
                 if ($sleep > 0) {
                     if ($sleeper === null) {
-                        usleep($sleep * 1_000);
+                        $microseconds = $sleep * 1_000;
+                        if ($microseconds > PHP_INT_MAX) {
+                            throw new InvalidArgumentException('Retry delay exceeds the native sleeper range.');
+                        }
+                        usleep((int) $microseconds);
                     } else {
                         $sleeper($sleep);
                     }

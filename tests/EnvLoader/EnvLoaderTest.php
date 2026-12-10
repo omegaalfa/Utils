@@ -131,6 +131,21 @@ final class EnvLoaderTest extends TestCase
         EnvLoader::load($this->directory . '/missing.env', required: true);
     }
 
+    public function testRejectsDirectoryAsEnvironmentFile(): void
+    {
+        $path = sys_get_temp_dir() . '/omega-env-directory-' . bin2hex(random_bytes(4));
+        self::assertTrue(mkdir($path, 0700));
+        self::assertTrue(mkdir($path . '/.env', 0700));
+        try {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('readable regular file');
+            EnvLoader::load($path);
+        } finally {
+            rmdir($path . '/.env');
+            rmdir($path);
+        }
+    }
+
     #[DataProvider('invalidLines')]
     public function testRejectsMalformedEntries(string $line, string $message): void
     {
@@ -189,6 +204,28 @@ final class EnvLoaderTest extends TestCase
         $this->setEnvironment('INVALID_INTEGER', '1.5');
         $this->expectException(InvalidArgumentException::class);
         EnvLoader::getInt('INVALID_INTEGER');
+    }
+
+    public function testIntegerAccessorRejectsValuesOutsidePlatformRange(): void
+    {
+        $this->setEnvironment('TOO_LARGE_INTEGER', (string) PHP_INT_MAX . '0');
+        try {
+            EnvLoader::getInt('TOO_LARGE_INTEGER');
+            self::fail('An integer outside the platform range must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString('outside the integer range', $exception->getMessage());
+        }
+
+        $this->setEnvironment('TOO_SMALL_INTEGER', '-' . (string) PHP_INT_MAX . '0');
+        $this->expectException(InvalidArgumentException::class);
+        EnvLoader::getInt('TOO_SMALL_INTEGER');
+    }
+
+    public function testIntegerAccessorPreservesLeadingZeros(): void
+    {
+        $this->setEnvironment('LEADING_ZERO_INTEGER', '-00042');
+
+        self::assertSame(-42, EnvLoader::getInt('LEADING_ZERO_INTEGER'));
     }
 
     public function testBooleanAccessorRejectsInvalidValue(): void
