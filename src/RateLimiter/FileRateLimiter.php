@@ -117,6 +117,8 @@ final class FileRateLimiter
 
     /**
      * Returns how many attempts are still available in the configured window.
+     * An absent key returns the full budget without creating a file. Existing
+     * storage is pruned and rewritten under the same exclusive lock as attempt().
      *
      * @throws InvalidArgumentException When the key is invalid.
      * @throws RuntimeException When the limiter storage cannot be read.
@@ -127,11 +129,13 @@ final class FileRateLimiter
             self::prune($hits, $this->decaySeconds);
 
             return [$hits, max(0, $this->maxAttempts - count($hits))];
-        });
+        }, create: false);
     }
 
     /**
      * Clears every stored attempt for the given key.
+     * An absent key is a no-op. Existing files are validated and written as []
+     * under an exclusive lock, never unlinked or replaced with a different inode.
      *
      * @throws InvalidArgumentException When the key is invalid.
      * @throws RuntimeException When the limiter storage cannot be written.
@@ -140,7 +144,7 @@ final class FileRateLimiter
     {
         $this->synchronized($key, static function (array $hits): array {
             return [[], null];
-        });
+        }, create: false);
     }
 
     /**
@@ -153,11 +157,15 @@ final class FileRateLimiter
      * @throws InvalidArgumentException When the key is invalid.
      * @throws RuntimeException When the storage cannot be opened, locked or written.
      */
-    private function synchronized(string $key, callable $operation): mixed
+    private function synchronized(string $key, callable $operation, bool $create = true): mixed
     {
         $path = $this->pathFor($key);
 
-        $handle = @fopen($path, 'c+b');
+        if (!$create && !file_exists($path)) {
+            return $operation([])[1];
+        }
+
+        $handle = @fopen($path, $create ? 'c+b' : 'r+b');
         if ($handle === false) {
             throw new RuntimeException("Unable to open rate limiter file for key: {$key}");
         }

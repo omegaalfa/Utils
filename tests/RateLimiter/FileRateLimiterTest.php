@@ -7,6 +7,7 @@ namespace Tests\RateLimiter;
 use InvalidArgumentException;
 use Omegaalfa\Utils\RateLimiter\FileRateLimiter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 final class FileRateLimiterTest extends TestCase
@@ -41,6 +42,66 @@ final class FileRateLimiterTest extends TestCase
         self::assertFalse($limiter->attempt('api:1'));
 
         self::assertSame(0, $limiter->remaining('api:1'));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function nonCreatingOperations(): iterable
+    {
+        yield 'remaining' => ['remaining'];
+        yield 'reset' => ['reset'];
+    }
+
+    #[DataProvider('nonCreatingOperations')]
+    public function testUnknownKeyDoesNotCreateStorage(string $method): void
+    {
+        $limiter = new FileRateLimiter($this->directory, maxAttempts: 3);
+        self::assertSame($method === 'remaining' ? 3 : null, $limiter->$method('unknown'));
+        self::assertSame([], glob($this->directory . '/*'));
+        self::assertTrue($limiter->attempt('unknown'));
+        self::assertSame(2, $limiter->remaining('unknown'));
+    }
+
+    #[DataProvider('nonCreatingOperations')]
+    public function testNonCreatingOperationsRejectCorruptedJsonWithoutRewritingIt(string $method): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+        $path = $this->directory . '/' . hash('sha256', 'corrupted') . '.json';
+        self::assertNotFalse(file_put_contents($path, '{invalid-json'));
+        $exception = null;
+        try {
+            $limiter->$method('corrupted');
+        } catch (RuntimeException $caught) {
+            $exception = $caught;
+        }
+        self::assertInstanceOf(RuntimeException::class, $exception);
+        self::assertInstanceOf(\JsonException::class, $exception->getPrevious());
+        self::assertSame('{invalid-json', file_get_contents($path));
+    }
+
+    #[DataProvider('nonCreatingOperations')]
+    public function testNonCreatingOperationsStillValidateUnknownKeys(string $method): void
+    {
+        $limiter = new FileRateLimiter($this->directory);
+        $this->expectException(InvalidArgumentException::class);
+        $limiter->$method("invalid\0key");
+    }
+
+    public function testExistingStorageIsPrunedAndResetWithoutReplacingItsInode(): void
+    {
+        $limiter = new FileRateLimiter($this->directory, maxAttempts: 3);
+        $path = $this->directory . '/' . hash('sha256', 'existing') . '.json';
+        $current = microtime(true);
+        self::assertNotFalse(file_put_contents($path, json_encode([$current - 3600, $current], JSON_THROW_ON_ERROR)));
+        $before = stat($path);
+        self::assertIsArray($before);
+        self::assertSame(2, $limiter->remaining('existing'));
+        self::assertSame(json_encode([$current], JSON_THROW_ON_ERROR), file_get_contents($path));
+        $limiter->reset('existing');
+        self::assertSame('[]', file_get_contents($path));
+        clearstatcache(true, $path);
+        $after = stat($path);
+        self::assertIsArray($after);
+        self::assertSame($before['ino'], $after['ino']);
     }
 
     public function testRejectsDirectoryThatCannotBeCreated(): void

@@ -36,7 +36,7 @@ try {
 
 ## Quais contratos devo preservar?
 
-Um arquivo SHA-256.json por chave, com timestamps microtime(true). attempt() poda, consome se permitido e persiste sob LOCK_EX; rejeição não consome. Callback roda após liberar o lock; sua falha não desfaz o consumo e não fica serializada. tooManyAttempts() exige limites explícitos, usa LOCK_SH quando existe arquivo e não cria/poda/regrava estado. remaining() é operação de escrita/poda sob lock exclusivo; reset() grava lista vazia, não remove arquivo. Use janelas coerentes na mesma chave: attempt() descarta hits segundo a janela da instância.
+Um arquivo SHA-256.json por chave, com timestamps microtime(true). attempt() poda, consome se permitido e persiste sob LOCK_EX; rejeição não consome. Callback roda após liberar o lock; sua falha não desfaz o consumo e não fica serializada. tooManyAttempts() exige limites explícitos, usa LOCK_SH quando existe arquivo e não cria/poda/regrava estado. Para chave ausente, remaining() retorna a cota total e reset() não faz nada; nenhum cria arquivo. Para arquivos existentes, remaining() mantém escrita/poda sob lock exclusivo; reset() valida JSON e grava lista vazia, sem remover arquivo nem substituir o inode. Use janelas coerentes na mesma chave: attempt() descarta hits segundo a janela da instância.
 
 ## Quais falhas e limites devo tratar?
 
@@ -49,3 +49,9 @@ A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados
 ## Como a contenção afeta capacidade?
 
 Nos [resultados reproduzíveis](../../../benchmarks/results/SUMMARY.md), quatro workers em chaves separadas alcançaram aproximadamente 51–53 mil tentativas/s; na mesma chave, cerca de 3,7–3,8 mil/s. O cenário compartilhado também aumentou o histórico de 200 para 800 hits, combinando volume e contenção. Consulta de chave fixa com 256 hits escalou de aproximadamente 15–16 mil para 60 mil consultas/s. Dados locais em tmpfs, sem garantia de capacidade em produção. Estado cresce por chave/hits; não há coleta automática de arquivos.
+
+A consulta de chave ausente observa a ausência naquele instante; não reserva
+cota nem impede uma tentativa concorrente posterior de criar estado. Operações
+sobre estado existente mantêm leitura-modificação-escrita sob LOCK_EX. JSON
+malformado gera RuntimeException sem limpar o arquivo. Não remova ou substitua
+arquivos ativos externamente; falhas de filesystem continuam sendo propagadas.

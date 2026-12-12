@@ -43,3 +43,12 @@ InvalidArgumentException para configuração/overflow nativo. Exceções de oper
 ## Onde consultar todas as assinaturas?
 
 A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../OPERATIONS.md).
+
+## Quais falhas são repetidas?
+
+O padrão permanece `retryOn: [\Throwable::class]`, incluindo Error e TypeError.
+Use `retryOn: [\Exception::class]` para repetir exceções e propagar subclasses
+de Error após uma chamada. Isso restringe a elegibilidade; tentativas, hooks,
+atrasos e a exceção original seguem o contrato existente. Repita apenas operações
+seguras para repetição; Error pode indicar uma falha de programação que novas
+tentativas não resolvem.

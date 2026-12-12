@@ -7,6 +7,7 @@ namespace Tests\Session;
 use InvalidArgumentException;
 use Omegaalfa\Utils\Session\Session;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -27,6 +28,43 @@ final class SessionTest extends TestCase
             $this->session->destroy();
         }
         $_SESSION = [];
+    }
+
+    /** @return iterable<string, array{int}> */
+    public static function strictModes(): iterable
+    {
+        yield 'strict disabled' => [0];
+        yield 'strict enabled' => [1];
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[DataProvider('strictModes')]
+    public function testStartRespectsConfiguredStrictMode(int $strict): void
+    {
+        $directory = sys_get_temp_dir() . '/omega-session-strict-' . bin2hex(random_bytes(8));
+        self::assertTrue(mkdir($directory, 0700));
+        session_save_path($directory);
+        session_module_name('files');
+        ini_set('session.use_cookies', '0');
+        ini_set('session.cache_limiter', '');
+        ini_set('session.use_strict_mode', (string) $strict);
+        $requested = 'synthetic-' . bin2hex(random_bytes(8));
+        session_id($requested);
+        try {
+            self::assertSame((string) $strict, ini_get('session.use_strict_mode'));
+            $this->session->start();
+            self::assertSame((string) $strict, ini_get('session.use_strict_mode'));
+            self::assertSame($strict === 0, session_id() === $requested);
+        } finally {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $this->session->destroy();
+            }
+            foreach (glob($directory . '/*') ?: [] as $file) {
+                unlink($file);
+            }
+            rmdir($directory);
+        }
     }
 
     public function testStoresValuesWithoutChangingTheirTypesOrEscapingContent(): void

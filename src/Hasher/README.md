@@ -33,7 +33,7 @@ try {
 
 ## Contracts to preserve
 
-The component uses PHP native password-hashing functions. The low cost in the example is for demonstration only. HMAC signs the exact payload bytes using the provided key; empty and NUL-containing keys are rejected. equals() uses hash_equals() and compares raw binary values.
+The component uses PHP native password-hashing functions. The low cost in the example is for demonstration only. HMAC signs the exact payload bytes using the provided key; only empty keys are rejected; non-empty binary keys, including NUL bytes, are passed unchanged to hash_hmac(). equals() uses hash_equals() and compares raw binary values.
 
 ## Errors and limitations
 

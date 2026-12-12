@@ -7,6 +7,7 @@ namespace Tests\Hasher;
 use InvalidArgumentException;
 use Omegaalfa\Utils\Hasher\Hasher;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class HasherTest extends TestCase
 {
@@ -67,6 +68,31 @@ final class HasherTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         Hasher::hmac('payload', 'key', 'not-a-hash');
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function binaryHmacKeys(): iterable
+    {
+        foreach (['nul-only' => "\0", 'leading' => "\0synthetic-key", 'embedded' => "synthetic\0key", 'trailing' => "synthetic-key\0"] as $label => $key) {
+            yield $label . '-hex' => [$key, false];
+            yield $label . '-raw' => [$key, true];
+        }
+    }
+
+    #[DataProvider('binaryHmacKeys')]
+    public function testBinaryHmacKeysMatchNativeSignatures(string $key, bool $raw): void
+    {
+        $signature = hash_hmac('sha256', 'synthetic-payload', $key, $raw);
+        self::assertSame($signature, Hasher::hmac('synthetic-payload', $key, raw: $raw));
+        self::assertTrue(Hasher::hmacVerify('synthetic-payload', $key, $signature, raw: $raw));
+        self::assertFalse(Hasher::hmacVerify('tampered', $key, $signature, raw: $raw));
+        self::assertFalse(Hasher::hmacVerify('synthetic-payload', 'different-key', $signature, raw: $raw));
+    }
+
+    public function testHmacVerifyStillRejectsAnEmptyKey(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Hasher::hmacVerify('payload', '', 'signature');
     }
 
     public function testEqualsComparesStrings(): void

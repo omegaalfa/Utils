@@ -33,7 +33,7 @@ try {
 
 ## Quais contratos devo preservar?
 
-passwordHash()/passwordVerify()/passwordNeedsRehash() delegam aos algoritmos nativos disponíveis em password_algos(). O cost=4 do exemplo reduz apenas o custo da demonstração: escolha parâmetros de produção medindo seu ambiente. Não use o exemplo como política de senha. hmac()/hmacVerify() usam payload e chave em bytes; chave vazia ou com NUL é rejeitada. equals() usa hash_equals(); raw=true produz assinatura binária.
+passwordHash()/passwordVerify()/passwordNeedsRehash() delegam aos algoritmos nativos disponíveis em password_algos(). O cost=4 do exemplo reduz apenas o custo da demonstração: escolha parâmetros de produção medindo seu ambiente. Não use o exemplo como política de senha. hmac()/hmacVerify() usam payload e chave em bytes; somente chave vazia é rejeitada; chaves binárias não vazias, inclusive com NUL, são passadas sem alteração a hash_hmac(). equals() usa hash_equals(); raw=true produz assinatura binária.
 
 ## Quais falhas e limites devo tratar?
 

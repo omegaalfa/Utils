@@ -484,7 +484,7 @@ Reports whether a stored hash must be regenerated after a parameter change.
 ### `static hmac(string $payload, string $key, string $algorithm = 'sha256', bool $raw = false): string`
 
 ```text
-Produces an HMAC signature for a payload.
+Produces an HMAC signature for a payload using the exact key bytes, including NUL.
 
 @param string $algorithm Any algorithm listed by {@see hash_hmac_algos()}.
 @param bool $raw When true, returns raw binary instead of hexadecimal text.
@@ -495,7 +495,7 @@ Produces an HMAC signature for a payload.
 ### `static hmacVerify(string $payload, string $key, string $signature, string $algorithm = 'sha256', bool $raw = false): bool`
 
 ```text
-Verifies an HMAC signature using a constant-time comparison.
+Verifies an HMAC signature using a constant-time comparison and binary-safe keys.
 
 @throws InvalidArgumentException When the key is empty or the algorithm is unsupported.
 ```
@@ -508,6 +508,7 @@ Compares two strings without leaking timing information about the contents.
 @param string $known The expected value (for example a stored signature).
 @param string $given The user-supplied value being validated.
 ```
+
 
 ## Omegaalfa\Utils\Helpers\LatinText
 
@@ -839,6 +840,8 @@ to call with a window different from the one configured for {@see self::attempt(
 
 ```text
 Returns how many attempts are still available in the configured window.
+An absent key returns the full budget without creating a file. Existing
+storage is pruned and rewritten under the same exclusive lock as attempt().
 
 @throws InvalidArgumentException When the key is invalid.
 @throws RuntimeException When the limiter storage cannot be read.
@@ -848,10 +851,13 @@ Returns how many attempts are still available in the configured window.
 
 ```text
 Clears every stored attempt for the given key.
+An absent key is a no-op. Existing files are validated and written as []
+under an exclusive lock, never unlinked or replaced with a different inode.
 
 @throws InvalidArgumentException When the key is invalid.
 @throws RuntimeException When the limiter storage cannot be written.
 ```
+
 
 ## Omegaalfa\Utils\Retry\Retry
 
@@ -860,6 +866,9 @@ Clears every stored attempt for the given key.
 ### `static attempt(callable $operation, int $attempts = 3, int $delayMilliseconds = 0, float $multiplier = 2.0, bool $jitter = false, array $retryOn = array ( 0 => 'Throwable', ), ?callable $shouldRetry = NULL, ?callable $onFailure = NULL, int $maxDelayMilliseconds = 60000, ?callable $sleeper = NULL): mixed`
 
 ```text
+Retries Throwable by default, including Error and TypeError.
+Use retryOn: [\Exception::class] to exclude Error subclasses.
+
 @template TResult
 @param callable(): TResult $operation
 @param list<string> $retryOn
@@ -869,6 +878,7 @@ Clears every stored attempt for the given key.
 @return TResult
 @throws Throwable
 ```
+
 
 ## Omegaalfa\Utils\ScriptRunner\Script
 
@@ -1059,6 +1069,10 @@ readonly int $exitCode
 ### `start(array $cookieOptions = array ( )): void`
 
 ```text
+Starts with the existing PHP session.use_strict_mode setting unchanged.
+Configure strict mode before session start (including constructor autostart).
+Cookie options do not configure PHP session INI directives.
+
 @param array<string, mixed> $cookieOptions
 ```
 
@@ -1128,6 +1142,7 @@ readonly int $exitCode
 ### `close(): void`
 
 ### `destroy(): void`
+
 
 ## Omegaalfa\Utils\Str\Str
 

@@ -10,6 +10,9 @@ use Throwable;
 final class Retry
 {
     /**
+     * Retries Throwable by default, including Error and TypeError.
+     * Use retryOn: [\Exception::class] to exclude Error subclasses.
+     *
      * @template TResult
      * @param callable(): TResult $operation
      * @param list<string> $retryOn

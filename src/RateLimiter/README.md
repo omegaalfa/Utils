@@ -36,7 +36,7 @@ try {
 
 ## Contracts to preserve
 
-State is stored in one SHA-256-named JSON file per key with microtime(true) timestamps. attempt() prunes, consumes when allowed, and writes under LOCK_EX; rejection does not consume. The callback runs after lock release, so callback failure does not undo consumption and is not serialized. tooManyAttempts() requires explicit limits and uses LOCK_SH for an existing file; it does not create, prune, or rewrite state. remaining() prunes/writes under an exclusive lock; reset() writes an empty list rather than removing the file. Keep windows consistent for a key: attempt() prunes using the instance window.
+State is stored in one SHA-256-named JSON file per key with microtime(true) timestamps. attempt() prunes, consumes when allowed, and writes under LOCK_EX; rejection does not consume. The callback runs after lock release, so callback failure does not undo consumption and is not serialized. tooManyAttempts() requires explicit limits and uses LOCK_SH for an existing file; it does not create, prune, or rewrite state. For an absent key, remaining() returns the full budget and reset() is a no-op; neither creates a file. For existing files, remaining() still prunes/writes under an exclusive lock and reset() validates JSON then writes an empty list without unlinking or replacing the inode. Keep windows consistent for a key: attempt() prunes using the instance window.
 
 ## Errors and limitations
 
@@ -55,3 +55,9 @@ to 800 hits, combining volume and contention. Queries on a fixed key with 256
 hits scaled from about 15–16 thousand to 60 thousand queries/s. These are local
 tmpfs measurements, not production capacity guarantees. State grows with keys
 and hits; files are not collected automatically.
+
+Absent-key checks observe the current absence; they do not reserve quota or
+prevent a later concurrent attempt from creating state. Existing state operations
+keep their read-modify-write cycle under LOCK_EX. Malformed JSON raises
+RuntimeException without clearing the file. Do not remove or replace live state
+files externally; filesystem failures still propagate.

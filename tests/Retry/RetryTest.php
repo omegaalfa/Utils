@@ -12,6 +12,39 @@ use RuntimeException;
 
 final class RetryTest extends TestCase
 {
+    public function testDefaultThrowablePolicyRetriesTypeErrors(): void
+    {
+        $calls = 0;
+        $result = Retry::attempt(static function () use (&$calls): string {
+            $calls++;
+            if ($calls === 1) {
+                throw new \TypeError('synthetic retryable error');
+            }
+            return 'recovered';
+        }, attempts: 2);
+
+        self::assertSame('recovered', $result);
+        self::assertSame(2, $calls);
+    }
+
+    public function testExceptionOnlyPolicyDoesNotRetryTypeErrors(): void
+    {
+        $calls = 0;
+        $expected = new \TypeError('synthetic non-retryable error');
+        $caught = null;
+        try {
+            Retry::attempt(static function () use (&$calls, $expected): never {
+                $calls++;
+                throw $expected;
+            }, attempts: 2, retryOn: [\Exception::class]);
+        } catch (\TypeError $error) {
+            $caught = $error;
+        }
+
+        self::assertSame($expected, $caught);
+        self::assertSame(1, $calls);
+    }
+
     public function testReturnsFirstSuccessfulResult(): void
     {
         $calls = 0;

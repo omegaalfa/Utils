@@ -43,3 +43,12 @@ InvalidArgumentException is thrown for invalid configuration or native delay ove
 ## API reference
 
 The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
+
+## Which failures are retried?
+
+The default remains `retryOn: [\Throwable::class]`, including Error and TypeError.
+Use `retryOn: [\Exception::class]` to retry exceptions while letting Error
+subclasses propagate after one call. This narrows eligibility; attempts, hooks,
+delays, and the original exception remain governed by the existing contract.
+Retry only operations that are safe to repeat; an Error may indicate a programming
+fault that retries cannot resolve.

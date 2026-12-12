@@ -30,7 +30,13 @@ final class Session
         return self::$instance ??= new self();
     }
 
-    /** @param array<string, mixed> $cookieOptions */
+    /**
+     * Starts with the existing PHP session.use_strict_mode setting unchanged.
+     * Configure strict mode before session start (including constructor autostart).
+     * Cookie options do not configure PHP session INI directives.
+     *
+     * @param array<string, mixed> $cookieOptions
+     */
     public function start(array $cookieOptions = []): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {

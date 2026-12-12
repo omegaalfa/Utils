@@ -7,6 +7,11 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Fixes
 
+- Hasher accepts non-empty binary HMAC keys containing NUL bytes, matching native
+  hash_hmac(); empty keys remain invalid, with hex/raw signatures preserved.
+- RateLimiter remaining()/reset() no longer create state files for absent keys.
+  Existing-file pruning/reset retain exclusive locking and JSON-corruption errors.
+
 - Filesystem rejects escaping/broken intermediate symlinks in existence checks
   and deletions, including missing final entries, and validates existing directory
   targets. Final symlink removal still unlinks without following its target.
@@ -48,6 +53,11 @@ not assign a version, tag, or publication date to unreleased changes.
   optimization was applied based on exploratory metrics.
 
 ### Documentation
+
+- Session strict-mode settings remain unchanged. EN/PT-BR guidance documents
+  explicit secure configuration and local PHP 8.4/8.5/8.6 files-handler checks.
+- Retry retains Throwable by default; Exception-only filtering is documented
+  and tested as an opt-in alternative that does not retry Error subclasses.
 
 - EnvLoader PHPDocs now distinguish scalar presence (`has()`) from non-empty
   required values (`require()`). EN/PT-BR guides clarify that `overwrite: true`

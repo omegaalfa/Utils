@@ -44,3 +44,33 @@ InvalidArgumentException para chave/opções; RuntimeException para sessão inat
 ## Onde consultar todas as assinaturas?
 
 A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../OPERATIONS.md).
+
+## IDs de sessão em modo estrito
+
+Session preserva `session.use_strict_mode`; não habilita nem desabilita a opção.
+Configure antes do autostart de `new Session()`, de `instance()` ou de `start()`
+explícito. Opções de cookie não são opções INI de sessão. Configure explicitamente
+o PHP da aplicação web, sem depender do padrão de uma versão:
+
+```ini
+session.use_strict_mode = 1
+session.use_only_cookies = 1
+session.use_trans_sid = 0
+session.cookie_httponly = 1
+session.cookie_secure = 1
+session.cookie_samesite = Lax
+```
+
+Use cookies seguros com HTTPS e um save handler confiável. Session recalcula
+os parâmetros de cookie ao iniciar; opções INI de cookie isoladas não bastam:
+passe `secure: true` em `cookieOptions` para aplicações HTTPS, inclusive atrás de
+proxy com terminação TLS, e mantenha HttpOnly/SameSite configurados. O handler nativo files
+rejeita um ID desconhecido no modo estrito; handlers customizados devem suportar
+validação de IDs. Regenere IDs após autenticação; modo estrito não substitui
+proteção CSRF nem autorização.
+
+Verificações locais isoladas com `php -n` e handler files observaram padrão 0
+em PHP 8.4.25/8.5.9 e 1 em PHP 8.6.0. Com modo estrito desabilitado, um ID
+sintético desconhecido foi aceito; habilitado, PHP atribuiu outro ID. Session
+preservou cada valor configurado. São verificações CLI em containers, não prova
+da configuração do SAPI web implantado; confira as opções INI carregadas nele.

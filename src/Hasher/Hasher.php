@@ -59,7 +59,7 @@ final class Hasher
     }
 
     /**
-     * Produces an HMAC signature for a payload.
+     * Produces an HMAC signature for a payload using the exact key bytes, including NUL.
      *
      * @param string $algorithm Any algorithm listed by {@see hash_hmac_algos()}.
      * @param bool $raw When true, returns raw binary instead of hexadecimal text.
@@ -78,7 +78,7 @@ final class Hasher
     }
 
     /**
-     * Verifies an HMAC signature using a constant-time comparison.
+     * Verifies an HMAC signature using a constant-time comparison and binary-safe keys.
      *
      * @throws InvalidArgumentException When the key is empty or the algorithm is unsupported.
      */
@@ -118,8 +118,8 @@ final class Hasher
      */
     private static function assertHmac(string $key, string $algorithm): void
     {
-        if ($key === '' || str_contains($key, "\0")) {
-            throw new InvalidArgumentException('HMAC key cannot be empty or contain NUL bytes.');
+        if ($key === '') {
+            throw new InvalidArgumentException('HMAC key cannot be empty.');
         }
 
         if (!in_array($algorithm, hash_hmac_algos(), true)) {
