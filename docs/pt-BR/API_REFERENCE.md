@@ -375,6 +375,13 @@ Accepts '0' and whitespace without trimming; false is stringified as '0'.
 
 ### `exists(string $path): bool`
 
+```text
+Checks an entry inside the root, including a final broken/external symlink.
+Parent symlinks must resolve inside the root; final links are not followed.
+
+@throws RuntimeException For an escaping or unresolvable parent path.
+```
+
 ### `read(string $path): string`
 
 ### `write(string $path, string $contents, int $permissions = 420, bool $atomic = true): void`
@@ -383,13 +390,34 @@ Accepts '0' and whitespace without trimming; false is stringified as '0'.
 
 ### `copy(string $source, string $destination, bool $overwrite = false): void`
 
+```text
+Copies a file and applies its permission bits (0777 mask) after copying.
+This is not atomic: copy/chmod failure can leave a partial or complete
+destination. No permission-window or crash-durability guarantee is made.
+```
+
 ### `move(string $source, string $destination, bool $overwrite = false): void`
 
+```text
+Tries rename first. Overwrite fallback backs up the destination and attempts
+rollback if moving the source fails. Fallback is not atomic; failed rollback
+leaves the old destination in a .omega-move-* backup for manual recovery.
+Cleanup failure may throw after the move has completed. No fsync guarantee.
+```
+
 ### `delete(string $path): void`
+
+```text
+Unlinks a file or final symlink without following its destination.
+Parent traversal is confined, including when the final entry is missing.
+```
 
 ### `files(string $directory = '.', bool $recursive = false): array`
 
 ```text
+Lists regular files with resolvable in-root targets; skips external/broken
+symlinks and does not recurse through directory symlinks.
+
 @return list<string>
 ```
 
@@ -398,6 +426,8 @@ Accepts '0' and whitespace without trimming; false is stringified as '0'.
 ```text
 Returns every file under the root whose basename matches a glob-like
 pattern (`*` and `?` wildcards) and accepted by every filter.
+External/broken symlinks are excluded before callbacks; directory symlinks
+are not traversed. Path checks cannot eliminate concurrent TOCTOU changes.
 
 @param string $pattern Glob-like pattern applied to each file basename.
 @param array<array-key, mixed> $filters List of callables receiving each candidate SplFileInfo.
@@ -405,6 +435,13 @@ pattern (`*` and `?` wildcards) and accepted by every filter.
 ```
 
 ### `deleteRecursive(string $path, bool $force = false): bool`
+
+```text
+Deletes a file, symbolic link or directory tree and reports whether
+anything was removed. Directories are only emptied when $force is true,
+and symbolic links are always unlinked without following them.
+Parent traversal must resolve inside the root, even for missing entries.
+```
 
 ### `size(string $path): int`
 
@@ -415,6 +452,7 @@ pattern (`*` and `?` wildcards) and accepted by every filter.
 ### `changePermissions(string $path, int $permissions): void`
 
 ### `stream(string $path, string $mode = 'rb'): Omegaalfa\Utils\Stream\Stream`
+
 
 ## Omegaalfa\Utils\Hasher\Hasher
 

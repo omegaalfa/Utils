@@ -37,9 +37,16 @@ final class Filesystem
         return $this->root;
     }
 
+    /**
+     * Checks an entry inside the root, including a final broken/external symlink.
+     * Parent symlinks must resolve inside the root; final links are not followed.
+     *
+     * @throws RuntimeException For an escaping or unresolvable parent path.
+     */
     public function exists(string $path): bool
     {
-        return file_exists($this->path($path)) || is_link($this->path($path));
+        $candidate = $this->entryPath($path);
+        return is_link($candidate) || file_exists($candidate);
     }
 
     public function read(string $path): string
@@ -104,6 +111,10 @@ final class Filesystem
         $directory = $this->path($path);
 
         if (is_dir($directory)) {
+            $resolved = realpath($directory);
+            if ($resolved === false || !$this->isWithinRoot($resolved)) {
+                throw new RuntimeException("Directory escapes filesystem root: {$path}");
+            }
             return;
         }
 
@@ -117,6 +128,11 @@ final class Filesystem
         }
     }
 
+    /**
+     * Copies a file and applies its permission bits (0777 mask) after copying.
+     * This is not atomic: copy/chmod failure can leave a partial or complete
+     * destination. No permission-window or crash-durability guarantee is made.
+     */
     public function copy(string $source, string $destination, bool $overwrite = false): void
     {
         $sourcePath = $this->existingPath($source);
@@ -138,6 +154,12 @@ final class Filesystem
         }
     }
 
+    /**
+     * Tries rename first. Overwrite fallback backs up the destination and attempts
+     * rollback if moving the source fails. Fallback is not atomic; failed rollback
+     * leaves the old destination in a .omega-move-* backup for manual recovery.
+     * Cleanup failure may throw after the move has completed. No fsync guarantee.
+     */
     public function move(string $source, string $destination, bool $overwrite = false): void
     {
         $sourcePath = $this->existingPath($source);
@@ -185,9 +207,13 @@ final class Filesystem
         }
     }
 
+    /**
+     * Unlinks a file or final symlink without following its destination.
+     * Parent traversal is confined, including when the final entry is missing.
+     */
     public function delete(string $path): void
     {
-        $candidate = $this->path($path);
+        $candidate = $this->entryPath($path);
         if (!file_exists($candidate) && !is_link($candidate)) {
             return;
         }
@@ -199,7 +225,12 @@ final class Filesystem
         }
     }
 
-    /** @return list<string> */
+    /**
+     * Lists regular files with resolvable in-root targets; skips external/broken
+     * symlinks and does not recurse through directory symlinks.
+     *
+     * @return list<string>
+     */
     public function files(string $directory = '.', bool $recursive = false): array
     {
         $resolved = $this->existingPath($directory);
@@ -216,7 +247,8 @@ final class Filesystem
         $files = [];
         foreach ($iterator as $file) {
             assert($file instanceof SplFileInfo);
-            if ($file->isFile()) {
+            $canonical = $file->getRealPath();
+            if ($canonical !== false && $this->isWithinRoot($canonical) && $file->isFile()) {
                 $files[] = str_replace(
                     DIRECTORY_SEPARATOR,
                     '/',
@@ -232,6 +264,8 @@ final class Filesystem
     /**
      * Returns every file under the root whose basename matches a glob-like
      * pattern (`*` and `?` wildcards) and accepted by every filter.
+     * External/broken symlinks are excluded before callbacks; directory symlinks
+     * are not traversed. Path checks cannot eliminate concurrent TOCTOU changes.
      *
      * @param string $pattern Glob-like pattern applied to each file basename.
      * @param array<array-key, mixed> $filters List of callables receiving each candidate SplFileInfo.
@@ -258,7 +292,8 @@ final class Filesystem
 
         foreach ($iterator as $file) {
             assert($file instanceof SplFileInfo);
-            if (!$file->isFile()) {
+            $canonical = $file->getRealPath();
+            if ($canonical === false || !$this->isWithinRoot($canonical) || !$file->isFile()) {
                 continue;
             }
             if (!preg_match($regex, $file->getFilename())) {
@@ -286,10 +321,11 @@ final class Filesystem
      * Deletes a file, symbolic link or directory tree and reports whether
      * anything was removed. Directories are only emptied when $force is true,
      * and symbolic links are always unlinked without following them.
+     * Parent traversal must resolve inside the root, even for missing entries.
      */
     public function deleteRecursive(string $path, bool $force = false): bool
     {
-        $candidate = $this->path($path);
+        $candidate = $this->entryPath($path);
         if (!file_exists($candidate) && !is_link($candidate)) {
             return false;
         }
@@ -442,6 +478,22 @@ final class Filesystem
         }
 
         return $current;
+    }
+
+    /**
+     * Validates parent traversal while preserving the final directory entry.
+     * Final symlinks, including external or broken links, can be inspected or
+     * unlinked without resolving their targets. This does not prevent TOCTOU.
+     */
+    private function entryPath(string $path): string
+    {
+        $candidate = $this->path($path);
+        $parent = $candidate === $this->root ? $this->root : dirname($candidate);
+        $ancestor = realpath($this->existingAncestor($parent));
+        if ($ancestor === false || !$this->isWithinRoot($ancestor)) {
+            throw new RuntimeException("Parent path escapes filesystem root: {$path}");
+        }
+        return $candidate;
     }
 
     private function existingPath(string $path): string

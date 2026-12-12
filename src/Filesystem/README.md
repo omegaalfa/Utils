@@ -45,3 +45,41 @@ InvalidArgumentException is thrown for invalid paths, permissions, patterns, or 
 ## API reference
 
 The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
+
+## Symlinks and confinement
+
+Parent components must resolve inside the configured root. `exists()`, `delete()`
+and `deleteRecursive()` reject external or broken intermediate symlinks, even if
+the final entry is missing. Ordinary missing paths inside the root keep their
+existing false/no-op behavior. Final symlinks (including external, chained, and
+broken ones) remain inspectable with `exists()` and removable by the delete APIs
+without following their targets. Recursive deletion does not follow nested links.
+
+Reads, metadata, copy/move sources, and write destinations must resolve inside
+the root. Internal symlink chains and new destinations under internal directories
+remain supported. `createDirectory()` also checks already-existing directories.
+`files()` and `find()` omit external or broken file links; `find()` performs that
+check before calling filters. Directory symlinks are not recursively traversed.
+The configured root itself is canonicalized at construction and defines the
+trusted boundary. These checks are not a sandbox: concurrent path replacement
+between validation and I/O remains a TOCTOU risk. Use directories whose writers
+you trust.
+
+## Copy permissions and move failures
+
+`copy()` preserves source permission bits masked to 0777, including overwrite
+through an internal destination symlink. It does not preserve ownership, ACLs,
+or special permission bits. Copy and chmod are separate steps; a failure can
+leave copied/partial data and there is no guarantee against temporary permission
+exposure. The operation is not an atomic replacement or durable transaction.
+
+`move()` first tries native rename. Atomicity depends on the OS/filesystem;
+cross-filesystem behavior is not promised to be atomic. On overwrite fallback,
+the destination is moved to a `.omega-move-*` backup before moving the source.
+A source-move failure attempts to restore the backup. If rollback also fails,
+the backup remains for manual recovery and the destination may be absent. A
+backup-cleanup failure throws after the new destination is already installed.
+Exceptions therefore do not imply that nothing changed. Inspect source,
+destination, and backups after failure. There is no fsync or crash-recovery
+protocol. Source symlinks continue to resolve to their in-root target, preserving
+existing copy/move behavior.

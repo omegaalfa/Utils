@@ -7,6 +7,13 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Fixes
 
+- Filesystem rejects escaping/broken intermediate symlinks in existence checks
+  and deletions, including missing final entries, and validates existing directory
+  targets. Final symlink removal still unlinks without following its target.
+  Listings exclude external/broken file links before find callbacks. EN/PT-BR
+  guidance documents TOCTOU, copy permission windows, and move rollback states;
+  deterministic tests cover confinement, permission preservation, and rename failures.
+
 - Stream::copyTo() throws RuntimeException on an empty read before EOF instead
   of silently returning a truncated copy. EOF and partial-write handling remain
   unchanged; the failure leaves bytes already written in the destination and

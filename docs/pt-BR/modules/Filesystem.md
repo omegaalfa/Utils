@@ -45,3 +45,40 @@ InvalidArgumentException para caminhos/permissões/padrões/filtros inválidos; 
 ## Onde consultar todas as assinaturas?
 
 A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../OPERATIONS.md).
+
+## Symlinks e confinamento
+
+Componentes intermediários devem resolver dentro do root configurado. `exists()`,
+`delete()` e `deleteRecursive()` rejeitam symlinks intermediários externos ou
+quebrados, mesmo quando a entrada final não existe. Caminhos comuns ausentes
+no root mantêm false/no-op. Symlinks finais (inclusive externos, encadeados e
+quebrados) continuam consultáveis com `exists()` e removíveis pelas APIs de
+exclusão sem seguir seus destinos. A exclusão recursiva não segue links internos
+à árvore removida.
+
+Leituras, metadados, origens de copy/move e destinos de escrita devem resolver
+dentro do root. Cadeias internas e destinos novos sob diretórios internos
+continuam suportados. `createDirectory()` também valida diretórios já existentes.
+`files()` e `find()` omitem links para arquivos externos ou quebrados; `find()`
+valida antes de chamar filtros. Symlinks de diretório não são percorridos
+recursivamente. O root é canonicizado no construtor e define o limite confiável.
+Isso não é sandbox: substituições concorrentes entre validação e I/O continuam
+sendo risco de TOCTOU. Use diretórios com escritores confiáveis.
+
+## Permissões de cópia e falhas de movimentação
+
+`copy()` preserva bits de permissão da origem com máscara 0777, inclusive ao
+sobrescrever por um symlink interno. Não preserva proprietário, ACLs ou bits
+especiais. Copy e chmod são passos separados; falhas podem deixar dados copiados
+ou parciais, sem garantia contra exposição temporária por permissões. A operação
+não é substituição atômica nem transação durável.
+
+`move()` tenta rename nativo primeiro. A atomicidade depende do SO/filesystem;
+entre filesystems, não há promessa de atomicidade. No fallback de sobrescrita,
+o destino é movido para backup `.omega-move-*` antes de mover a origem. Falha
+nesse movimento tenta restaurar o backup. Se o rollback também falhar, o backup
+permanece para recuperação manual e o destino pode estar ausente. Falha ao
+limpar o backup lança exceção após instalar o novo destino. Assim, exceção não
+significa ausência de alterações: inspecione origem, destino e backups. Não há
+fsync nem protocolo de recuperação após crash. Symlinks de origem continuam
+resolvendo para seu alvo interno, preservando o comportamento de copy/move.
