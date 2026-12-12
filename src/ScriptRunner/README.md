@@ -49,3 +49,15 @@ InvalidArgumentException is thrown for invalid roots/binary/scripts; RuntimeExce
 ## API reference
 
 The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
+
+## Error-message privacy and resource limits
+
+ScriptExecutor error messages omit executable/script paths and configured
+root paths. It does not accept arbitrary application arguments; its command is
+PHP binary plus script path. Results (including script metadata and stdout/stderr)
+remain unredacted. Exception traces, child diagnostics, and errors from other
+components can still expose input paths; do not log them as sanitized data.
+
+There is no execution timeout or output-size limit. Temporary output files can
+exhaust disk, and final capture can exhaust PHP memory. Descendant processes
+are not terminated as a group. Execute trusted, bounded workloads only.

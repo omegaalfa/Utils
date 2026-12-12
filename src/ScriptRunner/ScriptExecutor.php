@@ -26,11 +26,11 @@ final readonly class ScriptExecutor
         $canonical = [];
         foreach ($allowedDirectories as $directory) {
             if (is_link($directory)) {
-                throw new InvalidArgumentException("Symbolic links cannot be allowed directories: {$directory}");
+                throw new InvalidArgumentException('Symbolic links cannot be allowed directories.');
             }
             $path = realpath($directory);
             if ($path === false || !is_dir($path)) {
-                throw new InvalidArgumentException("Allowed directory does not exist: {$directory}");
+                throw new InvalidArgumentException('Allowed directory does not exist.');
             }
             $path = rtrim($path, DIRECTORY_SEPARATOR);
             if (!in_array($path, $canonical, true)) {
@@ -41,6 +41,14 @@ final readonly class ScriptExecutor
         $this->phpBinary = $phpBinary;
     }
 
+    /**
+     * Executes a trusted script without a shell, timeout, or output-size limit.
+     * Error messages omit executable and script paths; results remain unredacted.
+     * Traces may contain inputs. Output uses temporary disk then PHP memory;
+     * subprocess descendants are not managed as a process group.
+     *
+     * @throws RuntimeException For validation, startup, or output-read failures.
+     */
     public function execute(Script $script): ScriptExecutionResult
     {
         $path = $this->validatedPath($script);
@@ -68,7 +76,7 @@ final readonly class ScriptExecutor
                 ['bypass_shell' => true],
             );
             if (!is_resource($process)) {
-                throw new RuntimeException("Unable to start PHP process: {$this->phpBinary}");
+                throw new RuntimeException('Unable to start PHP process.');
             }
             if (isset($pipes[0]) && is_resource($pipes[0])) {
                 fclose($pipes[0]);
@@ -90,7 +98,7 @@ final readonly class ScriptExecutor
     private function validatedPath(Script $script): string
     {
         if (is_link($script->path)) {
-            throw new RuntimeException("Symbolic links cannot be executed: {$script->path}");
+            throw new RuntimeException('Symbolic links cannot be executed.');
         }
         $path = realpath($script->path);
         if (
@@ -99,7 +107,7 @@ final readonly class ScriptExecutor
             || !is_readable($path)
             || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'php'
         ) {
-            throw new RuntimeException("Script is not a readable PHP file: {$script->path}");
+            throw new RuntimeException('Script is not a readable PHP file.');
         }
         if (!$this->isAllowed($path)) {
             throw new RuntimeException('Refusing to execute a script outside the registered directories.');

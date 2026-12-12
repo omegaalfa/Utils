@@ -40,3 +40,18 @@ InvalidArgumentException is thrown for invalid commands/options; RuntimeExceptio
 ## API reference
 
 The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
+
+## Sensitive data and operational limits
+
+Library-generated exception messages omit command arguments and executable
+paths, including on startup, timeout, and output-limit failures. Exception types
+are unchanged. This does not redact exception traces, OS process listings,
+child-process diagnostics, or returned data. Avoid logging complete exceptions
+or results containing credentials. `ProcessResult::command()`, stdout, and
+stderr retain their original contents, including on non-zero exit.
+
+Output capture is unlimited by default (`maxOutputBytes: null`). Temporary files
+consume disk while the child runs; both streams are materialized in memory on
+completion. A configured per-stream limit is checked by polling and can overshoot.
+Timeout/output-limit termination targets the direct child, not a process group;
+descendants can survive. This is not an OS resource quota or a sandbox.

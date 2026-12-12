@@ -42,3 +42,19 @@ InvalidArgumentException para parâmetros inválidos; ProcessTimedOutException (
 ## Onde consultar todas as assinaturas?
 
 A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../OPERATIONS.md).
+
+## Dados sensíveis e limites operacionais
+
+Mensagens de exceção geradas pela biblioteca omitem argumentos e caminhos de
+executáveis, inclusive nas falhas de inicialização, timeout e limite de saída.
+Os tipos de exceção são preservados. Isso não remove dados de traces, listagens
+de processos do SO, diagnósticos do processo filho ou resultados retornados.
+Evite registrar exceções completas ou resultados com credenciais.
+`ProcessResult::command()`, stdout e stderr preservam seu conteúdo original,
+inclusive em saídas com código diferente de zero.
+
+A captura de saída é ilimitada por padrão (`maxOutputBytes: null`). Temporários
+consomem disco durante a execução; ambas as saídas são materializadas em memória
+ao terminar. O limite por stream é verificado por polling e pode ser excedido.
+O encerramento por timeout/limite de saída visa o filho direto, não um grupo de
+processos; descendentes podem sobreviver. Não é quota do SO nem sandbox.

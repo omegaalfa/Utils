@@ -7,6 +7,12 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Fixes
 
+- Process exception messages no longer include executable/argv or working-directory
+  paths. ScriptExecutor messages omit executable/script and configured root paths.
+  Exception types and execution results are preserved; results, traces, and child
+  diagnostics remain potentially sensitive. EN/PT-BR guidance documents unlimited
+  default output capture and the limits of descendant-process termination.
+
 - Debug escapes dumped values in non-CLI HTML output using ENT_QUOTES |
   ENT_SUBSTITUTE and UTF-8, preventing injected markup from executing. Internal
   capture buffers are cleaned on exceptions; CLI/text output stays unchanged.

@@ -189,6 +189,57 @@ final class ProcessTest extends TestCase
         self::assertSame($before, $this->temporaryOutputs());
     }
 
+    public function testStartFailureDoesNotExposeCommandArguments(): void
+    {
+        $secret = 'SECRET-EXAMPLE-START';
+        try {
+            Process::run([$this->temporaryDirectory . '/missing-' . $secret, '--password=' . $secret]);
+            self::fail('A missing executable must fail to start.');
+        } catch (RuntimeException $error) {
+            self::assertStringContainsString('Unable to start process', $error->getMessage());
+            self::assertStringNotContainsString($secret, $error->getMessage());
+            self::assertStringNotContainsString('--password', $error->getMessage());
+        }
+    }
+
+    public function testTimeoutDoesNotExposeCommandArguments(): void
+    {
+        $secret = 'SECRET-EXAMPLE-TIMEOUT';
+        try {
+            Process::run([PHP_BINARY, '-r', 'sleep(30);', '--', $secret], timeoutSeconds: 0.03);
+            self::fail('The process must time out.');
+        } catch (ProcessTimedOutException $error) {
+            self::assertStringContainsString('timeout of 0.03 seconds', $error->getMessage());
+            self::assertStringNotContainsString($secret, $error->getMessage());
+            self::assertStringNotContainsString('sleep(30)', $error->getMessage());
+        }
+    }
+
+    public function testOutputLimitDoesNotExposeCommandArguments(): void
+    {
+        $secret = 'SECRET-EXAMPLE-OUTPUT';
+        try {
+            Process::run([PHP_BINARY, '-r', 'echo str_repeat("X", 8192);', '--', $secret], maxOutputBytes: 1024);
+            self::fail('The output limit must be enforced.');
+        } catch (RuntimeException $error) {
+            self::assertStringContainsString('limit of 1024 bytes', $error->getMessage());
+            self::assertStringNotContainsString($secret, $error->getMessage());
+            self::assertStringNotContainsString('str_repeat', $error->getMessage());
+        }
+    }
+
+    public function testFailedExecutionKeepsOriginalCommandAndOutputInResult(): void
+    {
+        $secret = 'SECRET-EXAMPLE-RESULT';
+        $command = [PHP_BINARY, '-r', 'echo $argv[1]; fwrite(STDERR, $argv[1]); exit(7);', '--', $secret];
+        $result = Process::run($command);
+
+        self::assertSame($command, $result->command());
+        self::assertSame($secret, $result->stdout());
+        self::assertSame($secret, $result->stderr());
+        self::assertSame(7, $result->exitCode());
+    }
+
     /** @return list<string> */
     private function temporaryOutputs(): array
     {

@@ -49,3 +49,16 @@ InvalidArgumentException para raízes/binário/script inválidos; RuntimeExcepti
 ## Onde consultar todas as assinaturas?
 
 A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../OPERATIONS.md).
+
+## Privacidade das mensagens e limites de recursos
+
+Mensagens de erro do ScriptExecutor omitem caminhos do executável, script e
+raízes configuradas. Ele não recebe argumentos arbitrários da aplicação: o
+comando consiste no binário PHP e no caminho do script. Resultados (incluindo
+metadados do script e stdout/stderr) permanecem sem redação. Traces, diagnósticos
+do filho e erros de outros componentes ainda podem expor caminhos de entrada;
+não os registre como se fossem dados sanitizados.
+
+Não há timeout de execução ou limite de saída. Temporários podem esgotar disco,
+e a captura final pode esgotar memória PHP. Descendentes não são encerrados em
+grupo. Execute somente cargas confiáveis e limitadas.

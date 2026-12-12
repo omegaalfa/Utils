@@ -628,7 +628,13 @@ Creates a PHP native lazy ghost.
 ### `static run(array $command, ?float $timeoutSeconds = 60.0, ?string $workingDirectory = NULL, ?int $maxOutputBytes = NULL): Omegaalfa\Utils\Process\ProcessResult`
 
 ```text
-Runs a command, optionally killing it after a timeout.
+Runs a command, optionally terminating the direct child after a timeout.
+
+Library error messages omit the executable and arguments. Results retain
+the full command and unredacted output; traces may still contain arguments.
+Output capture is unlimited unless maxOutputBytes is set. Temporary files
+consume disk and completed output is materialized in memory. Polling limits
+can overshoot; terminating the direct child does not kill its descendants.
 
 @param list<string> $command The program followed by its arguments; never interpreted by a shell.
 @param null|float $timeoutSeconds Maximum wall-clock time in seconds, or null to wait indefinitely.
@@ -636,7 +642,7 @@ Runs a command, optionally killing it after a timeout.
 @param null|int $maxOutputBytes Optional per-stream output limit.
 
 @throws InvalidArgumentException When the command, timeout or working directory is invalid.
-@throws ProcessTimedOutException When the process exceeds the timeout and is killed.
+@throws ProcessTimedOutException When the timeout triggers direct-child termination.
 @throws RuntimeException When the process cannot be started or its output cannot be read.
 ```
 

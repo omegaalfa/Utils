@@ -261,6 +261,39 @@ final class ScriptRunnerTest extends TestCase
         }
     }
 
+    public function testExecutorStartFailureDoesNotExposeBinaryOrScriptPath(): void
+    {
+        $secret = 'SECRET-EXAMPLE-EXECUTOR';
+        $path = $this->path($secret . '.php');
+        self::assertNotFalse(file_put_contents($path, '<?php exit(7);'));
+        $executor = new ScriptExecutor([$this->temporaryDirectory], $this->path('missing-' . $secret));
+
+        try {
+            $executor->execute(new Script($path, $secret . '.php'));
+            self::fail('The missing PHP executable must fail.');
+        } catch (RuntimeException $error) {
+            self::assertStringContainsString('Unable to start PHP process', $error->getMessage());
+            self::assertStringNotContainsString($secret, $error->getMessage());
+        }
+    }
+
+    public function testExecutorValidationDoesNotExposeScriptArgument(): void
+    {
+        $secret = 'SECRET-EXAMPLE-SCRIPT';
+        $path = $this->path($secret . '.php');
+        self::assertNotFalse(file_put_contents($path, '<?php exit(7);'));
+        $script = new Script($path, $secret . '.php');
+        self::assertTrue(unlink($path));
+
+        try {
+            (new ScriptExecutor([$this->temporaryDirectory]))->execute($script);
+            self::fail('The removed script must be rejected.');
+        } catch (RuntimeException $error) {
+            self::assertStringContainsString('not a readable PHP file', $error->getMessage());
+            self::assertStringNotContainsString($secret, $error->getMessage());
+        }
+    }
+
     public function testMenuRetriesInvalidChoiceAndHandlesZeroAndEof(): void
     {
         [$terminal, $output] = $this->terminal("invalid\n7\n1\n");
