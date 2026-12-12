@@ -1243,6 +1243,8 @@ readonly int $exitCode
 ### `isWritable(): bool`
 
 ```text
+Reports writability from stream mode metadata; an empty mode is not writable.
+
 @return bool
 ```
 
@@ -1258,10 +1260,15 @@ readonly int $exitCode
 ```text
 Copies the remaining readable bytes into another stream and returns the
 number of bytes written to the destination.
+Completes partial writes. An empty read is successful only at EOF;
+otherwise throws immediately without retrying or waiting for readiness.
+Bytes already copied remain in the destination on failure; no rollback.
 
 @param Stream $out
 @param int $bufferSize
 @return int
+@throws InvalidArgumentException For invalid buffer size or copying onto itself.
+@throws RuntimeException For I/O failure or an empty read before EOF.
 ```
 
 ### `isReadable(): bool`

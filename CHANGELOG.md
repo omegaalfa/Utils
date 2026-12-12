@@ -7,6 +7,11 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Fixes
 
+- Stream::copyTo() throws RuntimeException on an empty read before EOF instead
+  of silently returning a truncated copy. EOF and partial-write handling remain
+  unchanged; the failure leaves bytes already written in the destination and
+  adds no retries or asynchronous waiting. isWritable() rejects empty mode metadata.
+
 - Process exception messages no longer include executable/argv or working-directory
   paths. ScriptExecutor messages omit executable/script and configured root paths.
   Exception types and execution results are preserved; results, traces, and child

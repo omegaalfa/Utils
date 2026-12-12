@@ -205,6 +205,47 @@ final class OneThenZeroWriteStreamWrapper
     }
 }
 
+final class EmptyReadStreamWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    public static int $readCalls = 0;
+
+    private bool $eofOnEmpty = false;
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        self::$readCalls = 0;
+        $this->eofOnEmpty = str_ends_with($path, '/eof');
+        return true;
+    }
+
+    public function stream_read(int $count): string
+    {
+        self::$readCalls++;
+        if (self::$readCalls > 3) {
+            throw new RuntimeException('Read-call safety bound exceeded.');
+        }
+        return match (self::$readCalls) {
+            1 => 'abc',
+            2 => '',
+            default => 'def',
+        };
+    }
+
+    public function stream_eof(): bool
+    {
+        return self::$readCalls >= ($this->eofOnEmpty ? 2 : 3);
+    }
+
+    /** @return array<string, mixed> */
+    public function stream_stat(): array
+    {
+        return [];
+    }
+}
+
 final class StreamTest extends TestCase
 {
     public function testDefaultTemporaryStreamCanBeWrittenAndRead(): void
@@ -617,6 +658,67 @@ final class StreamTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $stream->copyTo($readOnly);
+    }
+
+    public function testCopyToRejectsEmptyReadBeforeEofWithoutRetrying(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-empty-read', EmptyReadStreamWrapper::class));
+        $source = new Stream('omega-empty-read://source/stalled', 'rb');
+        $target = new Stream();
+        try {
+            $exception = null;
+            try {
+                $source->copyTo($target, bufferSize: 3);
+            } catch (RuntimeException $error) {
+                $exception = $error;
+            }
+            self::assertInstanceOf(RuntimeException::class, $exception);
+            self::assertSame('Source stream returned no data before EOF.', $exception->getMessage());
+            self::assertSame(2, EmptyReadStreamWrapper::$readCalls);
+            self::assertFalse($source->eof());
+            $target->rewind();
+            self::assertSame('abc', $target->getContents());
+        } finally {
+            $source->close();
+            $target->close();
+            stream_wrapper_unregister('omega-empty-read');
+        }
+    }
+
+    public function testCopyToAcceptsEmptyReadThatReachesEof(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-empty-eof', EmptyReadStreamWrapper::class));
+        $source = new Stream('omega-empty-eof://source/eof', 'rb');
+        $target = new Stream();
+        try {
+            self::assertSame(3, $source->copyTo($target, bufferSize: 3));
+            self::assertSame(2, EmptyReadStreamWrapper::$readCalls);
+            self::assertTrue($source->eof());
+            self::assertSame(0, $source->copyTo($target));
+            $target->rewind();
+            self::assertSame('abc', $target->getContents());
+        } finally {
+            $source->close();
+            $target->close();
+            stream_wrapper_unregister('omega-empty-eof');
+        }
+    }
+
+    public function testEmptyNativeWrapperModeIsNotWritable(): void
+    {
+        self::assertTrue(stream_wrapper_register('omega-empty-mode', EmptyReadStreamWrapper::class));
+        $stream = new Stream('omega-empty-mode://source', '');
+        try {
+            self::assertSame('', $stream->getMetadata('mode'));
+            self::assertFalse($stream->isReadable());
+            self::assertFalse($stream->isWritable());
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Stream is not writable.');
+            $stream->write('data');
+        } finally {
+            $stream->close();
+            stream_wrapper_unregister('omega-empty-mode');
+        }
     }
 
     private function streamContaining(string $contents): Stream

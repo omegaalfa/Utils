@@ -39,7 +39,7 @@ try {
 
 ## Quais contratos devo preservar?
 
-Construtor/attach() assumem propriedade do resource; close()/destrutor o fecham. detach() transfere responsabilidade ao chamador. attach() fecha o anterior após validar/abrir o novo: não reanexe o mesmo handle. read(0) retorna vazio; read() e write() podem ser parciais. copyTo(Stream $out, int $bufferSize=8192) parte da posição atual, completa writes parciais e lança se destino aceitar zero; read vazio encerra o loop mesmo sem EOF. Não é bomba não bloqueante/event loop. lines()/csvRows() rebobinam por padrão; use rewind:false se não seekable. Generator valida no consumo; limite de CSV/linha é o registro completo, não bufferSize. getContents()/cast string materializam conteúdo; cast captura RuntimeException e retorna vazio.
+Construtor/attach() assumem propriedade do resource; close()/destrutor o fecham. detach() transfere responsabilidade ao chamador. attach() fecha o anterior após validar/abrir o novo: não reanexe o mesmo handle. read(0) retorna vazio; read() e write() podem ser parciais. copyTo(Stream $out, int $bufferSize=8192) parte da posição atual, completa writes parciais e lança se destino aceitar zero; read vazio encerra o loop somente no EOF; antes dele lança RuntimeException imediatamente. Não é bomba não bloqueante/event loop. lines()/csvRows() rebobinam por padrão; use rewind:false se não seekable. Generator valida no consumo; limite de CSV/linha é o registro completo, não bufferSize. getContents()/cast string materializam conteúdo; cast captura RuntimeException e retorna vazio.
 
 ## Quais falhas e limites devo tratar?
 
@@ -52,3 +52,16 @@ A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados
 ## Qual eficiência de memória foi medida?
 
 Nos [resultados reproduzíveis](../../../benchmarks/results/SUMMARY.md), copiar para /dev/null com buffer padrão manteve pico incremental de aproximadamente 34 KiB de alocações PHP, entre 1 KiB e 16 MiB de entrada, nos três runtimes. read() materializado de 16 MiB usou cerca de 16 MiB adicionais. São resultados de contratos distintos, em tmpfs/cache quente; não medem RSS nem garantem memória constante para linhas/CSV gigantes ou consumidores que acumulam dados.
+
+## Integridade da cópia e modos de stream
+
+`copyTo()` deixa de retornar sucesso parcial quando a origem retorna string
+vazia antes do EOF. Lança RuntimeException sem repetir a leitura ou aguardar;
+bytes já escritos permanecem no destino. Não há rollback. EOF (inclusive quando
+atingido por uma leitura vazia) continua sendo término normal, e escritas parciais
+no destino continuam sendo completadas. Isso não adiciona suporte assíncrono:
+leituras bloqueantes nativas ainda podem bloquear conforme o wrapper configurado.
+
+`isWritable()` retorna false quando o modo nos metadados é vazio. Suporte a
+wrappers existentes, assinaturas públicas e modos não vazios reconhecidos de
+leitura/escrita permanecem preservados.

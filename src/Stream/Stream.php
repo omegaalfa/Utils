@@ -125,6 +125,9 @@ final class Stream
     }
 
     /**
+     * Reads live stream state, which may change after a read.
+     *
+     * @phpstan-impure
      * @return bool
      */
     public function eof(): bool
@@ -161,12 +164,14 @@ final class Stream
     }
 
     /**
+     * Reports writability from stream mode metadata; an empty mode is not writable.
+     *
      * @return bool
      */
     public function isWritable(): bool
     {
         $mode = $this->mode();
-        return str_contains($mode, '+') || str_contains('waxc', $mode[0] ?? '');
+        return $mode !== '' && (str_contains($mode, '+') || str_contains('waxc', $mode[0]));
     }
 
     /**
@@ -190,10 +195,15 @@ final class Stream
     /**
      * Copies the remaining readable bytes into another stream and returns the
      * number of bytes written to the destination.
+     * Completes partial writes. An empty read is successful only at EOF;
+     * otherwise throws immediately without retrying or waiting for readiness.
+     * Bytes already copied remain in the destination on failure; no rollback.
      *
      * @param Stream $out
      * @param int $bufferSize
      * @return int
+     * @throws InvalidArgumentException For invalid buffer size or copying onto itself.
+     * @throws RuntimeException For I/O failure or an empty read before EOF.
      */
     public function copyTo(Stream $out, int $bufferSize = 8192): int
     {
@@ -214,6 +224,9 @@ final class Stream
         while (!$this->eof()) {
             $chunk = $this->read($bufferSize);
             if ($chunk === '') {
+                if (!$this->eof()) {
+                    throw new RuntimeException('Source stream returned no data before EOF.');
+                }
                 break;
             }
 
