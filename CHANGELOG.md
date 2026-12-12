@@ -27,6 +27,11 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Documentation
 
+- DTO contract validation covers private/protected serialization, inherited
+  private omissions, non-promoted/derived properties, uninitialized readonly
+  state, and native constructor errors. PHPDocs and EN/PT-BR guidance clarify
+  these existing behaviors; no serialization or exception contract changed.
+
 - Public API signatures, complete module examples, installation requirements,
   and security/operational limitations aligned with the current code.
 - Partial JSON behavior documented according to native flag precedence;

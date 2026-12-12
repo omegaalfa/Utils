@@ -42,6 +42,45 @@ final readonly class PartiallyInitializedData extends DataTransferObject
     }
 }
 
+readonly class BaseAccountData extends DataTransferObject
+{
+    public function __construct(
+        public string $name,
+        protected string $token,
+        private string $parentSecret,
+    ) {
+    }
+
+    public function parentSecret(): string
+    {
+        return $this->parentSecret;
+    }
+}
+
+final readonly class ChildAccountData extends BaseAccountData
+{
+}
+
+final readonly class NonPromotedData extends DataTransferObject
+{
+    public string $name;
+
+    public function __construct(string $name = 'default')
+    {
+        $this->name = $name;
+    }
+}
+
+final readonly class DerivedPropertyData extends DataTransferObject
+{
+    public string $label;
+
+    public function __construct(public string $name)
+    {
+        $this->label = strtoupper($name);
+    }
+}
+
 final class DataTransferObjectTest extends TestCase
 {
     public function testCreatesTypedDtoNormally(): void
@@ -138,6 +177,97 @@ final class DataTransferObjectTest extends TestCase
             'age' => 45,
             'unknown' => true,
         ]);
+    }
+
+    public function testProtectedPropertiesAreIncludedInArrayAndJson(): void
+    {
+        $data = new BaseAccountData('Ada', 'TOKEN-EXAMPLE', 'SECRET-EXAMPLE');
+        $expected = ['name' => 'Ada', 'token' => 'TOKEN-EXAMPLE', 'parentSecret' => 'SECRET-EXAMPLE'];
+
+        self::assertSame($expected, $data->toArray());
+        self::assertSame($expected, $data->jsonSerialize());
+        self::assertSame(
+            '{"name":"Ada","token":"TOKEN-EXAMPLE","parentSecret":"SECRET-EXAMPLE"}',
+            json_encode($data, JSON_THROW_ON_ERROR),
+        );
+    }
+
+    public function testInheritedPrivatePropertyIsNotReturnedByReflection(): void
+    {
+        $data = new ChildAccountData('Ada', 'TOKEN-EXAMPLE', 'SECRET-EXAMPLE');
+        $expected = ['name' => 'Ada', 'token' => 'TOKEN-EXAMPLE'];
+
+        self::assertSame('SECRET-EXAMPLE', $data->parentSecret());
+        self::assertSame($expected, $data->toArray());
+        self::assertSame($expected, $data->jsonSerialize());
+    }
+
+    public function testWithOnChildCannotReconstructMissingPrivateConstructorArgument(): void
+    {
+        $data = new ChildAccountData('Ada', 'TOKEN-EXAMPLE', 'SECRET-EXAMPLE');
+
+        $this->expectException(\ArgumentCountError::class);
+
+        $data->with(['name' => 'Grace']);
+    }
+
+    public function testWithRejectsUnknownFieldsUsingNativeError(): void
+    {
+        $data = new CreateUserData('Ada', 'ada@example.com', 36);
+
+        $this->expectException(\Error::class);
+        $this->expectExceptionMessage('Unknown named parameter $unknown');
+
+        $data->with(['unknown' => true]);
+    }
+
+    public function testNonPromotedPropertiesMatchingConstructorParametersWork(): void
+    {
+        $original = NonPromotedData::fromArray([]);
+        $modified = $original->with(['name' => 'Ada']);
+
+        self::assertSame(['name' => 'default'], $original->toArray());
+        self::assertSame(['name' => 'Ada'], $modified->toArray());
+        self::assertNotSame($original, $modified);
+    }
+
+    public function testDerivedPropertyIsExportedButCannotBePassedBackToConstructor(): void
+    {
+        $data = new DerivedPropertyData('Ada');
+
+        self::assertSame(['label' => 'ADA', 'name' => 'Ada'], $data->toArray());
+        $this->expectException(\Error::class);
+        $this->expectExceptionMessage('Unknown named parameter $label');
+
+        $data->with(['name' => 'Grace']);
+    }
+
+    public function testMissingRequiredConstructorParameterUsesNativeException(): void
+    {
+        $this->expectException(\ArgumentCountError::class);
+
+        $_ = CreateUserData::fromArray(['name' => 'Ada', 'email' => 'ada@example.com']);
+    }
+
+    public function testWithPreservesUninitializedState(): void
+    {
+        $original = new PartiallyInitializedData('before');
+        $modified = $original->with(['value' => 'after']);
+
+        self::assertSame(['value' => 'after'], $modified->jsonSerialize());
+        self::assertFalse(isset($modified->optional));
+        self::assertSame('before', $original->value);
+    }
+
+    public function testReadonlyPropertyCannotBeModifiedInPlace(): void
+    {
+        $data = new NonPromotedData('Ada');
+
+        $this->expectException(\Error::class);
+        $this->expectExceptionMessage('Cannot modify readonly property');
+
+        $property = new \ReflectionProperty($data, 'name');
+        $property->setValue($data, 'Grace');
     }
 
 }

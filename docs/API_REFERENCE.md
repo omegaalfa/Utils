@@ -275,7 +275,10 @@ Advances the bar by the given number of steps and redraws it.
 ### `toArray(): array`
 
 ```text
-Returns every non-static property, including private and protected ones.
+Returns initialized non-static properties visible to ReflectionObject.
+Includes private properties of the concrete class and inherited protected
+and public properties; ancestor-private properties are not returned.
+Export is shallow and is not a safe boundary for secrets.
 
 @return array<string, mixed>
 @throws \ReflectionException

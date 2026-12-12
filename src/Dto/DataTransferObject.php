@@ -8,11 +8,17 @@ use JsonSerializable;
 use ReflectionObject;
 
 /**
- * Lightweight base for readonly DTOs with constructor-promoted fields.
+ * Lightweight base for readonly DTOs reconstructed through constructor arguments.
  */
 abstract readonly class DataTransferObject implements JsonSerializable
 {
-    /** @param array<string, mixed> $data */
+    /**
+     * Constructs a DTO using native named-argument binding, without filtering keys.
+     * Constructor defaults and native Error/TypeError/ArgumentCountError apply.
+     * A variadic constructor may accept otherwise unknown names.
+     *
+     * @param array<string, mixed> $data
+     */
     public static function fromArray(array $data): static
     {
         /** @phpstan-ignore new.static */
@@ -20,7 +26,10 @@ abstract readonly class DataTransferObject implements JsonSerializable
     }
 
     /**
-     * Returns every non-static property, including private and protected ones.
+     * Returns initialized non-static properties visible to ReflectionObject.
+     * Includes private properties of the concrete class and inherited protected
+     * and public properties; ancestor-private properties are not returned.
+     * Export is shallow and is not a safe boundary for secrets.
      *
      * @return array<string, mixed>
      * @throws \ReflectionException
@@ -39,7 +48,14 @@ abstract readonly class DataTransferObject implements JsonSerializable
         return $data;
     }
 
-    /** @param array<string, mixed> $changes
+    /**
+     * Reconstructs through the constructor with exported values plus changes.
+     * Exported keys must match constructor parameters; derived properties can
+     * cause native Error and omitted ancestor-private values can cause missing
+     * arguments. State outside constructor initialization is not cloned.
+     * Native binding/type exceptions propagate unchanged.
+     *
+     * @param array<string, mixed> $changes
      * @throws \ReflectionException
      */
     public function with(array $changes): static
@@ -48,7 +64,10 @@ abstract readonly class DataTransferObject implements JsonSerializable
         return new static(...array_replace($this->toArray(), $changes));
     }
 
-    /** @return array<string, mixed>
+    /**
+     * Uses the same shallow export and visibility rules as toArray().
+     *
+     * @return array<string, mixed>
      * @throws \ReflectionException
      */
     public function jsonSerialize(): array
