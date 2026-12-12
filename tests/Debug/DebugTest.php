@@ -8,6 +8,8 @@ require_once dirname(__DIR__, 2) . '/helpers/debug.php';
 
 use Omegaalfa\Utils\Debug\Debug;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use ReflectionFunction;
 use ReflectionMethod;
 
@@ -157,4 +159,78 @@ final class DebugTest extends TestCase
         self::assertIsString($stdout);
         self::assertStringContainsString('helper stop', $stdout);
     }
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testHtmlDumpEscapesValuesAndPreservesOuterBuffer(): void
+    {
+        // Exercise the non-CLI branch without changing the public API.
+        define('Omegaalfa\\Utils\\Debug\\PHP_SAPI', 'cli-server');
+        $level = ob_get_level();
+        ob_start();
+        try {
+            echo 'outer-prefix';
+            Debug::dump('</pre><script>alert("x")</script> & \'', "invalid:\xFF");
+            self::assertSame($level + 1, ob_get_level());
+            $output = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertIsString($output);
+        self::assertStringStartsWith('outer-prefix<pre ', $output);
+        self::assertStringContainsString('Debug #1', $output);
+        self::assertStringContainsString('Debug #2', $output);
+        self::assertStringContainsString('&lt;/pre&gt;&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#039;', $output);
+        self::assertStringContainsString("invalid:\u{FFFD}", $output);
+        self::assertStringNotContainsString('<script>', $output);
+        self::assertStringEndsWith('</pre>', $output);
+        self::assertSame($level, ob_get_level());
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testHtmlDumpCleansItsBufferWhenDumpingThrows(): void
+    {
+        define('Omegaalfa\\Utils\\Debug\\PHP_SAPI', 'cli-server');
+        require __DIR__ . '/fixtures/var_dump.php';
+        $error = new \RuntimeException('synthetic dump failure');
+        $level = ob_get_level();
+        ob_start();
+        try {
+            echo 'outer-prefix';
+            try {
+                Debug::dump($error);
+                self::fail('The dump failure must propagate.');
+            } catch (\RuntimeException $caught) {
+                self::assertSame($error, $caught);
+            }
+            self::assertSame($level + 1, ob_get_level());
+            $output = ob_get_contents();
+            self::assertIsString($output);
+            self::assertStringStartsWith('outer-prefix', $output);
+            self::assertStringNotContainsString('partial dump', $output);
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+    }
+
+    public function testPlainDumpKeepsNativeValueOutputUnescaped(): void
+    {
+        $value = '<script>"quoted" & \'</script>';
+        ob_start();
+        var_dump($value);
+        $native = ob_get_clean();
+        ob_start();
+        Debug::dump($value);
+        $actual = ob_get_clean();
+
+        self::assertIsString($native);
+        self::assertNotSame('', $native);
+        self::assertIsString($actual);
+        self::assertSame($native, substr($actual, -strlen($native)));
+        self::assertStringNotContainsString('&lt;script&gt;', $actual);
+    }
+
 }

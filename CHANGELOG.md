@@ -7,6 +7,10 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Fixes
 
+- Debug escapes dumped values in non-CLI HTML output using ENT_QUOTES |
+  ENT_SUBSTITUTE and UTF-8, preventing injected markup from executing. Internal
+  capture buffers are cleaned on exceptions; CLI/text output stays unchanged.
+
 - Process rejects non-finite timeouts; `null` still means wait without a time limit.
 - `RateLimiter::tooManyAttempts()` checks state without creating, pruning, or
   rewriting it, using a shared lock for an existing file; `remaining()` still

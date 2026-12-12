@@ -28,11 +28,11 @@ try {
 
 ## Quais contratos devo preservar?
 
-dump()/ss() imprimem e continuam; dd() termina com exit(1), retorno never. Nenhum argumento significa nenhuma saída. HTML é usado fora de CLI; var_dump() não é um renderizador seguro para dados não confiáveis. OMEGA_DEBUG_COLORS=1 força ANSI em CLI, NO_COLOR tem precedência. Helpers globais opt-in dump_debug(), ss(), dd() ficam em helpers/debug.php.
+dump()/ss() imprimem e continuam; dd() termina com exit(1), retorno never. Nenhum argumento significa nenhuma saída. Quando PHP_SAPI não é cli, os valores são capturados e escapados para HTML com ENT_QUOTES | ENT_SUBSTITUTE e UTF-8. Bytes UTF-8 inválidos são substituídos. O buffer interno é limpo em finally, inclusive se o dump lançar exceção; buffers externos permanecem ativos. CLI/texto preserva o comportamento nativo de var_dump(). OMEGA_DEBUG_COLORS=1 força ANSI em CLI, NO_COLOR tem precedência. Helpers globais opt-in dump_debug(), ss(), dd() ficam em helpers/debug.php.
 
 ## Quais falhas e limites devo tratar?
 
-Pode expor segredos, estrutura de objetos e conteúdo não escapado. Use apenas em desenvolvimento e nunca despeje entrada não confiável em respostas HTML.
+O escape impede a interpretação de markup injetado, mas não remove segredos ou detalhes internos de objetos. Use apenas em desenvolvimento. Capturar dumps HTML consome memória proporcional à saída. Callbacks __debugInfo() podem ter efeitos colaterais ou falhar; erros fatais do motor não são exceções recuperáveis.
 
 ## Onde consultar todas as assinaturas?
 

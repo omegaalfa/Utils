@@ -23,7 +23,18 @@ final class Debug
         $index = 1;
         foreach ($values as $value) {
             self::writeHeader($index, $html, $colors);
-            var_dump($value);
+            if ($html) {
+                ob_start();
+                try {
+                    var_dump($value);
+                    $output = ob_get_contents();
+                } finally {
+                    ob_end_clean();
+                }
+                echo htmlspecialchars($output === false ? '' : $output, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            } else {
+                var_dump($value);
+            }
             $index++;
         }
 

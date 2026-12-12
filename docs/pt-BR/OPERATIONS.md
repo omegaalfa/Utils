@@ -21,7 +21,7 @@ session/filter/Reflection, CSPRNG, streams e processos quando aplicável).
 | RateLimiter | attempt reserva cota; callback ocorre fora do lock e não é revertido em falha. tooManyAttempts apenas observa; remaining grava/poda. Relógio de parede e janelas diferentes podem afetar histórico. |
 | Session | Save handler confiável, início antes de saída, cookie seguro explícito atrás de proxy, regeneração no login e política CSRF/autorização próprias. close libera lock conforme save handler. |
 | EnvLoader | .env confiável, protegido e pequeno (até 1 MiB). Em POSIX use strictPermissions e modo 0600. Em produção prefira variáveis injetadas pelo gestor de processos. Cache impede recarga do mesmo caminho. |
-| DTO / Debug | DTO exporta também propriedades privadas/protegidas inicializadas. Debug pode revelar conteúdo não escapado e credenciais; restringir a desenvolvimento. |
+| DTO / Debug | DTO exporta também propriedades privadas/protegidas inicializadas. Debug escapa valores no dump HTML, mas ainda pode revelar credenciais e detalhes internos; restringir a desenvolvimento. |
 | Json / Helpers | Validade JSON não implica schema válido. Impor limites de payload antes de materializar. Identificador SQL validado não substitui allowlist nem binding de valores. |
 | Identifier / Str / Hasher | IDs temporais expõem tempo e não autorizam acesso. CSPRNG exige fonte nativa funcional. Não derivar segurança de comprimento curto ou slug. Hashing de senha exige política de custo própria. |
 | Retry / Profiler / Clock | Retry exige idempotência e timeout interno; callbacks podem falhar. Profiler não mede RSS nem processos filhos; Clock usa relógio de parede. |

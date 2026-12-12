@@ -21,7 +21,7 @@ session/filter/Reflection, CSPRNG, streams, and processes where applicable).
 | RateLimiter | `attempt()` reserves quota; its callback runs outside the lock and is not rolled back on failure. `tooManyAttempts()` only observes state; `remaining()` writes/prunes. Wall-clock changes and mixed windows can affect history. |
 | Session | Use a trusted save handler, start before output, configure secure cookies explicitly behind a proxy, regenerate on login, and provide your own CSRF/authorization policies. `close()` releases the lock according to the save handler. |
 | EnvLoader | Use a trusted, protected `.env` file no larger than 1 MiB. On POSIX, use `strictPermissions` and mode 0600. In production, prefer variables injected by the process manager. A path is cached and is not reloaded. |
-| DTO / Debug | DTO exports initialized private and protected properties too. Debug can expose unescaped content and credentials; restrict it to development. |
+| DTO / Debug | DTO exports initialized private and protected properties too. Debug escapes HTML dump values but still exposes credentials and object internals; restrict it to development. |
 | Json / Helpers | Valid JSON does not imply a valid schema. Enforce payload limits before materializing input. SQL identifier validation is not a substitute for an allowlist or binding values. |
 | Identifier / Str / Hasher | Time-based IDs reveal approximate time and do not authorize access. CSPRNG needs a working native source. Do not infer security from short random strings or slugs. Password hashing needs an application-specific cost policy. |
 | Retry / Profiler / Clock | Retry needs idempotency and an operation timeout; callbacks may fail. Profiler does not measure RSS or child processes; Clock uses wall time. |

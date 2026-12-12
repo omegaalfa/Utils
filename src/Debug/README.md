@@ -28,11 +28,11 @@ try {
 
 ## Contracts to preserve
 
-dump()/ss() print and continue; dd() prints and exits with status 1. Calls without arguments produce no output. HTML output is not escaped for untrusted values. OMEGA_DEBUG_COLORS can force ANSI colors; NO_COLOR takes precedence. Global helpers are opt-in.
+dump()/ss() print and continue; dd() prints and exits with status 1. Calls without arguments produce no output. When PHP_SAPI is not cli, dumped values are captured and HTML-escaped with ENT_QUOTES | ENT_SUBSTITUTE and UTF-8. Invalid UTF-8 bytes are replaced. The internal output buffer is cleaned in finally, including when dumping throws; outer buffers remain active. CLI/text output retains native var_dump behavior. OMEGA_DEBUG_COLORS can force ANSI colors; NO_COLOR takes precedence. Global helpers are opt-in.
 
 ## Errors and limitations
 
-Debug output can expose secrets, object internals, and unescaped content. Use only during development; never dump untrusted input into HTML responses.
+HTML escaping prevents injected markup from being interpreted as HTML, but does not redact secrets or object internals. Use only during development. Capturing HTML dumps requires memory proportional to their output. Object __debugInfo() callbacks can have side effects or fail; fatal engine errors are not recoverable exceptions.
 
 ## API reference
 
