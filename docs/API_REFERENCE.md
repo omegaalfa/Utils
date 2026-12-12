@@ -8,7 +8,6 @@ Module guides describe exceptions and preconditions. `TypeError`, `ValueError`, 
 
 Caveats in the existing PHPDocs; production source was not edited in this phase:
 
-- EnvLoader::has(): `true` does not guarantee that require() accepts an empty string; require() rejects empty input. Interpret the PHPDoc read guarantee only as a scalar value being available.
 - Json::encode(): JSON_PARTIAL_OUTPUT_ON_ERROR takes precedence over JSON_THROW_ON_ERROR and may produce partial output instead of throwing.
 - Session::close(): has two adjacent comment blocks; it writes/releases the lock when active and is a no-op when inactive.
 - Many I/O methods do not declare every @throws in their PHPDoc. The guides document RuntimeException/InvalidArgumentException and native failures; a missing tag does not mean exceptions cannot occur.
@@ -305,6 +304,12 @@ Export is shallow and is not a safe boundary for secrets.
 ### `static load(?string $path = NULL, bool $required = false, bool $overwrite = false, bool $strictPermissions = false): void`
 
 ```text
+Loads each successfully processed canonical file at most once per process.
+
+overwrite allows replacing existing variables on the first load; it does
+not bypass the loaded-file cache, reload edits, or restore changed values.
+A file is cached even when all variables were skipped without overwrite.
+
 @param string|null $path
 @param bool $required
 @param bool $overwrite
@@ -317,8 +322,9 @@ Export is shallow and is not a safe boundary for secrets.
 ```text
 Returns true only when a scalar value is actually resolvable for the key.
 
-A `true` result guarantees that {@see self::get()} and
-{@see self::require()} can read the key without throwing.
+Empty strings count as present: get() returns them without using its
+default, but require() rejects them. This is not a non-empty check.
+The current scalar value can be read by get(); it may change later.
 
 @param string $key
 @return bool
@@ -335,8 +341,13 @@ A `true` result guarantees that {@see self::get()} and
 ### `static require(string $key): string`
 
 ```text
+Returns a scalar value as a string, rejecting missing or empty strings.
+Accepts '0' and whitespace without trimming; false is stringified as '0'.
+
 @param string $key
 @return string
+@throws InvalidArgumentException For an invalid key.
+@throws RuntimeException For missing, empty, or non-scalar values.
 ```
 
 ### `static getInt(string $key, ?int $default = NULL): ?int`

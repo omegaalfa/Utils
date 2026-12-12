@@ -23,6 +23,12 @@ final class EnvLoader
     private static array $loadedFiles = [];
 
     /**
+     * Loads each successfully processed canonical file at most once per process.
+     *
+     * overwrite allows replacing existing variables on the first load; it does
+     * not bypass the loaded-file cache, reload edits, or restore changed values.
+     * A file is cached even when all variables were skipped without overwrite.
+     *
      * @param string|null $path
      * @param bool $required
      * @param bool $overwrite
@@ -75,8 +81,9 @@ final class EnvLoader
     /**
      * Returns true only when a scalar value is actually resolvable for the key.
      *
-     * A `true` result guarantees that {@see self::get()} and
-     * {@see self::require()} can read the key without throwing.
+     * Empty strings count as present: get() returns them without using its
+     * default, but require() rejects them. This is not a non-empty check.
+     * The current scalar value can be read by get(); it may change later.
      *
      * @param string $key
      * @return bool
@@ -103,8 +110,13 @@ final class EnvLoader
     }
 
     /**
+     * Returns a scalar value as a string, rejecting missing or empty strings.
+     * Accepts '0' and whitespace without trimming; false is stringified as '0'.
+     *
      * @param string $key
      * @return string
+     * @throws InvalidArgumentException For an invalid key.
+     * @throws RuntimeException For missing, empty, or non-scalar values.
      */
     public static function require(string $key): string
     {

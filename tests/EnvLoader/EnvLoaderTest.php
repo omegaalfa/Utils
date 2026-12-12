@@ -336,6 +336,78 @@ final class EnvLoaderTest extends TestCase
         self::assertSame('from-process', EnvLoader::get($key));
     }
 
+    #[DataProvider('environmentSources')]
+    public function testHasAcceptsEmptyScalarWhileRequireRejectsIt(string $source): void
+    {
+        $key = 'OMEGA_UTILS_EMPTY_CONTRACT';
+        $this->keys[] = $key;
+        putenv($key);
+        unset($_ENV[$key], $_SERVER[$key]);
+        if ($source === 'ENV') {
+            $_ENV[$key] = '';
+        } elseif ($source === 'SERVER') {
+            $_SERVER[$key] = '';
+        } else {
+            self::assertTrue(putenv($key . '='));
+        }
+
+        self::assertTrue(EnvLoader::has($key));
+        self::assertSame('', EnvLoader::get($key, 'fallback'));
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Required environment variable is missing or empty: ' . $key);
+        EnvLoader::require($key);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function environmentSources(): iterable
+    {
+        yield 'ENV' => ['ENV'];
+        yield 'process' => ['process'];
+        yield 'SERVER' => ['SERVER'];
+    }
+
+    public function testRequireAcceptsZeroAndDoesNotTrimWhitespace(): void
+    {
+        $this->setEnvironment('OMEGA_UTILS_NONEMPTY_CONTRACT', '0');
+        self::assertTrue(EnvLoader::has('OMEGA_UTILS_NONEMPTY_CONTRACT'));
+        self::assertSame('0', EnvLoader::require('OMEGA_UTILS_NONEMPTY_CONTRACT'));
+
+        $this->setEnvironment('OMEGA_UTILS_NONEMPTY_CONTRACT', ' ');
+        self::assertSame(' ', EnvLoader::require('OMEGA_UTILS_NONEMPTY_CONTRACT'));
+    }
+
+    public function testCachedFileDoesNotReapplyAnInitiallySkippedVariable(): void
+    {
+        $this->setEnvironment('OMEGA_UTILS_CACHED_SKIP', 'process');
+        $file = $this->envFile('OMEGA_UTILS_CACHED_SKIP=file');
+        EnvLoader::load($file);
+        EnvLoader::load($this->directory, overwrite: true);
+
+        self::assertSame('process', EnvLoader::get('OMEGA_UTILS_CACHED_SKIP'));
+        self::assertSame('process', getenv('OMEGA_UTILS_CACHED_SKIP'));
+    }
+
+    public function testOverwriteDoesNotRestoreValuesAfterFirstSuccessfulLoad(): void
+    {
+        $file = $this->envFile('OMEGA_UTILS_CACHED_OVERWRITE=file');
+        EnvLoader::load($file, overwrite: true);
+        self::assertSame('file', EnvLoader::get('OMEGA_UTILS_CACHED_OVERWRITE'));
+        $this->setEnvironment('OMEGA_UTILS_CACHED_OVERWRITE', 'changed');
+        EnvLoader::load($file, overwrite: true);
+
+        self::assertSame('changed', EnvLoader::get('OMEGA_UTILS_CACHED_OVERWRITE'));
+        self::assertSame('changed', getenv('OMEGA_UTILS_CACHED_OVERWRITE'));
+    }
+
+    public function testDifferentFileCanOverwriteAnAlreadyLoadedVariable(): void
+    {
+        EnvLoader::load($this->envFile('OMEGA_UTILS_DISTINCT_PATH=first'));
+        EnvLoader::load($this->envFile('OMEGA_UTILS_DISTINCT_PATH=second'), overwrite: true);
+
+        self::assertSame('second', EnvLoader::get('OMEGA_UTILS_DISTINCT_PATH'));
+        self::assertSame('second', getenv('OMEGA_UTILS_DISTINCT_PATH'));
+    }
+
     private function envFile(string $contents): string
     {
         preg_match_all('/^[A-Za-z_][A-Za-z0-9_]*(?==)/m', $contents, $matches);

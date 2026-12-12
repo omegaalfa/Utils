@@ -31,6 +31,12 @@ not assign a version, tag, or publication date to unreleased changes.
 
 ### Documentation
 
+- EnvLoader PHPDocs now distinguish scalar presence (`has()`) from non-empty
+  required values (`require()`). EN/PT-BR guides clarify that `overwrite: true`
+  does not bypass the per-process canonical-file cache, including variables
+  skipped on the first load. Regression tests preserve these existing contracts;
+  runtime behavior and public signatures are unchanged.
+
 - DTO contract validation covers private/protected serialization, inherited
   private omissions, non-promoted/derived properties, uninitialized readonly
   state, and native constructor errors. PHPDocs and EN/PT-BR guidance clarify

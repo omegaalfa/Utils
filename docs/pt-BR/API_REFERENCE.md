@@ -8,7 +8,6 @@ Os guias por módulo descrevem exceções e precondições. `TypeError`, `ValueE
 
 Ressalvas aos PHPDocs existentes, sem editar produção nesta fase:
 
-- EnvLoader::has(): `true` não garante que require() aceite string vazia; require() rejeita vazio. A garantia de leitura do PHPDoc deve ser interpretada apenas como valor escalar disponível.
 - Json::encode(): JSON_PARTIAL_OUTPUT_ON_ERROR prevalece sobre JSON_THROW_ON_ERROR; pode produzir saída parcial em vez de lançar.
 - Session::close(): há dois blocos de comentário adjacentes; o comportamento é gravar/liberar lock quando ativa e no-op quando inativa.
 - Muitos métodos de I/O não declaram todos os @throws no próprio PHPDoc. Os guias documentam RuntimeException/InvalidArgumentException e falhas nativas; ausência de tag não significa ausência de exceções.
@@ -304,6 +303,12 @@ ancestrais são omitidas. A exportação é rasa e não protege segredos.
 ### `static load(?string $path = NULL, bool $required = false, bool $overwrite = false, bool $strictPermissions = false): void`
 
 ```text
+Loads each successfully processed canonical file at most once per process.
+
+overwrite allows replacing existing variables on the first load; it does
+not bypass the loaded-file cache, reload edits, or restore changed values.
+A file is cached even when all variables were skipped without overwrite.
+
 @param string|null $path
 @param bool $required
 @param bool $overwrite
@@ -316,8 +321,9 @@ ancestrais são omitidas. A exportação é rasa e não protege segredos.
 ```text
 Returns true only when a scalar value is actually resolvable for the key.
 
-A `true` result guarantees that {@see self::get()} and
-{@see self::require()} can read the key without throwing.
+Empty strings count as present: get() returns them without using its
+default, but require() rejects them. This is not a non-empty check.
+The current scalar value can be read by get(); it may change later.
 
 @param string $key
 @return bool
@@ -334,8 +340,13 @@ A `true` result guarantees that {@see self::get()} and
 ### `static require(string $key): string`
 
 ```text
+Returns a scalar value as a string, rejecting missing or empty strings.
+Accepts '0' and whitespace without trimming; false is stringified as '0'.
+
 @param string $key
 @return string
+@throws InvalidArgumentException For an invalid key.
+@throws RuntimeException For missing, empty, or non-scalar values.
 ```
 
 ### `static getInt(string $key, ?int $default = NULL): ?int`

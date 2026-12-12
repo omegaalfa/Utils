@@ -33,7 +33,7 @@ try {
 
 ## Contracts to preserve
 
-load() reads a file or a directory containing .env; the current directory is the default. Optional missing files are ignored, while required files must exist. Files are limited to 1 MiB. A canonical-path cache and shared lock prevent reapplying a cached file. Precedence is ENV, getenv(), then SERVER; overwrite is disabled by default. getInt() accepts valid integers including leading zeros and rejects overflow; defaults apply only when a value is missing, not invalid.
+load() reads a file or a directory containing .env; the current directory is the default. Optional missing files are ignored, while required files must exist. Files are limited to 1 MiB. Successful loads are cached by canonical path; file reading uses a shared lock. Precedence is $_ENV, getenv(), then $_SERVER; overwrite is disabled by default. getInt() accepts valid integers including leading zeros and rejects overflow; defaults apply only when a value is missing, not invalid.
 
 ## Errors and limitations
 
@@ -42,3 +42,18 @@ InvalidArgumentException is thrown for syntax, names, or incompatible getters; R
 ## API reference
 
 The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
+
+## Presence, required values, and repeated loads
+
+`has()` reports an available scalar, including an empty string. With an empty
+value, `has()` is true and `get($key, 'fallback')` returns `''`; `require()`
+throws RuntimeException. `require()` accepts `'0'`, boolean false (converted to
+`'0'`), and whitespace without trimming. Missing or non-scalar values are not
+usable required values; invalid key names raise InvalidArgumentException.
+
+`overwrite: true` permits replacing existing variables when a file is first
+loaded successfully. It does not bypass the per-process canonical-path cache:
+subsequent calls do not re-read file edits, restore changed variables, or apply
+variables skipped during the first load. Loading a directory and its `.env`
+file addresses the same cache entry. A different canonical file can supply new
+values with overwrite enabled. No cache reset or force-reload API is provided.

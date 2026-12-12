@@ -42,3 +42,19 @@ InvalidArgumentException para sintaxe, nomes e getters incompatíveis; RuntimeEx
 ## Onde consultar todas as assinaturas?
 
 A [referência completa](../API_REFERENCE.md) lista todos os métodos declarados, parâmetros nomeados, defaults, tipos, propriedades públicas e anotações PHPDoc. Consulte também o [código deste módulo](.) e as [limitações operacionais](../OPERATIONS.md).
+
+## Presença, valores obrigatórios e cargas repetidas
+
+`has()` informa a disponibilidade de um escalar, incluindo string vazia. Nesse
+caso, `has()` retorna true e `get($key, 'fallback')` retorna `''`; `require()`
+lança RuntimeException. `require()` aceita `'0'`, false booleano (convertido em
+`'0'`) e espaços sem aplicar trim. Valores ausentes ou não escalares não são
+valores obrigatórios utilizáveis; nomes inválidos geram InvalidArgumentException.
+
+`overwrite: true` permite substituir variáveis existentes na primeira carga
+bem-sucedida do arquivo. Não ignora o cache por caminho canônico do processo:
+chamadas posteriores não releem alterações no arquivo, restauram variáveis
+alteradas nem aplicam variáveis ignoradas na primeira carga. Carregar o
+diretório e seu arquivo `.env` acessa a mesma entrada do cache. Outro arquivo
+canônico pode fornecer novos valores com overwrite habilitado. Não há API para
+limpar o cache ou forçar recarga.
