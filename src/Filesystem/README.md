@@ -1,12 +1,29 @@
-# Filesystem operations under a root
+# Filesystem — Root-scoped file operations and traversal
 
-[English](README.md) | [Português (Brasil)](../../docs/pt-BR/modules/Filesystem.md)
+[English](README.md) | [Português (Brasil)](README.pt-BR.md)
 
-This `omegaalfa/utils` component supports PHP 8.4, 8.5, and 8.6 and has no external runtime packages. See the [main README](../../README.md) for installation and extension requirements.
+<img src="module.svg" alt="Filesystem: Root-scoped file operations and traversal" width="100%">
 
-## Usage
+Operate on files beneath a canonical root and choose sorted materialized listings or incremental SPL traversal. Use explicit overwrite and permission rules.
 
-Save this example as `example.php` at the application root (the directory containing `vendor/`) and run `php example.php` there. It also works in this checkout after `composer install`.
+## What does this module provide?
+
+- Explicit overwrite and recovery boundaries.
+- Shared sorted and lazy traversal with root checks.
+
+Publish small JSON artifacts, ingest CSV files and scan export directories. Use unsorted lazy traversal when the first available match is sufficient.
+
+## What are the requirements?
+
+PHP 8.4/8.5/8.6. The package requires mbstring even when this module does not call it directly. No external runtime packages. Install `omegaalfa/utils` as described in the [main README](../../README.md).
+
+Native filesystem, SPL and Stream; trusted root writers and OS permissions remain essential. Construction may create the root with mode 0755 (subject to umask).
+
+Save each example separately as `example.php` at the application root (containing `vendor/`) and run `php example.php` there. Examples use synthetic data and do not target real production directories. They also work in this checkout after `composer install`.
+
+## Quick Start: how do I use Filesystem?
+
+Store a private JSON document
 
 ```php
 <?php
@@ -14,19 +31,18 @@ Save this example as `example.php` at the application root (the directory contai
 declare(strict_types=1);
 
 use Omegaalfa\Utils\Filesystem\Filesystem;
+use Omegaalfa\Utils\Json\Json;
 
 require getcwd() . '/vendor/autoload.php';
 
 try {
-    $root = sys_get_temp_dir() . '/utils-doc-' . bin2hex(random_bytes(8));
-    $fs = new Filesystem($root);
+    $directory = sys_get_temp_dir() . '/omega-doc-fs-' . bin2hex(random_bytes(8));
+    $fs = new Filesystem($directory);
     try {
-        $fs->write('reports/example.txt', 'Ada');
-        echo $fs->read('reports/example.txt'), PHP_EOL;
-        var_export($fs->find('*.txt'));
+        $fs->write('orders/42.json', Json::encode(['id' => 'ORD-42']), permissions: 0600);
+        echo $fs->read('orders/42.json'), PHP_EOL;
     } finally {
-        $fs->deleteRecursive('reports', force: true);
-        rmdir($root);
+        $fs->deleteRecursive('.', force: true); // Only this newly created demo root.
     }
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
@@ -34,78 +50,7 @@ try {
 }
 ```
 
-## Contracts to preserve
-
-The canonical root defaults to the current directory and missing directories are created. NUL bytes, traversal, and resolved destinations outside the root are rejected. write() intentionally replaces content, using a temporary file and same-directory rename by default. copy()/move() require overwrite:true for an existing destination. move() tries rename then backup/rollback; failures can leave backups requiring operational inspection. files()/find() return sorted relative paths; find() matches basenames and accepts callable filters. delete() refuses directories; deleteRecursive() does not follow symlinks and requires force for non-empty directories.
-
-## Errors and limitations
-
-InvalidArgumentException is thrown for invalid paths, permissions, patterns, or filters; RuntimeException for confinement or I/O failures. Path guards are not a sandbox against concurrent hostile writers (TOCTOU). Use a private root. Atomicity/durability depend on the filesystem; fsync, transactions, and network filesystem behavior are not guaranteed.
-
-## API reference
-
-The [complete API reference](../../docs/API_REFERENCE.md) lists declared methods, named parameters, defaults, types, public properties, and PHPDoc annotations. See also the [module source](.) and [operational limitations](../../docs/OPERATIONS.md).
-
-## Symlinks and confinement
-
-Parent components must resolve inside the configured root. `exists()`, `delete()`
-and `deleteRecursive()` reject external or broken intermediate symlinks, even if
-the final entry is missing. Ordinary missing paths inside the root keep their
-existing false/no-op behavior. Final symlinks (including external, chained, and
-broken ones) remain inspectable with `exists()` and removable by the delete APIs
-without following their targets. Recursive deletion does not follow nested links.
-
-Reads, metadata, copy/move sources, and write destinations must resolve inside
-the root. Internal symlink chains and new destinations under internal directories
-remain supported. `createDirectory()` also checks already-existing directories.
-`files()` and `find()` omit external or broken file links; `find()` performs that
-check before calling filters. Directory symlinks are not recursively traversed.
-The configured root itself is canonicalized at construction and defines the
-trusted boundary. These checks are not a sandbox: concurrent path replacement
-between validation and I/O remains a TOCTOU risk. Use directories whose writers
-you trust.
-
-## Copy permissions and move failures
-
-`copy()` preserves source permission bits masked to 0777, including overwrite
-through an internal destination symlink. It does not preserve ownership, ACLs,
-or special permission bits. Copy and chmod are separate steps; a failure can
-leave copied/partial data and there is no guarantee against temporary permission
-exposure. The operation is not an atomic replacement or durable transaction.
-
-`move()` first tries native rename. Atomicity depends on the OS/filesystem;
-cross-filesystem behavior is not promised to be atomic. On overwrite fallback,
-the destination is moved to a `.omega-move-*` backup before moving the source.
-A source-move failure attempts to restore the backup. If rollback also fails,
-the backup remains for manual recovery and the destination may be absent. A
-backup-cleanup failure throws after the new destination is already installed.
-Exceptions therefore do not imply that nothing changed. Inspect source,
-destination, and backups after failure. There is no fsync or crash-recovery
-protocol. Source symlinks continue to resolve to their in-root target, preserving
-existing copy/move behavior.
-
-## Incremental traversal
-
-`iterate(string $directory = '.', bool $recursive = false): Generator` and
-`findIterator(string $pattern, array $filters = []): Generator` yield sequential
-integer keys and root-relative forward-slash paths in discovery order. They do
-not build a result array or sort globally. Existing files()/find() collect the
-shared traversal and preserve SORT_STRING list ordering and eager validation.
-
-Generator validation starts on first advance. findIterator() recursively matches
-basenames using * and ?, then applies callable SplFileInfo filters in order
-before yield. Confinement and regular-file checks precede callbacks. External
-and broken file links are skipped; directory symlinks are not descended into.
-The view is live and does not eliminate concurrent TOCTOU changes. Native
-permission/iterator and callback exceptions propagate.
-
-A retained generator keeps its directory iterators open after break. Exhaust it
-or release its last reference in finally; unset does not release other aliases.
-Consumer exceptions need the same finally cleanup. Lazy traversal has no global
-ordering guarantee and is not an ordered-query substitute.
-
-The following complete example uses incremental filtering and closes both the
-stream and generator before removing its private fixture root:
+## How can I filter incrementally and release a retained generator?
 
 ```php
 <?php
@@ -139,6 +84,105 @@ try {
 }
 ```
 
-[Recorded benchmark results](../../benchmarks/results/SUMMARY.md#lazy-filesystem-traversal)
-include memory and first-result latency with their ordering/cache limitations.
-Collection stopped at user request; the complete benchmark matrix is not approved.
+## Advanced: How can I overwrite with explicit recovery boundaries?
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Omegaalfa\Utils\Filesystem\Filesystem;
+
+require getcwd() . '/vendor/autoload.php';
+
+try {
+    $directory = sys_get_temp_dir() . '/omega-doc-move-' . bin2hex(random_bytes(8));
+    $fs = new Filesystem($directory);
+    try {
+        $fs->write('staging/order.json', '{"id":"ORD-42"}', permissions: 0600);
+        $fs->write('published/order.json', '{"id":"old"}', permissions: 0600);
+        $fs->copy('published/order.json', 'backup/order.json');
+        $fs->move('staging/order.json', 'published/order.json', overwrite: true);
+        if ($fs->exists('staging/order.json') || $fs->permissions('published/order.json') !== 0600) {
+            throw new LogicException('Unexpected move result.');
+        }
+        echo $fs->read('published/order.json'), PHP_EOL;
+    } finally { $fs->deleteRecursive('.', force: true); }
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
+}
+```
+
+## Which contracts and edge cases matter?
+
+- Operations take root-relative paths; absolute paths, parent segments and NUL are rejected. Parent resolution is confined; exists/delete can inspect/unlink final broken or external symlinks without following targets.
+- write replaces existing content; atomic mode uses a same-directory temporary file and rename, not fsync durability. copy is not atomic and applies source permission bits after copying; partial destinations and a permission window can remain on failure.
+- move tries rename; overwrite fallback backs up the destination and attempts rollback. Backup cleanup can fail after a completed move; failed rollback can leave .omega-move-* for manual recovery. Cross-filesystem rename is not replaced with copy/delete.
+- files/find return sequential sorted forward-slash relative paths. iterate/findIterator return sequential unsorted discovery paths, with validation deferred until first advance. find variants recurse from root; patterns match basenames with * and ? only.
+- Filters run in supplied order before yield, after confinement, file-type and basename checks. Truthiness controls acceptance; rejection skips later filters. Callback and native iterator exceptions propagate.
+- Traversal includes hidden files, skips unresolved/external file links and never descends directory symlinks. It is a live view, not a snapshot or capability; concurrent changes and TOCTOU remain possible.
+- A break does not release a generator that remains referenced. Exhaust, propagate an internal exception or release its last reference; use try/finally around consumer work. deleteRecursive with force can remove the configured root itself.
+
+```mermaid
+flowchart LR
+    A[Get Generator] --> B[Advance: validate and open]
+    B --> C[Filter then yield]
+    C --> D[Consumer breaks]
+    D --> E[Last reference released in finally]
+    E --> F[Iterators released]
+```
+
+## Which practices should I follow or avoid?
+
+- Use private roots and permissions:0600 for sensitive files; keep hostile writers outside roots. Confinement is not a chroot or an atomic authorization boundary.
+- Do not collect a lazy generator into an array when bounded result memory is the goal. Choose files/find when global sorting is required.
+
+The exceptions below describe library behavior and the shown calls, not a closed list. TypeError, ValueError, OS/extension failures and user-code exceptions may propagate. Do not suppress I/O or invalid-data failures as success.
+
+## What do the recorded benchmarks establish?
+
+The stopped lazy-traversal study has 1134/3024 complete cases; its full matrix is not approved. In PHP 8.4 with 1M flat files and 100% matches, files used median peak 98725896 bytes versus iterate 29056 bytes (99.9706% reduction, 3397.78× ratio). First-result medians were 13682.173 ms versus 0.523 ms. Full-traversal medians 14394.437/14061.814 ms have overlapping sample ranges; no full-scan speedup is established. Discovery order differs from sorted order.
+
+Historical Phase 4 references: three rounds, five warmups and 30 samples per case; Bookworm Docker, CPUs 0–3, four-CPU quota, 512 MiB, Xdebug/JIT disabled. Medians and p95 aggregated across rounds are not a global percentile. These are not SLAs or new measurements of this checkout. The separate lazy study uses five/ten samples and is incomplete; do not combine its samples with the earlier matrix.
+
+Memory denotes incremental PHP allocation, not RSS. Caches, extensions, wrappers and host services limit generalization. See [methodology](../../benchmarks/README.md) and [results with limitations](../../benchmarks/results/SUMMARY.md).
+
+## What is the complete public API?
+
+Signatures below come from the current code and preserve parameter names. `—` means no declared return (for example, a constructor), or no explicit exception in the failure column; native failures are still possible. PHPDoc refines arrays, callables and resources; it does not provide runtime schema validation. T denotes the target class and TResult the inferred operation result.
+
+<a id="filesystem"></a>
+### `Omegaalfa\Utils\Filesystem\Filesystem`
+
+[Source](Filesystem.php).
+
+| Method, named parameters and defaults | Return | Contract | Exceptions/failures |
+|---|---|---|---|
+| <a id="filesystem-__construct"></a>`__construct(?string $root = null)` | `—` | Resolve root or cwd and create missing directories; canonical root is retained. | RuntimeException; native filesystem ValueError |
+| <a id="filesystem-getroot"></a>`getRoot(): string` | `string` | Return absolute canonical root, not a root-relative path. | — |
+| <a id="filesystem-exists"></a>`exists(string $path): bool` | `bool` | Check a confined entry; final broken/external symlinks count as existing without following them. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-read"></a>`read(string $path): string` | `string` | Read an existing readable in-root regular file into a complete string. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-write"></a>`write(string $path, string $contents, int $permissions = 0644, bool $atomic = true): void` | `void` | Replace contents, applying permission bits 0000–0777; atomic=true uses temporary file plus rename. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-createdirectory"></a>`createDirectory(string $path, int $permissions = 0755, bool $recursive = true): void` | `void` | Create with supplied permissions and recursion; validate existing directory confinement. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-copy"></a>`copy(string $source, string $destination, bool $overwrite = false): void` | `void` | Copy an in-root file, requiring overwrite for an existing destination; apply source permission bits afterward. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-move"></a>`move(string $source, string $destination, bool $overwrite = false): void` | `void` | Rename in-root source; overwrite supports files and may use destination backup/rollback; no cross-filesystem copy fallback. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-delete"></a>`delete(string $path): void` | `void` | Unlink file or final symlink; absent entry is a no-op; refuse a real directory. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-files"></a>`files(string $directory = '.', bool $recursive = false): array` | `array` | Collect regular-file relative paths from directory, optionally recursively; return sequential SORT_STRING order. PHPDoc types: `return: list<string>`. | InvalidArgumentException; RuntimeException; native iterator exceptions |
+| <a id="filesystem-iterate"></a>`iterate(string $directory = '.', bool $recursive = false): Generator` | `Generator` | Yield unsorted root-relative file paths; validation is deferred and a retained generator holds iterators. PHPDoc types: `return: Generator<int, string>`. | deferred InvalidArgumentException/RuntimeException; native iterator exceptions |
+| <a id="filesystem-find"></a>`find(string $pattern, array $filters = []): array` | `array` | Recursively match basename pattern and every callable filter(SplFileInfo); collect sorted list. PHPDoc types: `$filters: array<array-key, mixed>; return: list<string>`. | InvalidArgumentException; RuntimeException; iterator/callback Throwable |
+| <a id="filesystem-finditerator"></a>`findIterator(string $pattern, array $filters = []): Generator` | `Generator` | Lazily recurse from root, applying basename pattern and filters before yield; no global sort. PHPDoc types: `$filters: array<array-key, mixed>; return: Generator<int, string>`. | deferred InvalidArgumentException/RuntimeException; iterator/callback Throwable |
+| <a id="filesystem-deleterecursive"></a>`deleteRecursive(string $path, bool $force = false): bool` | `bool` | Remove file/link or directory; force permits non-empty deletion; return false if absent, true if removed. | InvalidArgumentException; RuntimeException; native iterator exceptions |
+| <a id="filesystem-size"></a>`size(string $path): int` | `int` | Return native filesize for an existing confined path; directory sizes are OS-specific. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-lastmodified"></a>`lastModified(string $path): int` | `int` | Return Unix modification timestamp in seconds for an existing confined path. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-permissions"></a>`permissions(string $path): int` | `int` | Return file mode permission bits masked with 0777. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-changepermissions"></a>`changePermissions(string $path, int $permissions): void` | `void` | Apply permission bits 0000–0777 to an existing confined path. | InvalidArgumentException; RuntimeException |
+| <a id="filesystem-stream"></a>`stream(string $path, string $mode = 'rb'): Omegaalfa\Utils\Stream\Stream` | `Omegaalfa\Utils\Stream\Stream` | Open an owned Stream; writable/update modes use destination validation and can create parent directories. | InvalidArgumentException; RuntimeException; native stream errors |
+
+## How can I compose and verify these contracts?
+
+Related modules: [Stream](../Stream/README.md), [Json](../Json/README.md).
+
+Contracts exercised by existing tests: [FilesystemMoveTest.php](../../tests/Filesystem/FilesystemMoveTest.php), [FilesystemSecurityTest.php](../../tests/Filesystem/FilesystemSecurityTest.php), [FilesystemTest.php](../../tests/Filesystem/FilesystemTest.php), [FilesystemTraversalTest.php](../../tests/Filesystem/FilesystemTraversalTest.php).
+
+[API index](../../docs/API_REFERENCE.md) · [Operational limitations](../../docs/OPERATIONS.md).

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="100%" role="img" aria-labelledby="title desc" style="max-width:100%;height:auto">
+<title id="title">Omegaalfa Utils — Profiler</title>
+<desc id="desc">Measure named synchronous operations with hrtime and aggregate calls, duration extrema and PHP memory deltas.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07131f"/><stop offset="1" stop-color="#142a40"/></linearGradient></defs>
+<rect width="960" height="240" rx="20" fill="url(#bg)"/>
+<path d="M455 24v192" stroke="#29435b"/>
+<circle cx="890" cy="20" r="120" fill="#38bdf8" opacity=".05"/>
+<g fill="#e2e8f0" font-family="system-ui, sans-serif"><text x="32" y="55" font-size="15" letter-spacing="3" fill="#38bdf8">OMEGAALFA / UTILS</text>
+<text x="32" y="119" font-size="38" font-weight="700">Profiler</text><text x="32" y="160" font-size="18" fill="#a9bfd1">PHP 8.4 · 8.5 · 8.6</text>
+<text x="32" y="200" font-size="14" fill="#a9bfd1">Typed contracts · Native PHP</text></g>
+<g transform="translate(0 15)" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace, monospace" font-size="19">
+<style>text{fill:#e2e8f0;stroke:none}</style><g><path d="M490 35v145h375"/><rect x="520" y="70" width="185" height="20" rx="6"/><rect x="520" y="105" width="300" height="20" rx="6"/><rect x="520" y="140" width="110" height="20" rx="6"/><text x="525" y="55">duration / memory</text></g></g>
+</svg>

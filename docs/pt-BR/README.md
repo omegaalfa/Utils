@@ -82,27 +82,27 @@ um exemplo completo e seus contratos de erro.
 
 | Módulo | Responsabilidade | Use quando | Documentação |
 |---|---|---|---|
-| EnvLoader | Ler configuração de arquivos `.env` confiáveis | Scripts, CLIs e desenvolvimento local precisam carregar variáveis | [Guia do EnvLoader](modules/EnvLoader.md) |
-| Stream | Encapsular resources nativos com leitura incremental | Você precisa manipular arquivos, memória, linhas ou CSV sem carregar tudo | [Guia de Stream](modules/Stream.md) |
-| Session | Gerenciar a sessão nativa preservando tipos | Uma aplicação HTTP pequena precisa de uma API previsível sobre `$_SESSION` | [Guia de Session](modules/Session.md) |
-| Helpers | Funções opcionais de texto, JSON e validação | Um script aceita importar explicitamente funções globais | [Guia de Helpers](modules/helpers.md) |
-| Debug | Dump tipado com atalhos globais opcionais | Você precisa inspecionar valores durante o desenvolvimento | [Guia de Debug](modules/Debug.md) |
-| Clock | Tempo atual injetável e determinístico | Regras temporais precisam ser testadas sem depender do relógio real | [Guia de Clock](modules/Clock.md) |
-| LazyObject | Fachada tipada sobre lazy objects nativos | Construção ou hidratação cara deve ocorrer somente no primeiro uso | [Guia de LazyObject](modules/LazyObject.md) |
-| ScriptRunner | Descobrir e executar scripts PHP por menu seguro | Rotinas locais precisam de navegação, isolamento e captura de resultado | [Guia de ScriptRunner](modules/ScriptRunner.md) |
-| String Utils | Operações estáticas de string | Você precisa de consultas, slug, truncamento, random ou máscara | [Guia de String Utils](modules/Str.md) |
-| Lock | Exclusão mútua entre processos locais | Uma operação não pode executar simultaneamente | [Guia de Lock](modules/Lock.md) |
-| Profiler | Tempo, memória, chamadas e etapas | Você precisa localizar gargalos com dados reais | [Guia de Profiler](modules/Profiler.md) |
-| Filesystem | Arquivos e diretórios com raiz isolada e operações previsíveis | Você precisa controlar caminhos, escrita, cópia, movimentação ou streams | [Guia de Filesystem](modules/Filesystem.md) |
-| UUID e ULID | Identificadores únicos e ordenáveis por tempo | Você precisa gerar IDs sem depender do banco de dados | [Guia de UUID e ULID](modules/Identifier.md) |
-| Retry | Repetição controlada de operações temporariamente instáveis | APIs, bancos ou filas podem falhar de forma transitória | [Guia de Retry](modules/Retry.md) |
-| CLI | Comandos, argumentos, opções e saída de terminal | Você precisa estruturar ferramentas de linha de comando pequenas | [Guia de CLI](modules/Cli.md) |
-| DTO | Objetos imutáveis e tipados para transporte de dados | Arrays sem contrato precisam virar dados previsíveis entre camadas | [Guia de DTO](modules/Dto.md) |
-| Arr | Acesso e transformação de arrays com notação em ponto | Estruturas aninhadas precisam ser lidas ou reescritas sem mutação | [Guia de Arr](modules/Arr.md) |
-| Process | Executar comandos sem shell, com timeout e captura de saída | Um binário externo precisa rodar com argumentos seguros e resultado previsível | [Guia de Process](modules/Process.md) |
-| Hasher | Hash de senhas, HMAC e comparação nativa timing-safe | Você precisa das APIs nativas de senha e assinatura | [Guia de Hasher](modules/Hasher.md) |
-| RateLimiter | Limite de tentativas por chave com janela deslizante | Login, APIs locais e cotas precisam bloquear abuso entre processos | [Guia de RateLimiter](modules/RateLimiter.md) |
-| Json | Codificação e decodificação JSON com falhas explícitas | Payloads e configuração não devem tratar `false`/`null` silencioso | [Guia de Json](modules/Json.md) |
+| EnvLoader | Ler configuração de arquivos `.env` confiáveis | Scripts, CLIs e desenvolvimento local precisam carregar variáveis | [EN](../../src/EnvLoader/README.md) · [PT-BR](../../src/EnvLoader/README.pt-BR.md) |
+| Stream | Encapsular resources nativos com leitura incremental | Você precisa manipular arquivos, memória, linhas ou CSV sem carregar tudo | [EN](../../src/Stream/README.md) · [PT-BR](../../src/Stream/README.pt-BR.md) |
+| Session | Gerenciar a sessão nativa preservando tipos | Uma aplicação HTTP pequena precisa de uma API previsível sobre `$_SESSION` | [EN](../../src/Session/README.md) · [PT-BR](../../src/Session/README.pt-BR.md) |
+| Helpers | Funções opcionais de texto, JSON e validação | Um script aceita importar explicitamente funções globais | [EN](../../src/Helpers/README.md) · [PT-BR](../../src/Helpers/README.pt-BR.md) |
+| Debug | Dump tipado com atalhos globais opcionais | Você precisa inspecionar valores durante o desenvolvimento | [EN](../../src/Debug/README.md) · [PT-BR](../../src/Debug/README.pt-BR.md) |
+| Clock | Tempo atual injetável e determinístico | Regras temporais precisam ser testadas sem depender do relógio real | [EN](../../src/Clock/README.md) · [PT-BR](../../src/Clock/README.pt-BR.md) |
+| LazyObject | Fachada tipada sobre lazy objects nativos | Construção ou hidratação cara deve ocorrer somente no primeiro uso | [EN](../../src/LazyObject/README.md) · [PT-BR](../../src/LazyObject/README.pt-BR.md) |
+| ScriptRunner | Descobrir e executar scripts PHP por menu de scripts confiáveis | Rotinas locais precisam de navegação e captura de resultado | [EN](../../src/ScriptRunner/README.md) · [PT-BR](../../src/ScriptRunner/README.pt-BR.md) |
+| String Utils | Operações estáticas de string | Você precisa de consultas, slug, truncamento, random ou máscara | [EN](../../src/Str/README.md) · [PT-BR](../../src/Str/README.pt-BR.md) |
+| Lock | Exclusão mútua entre processos locais | Uma operação não pode executar simultaneamente | [EN](../../src/Lock/README.md) · [PT-BR](../../src/Lock/README.pt-BR.md) |
+| Profiler | Tempo, memória, chamadas e etapas | Você precisa localizar gargalos com dados reais | [EN](../../src/Profiler/README.md) · [PT-BR](../../src/Profiler/README.pt-BR.md) |
+| Filesystem | Arquivos e diretórios com raiz isolada e operações previsíveis | Você precisa controlar caminhos, escrita, cópia, movimentação ou streams | [EN](../../src/Filesystem/README.md) · [PT-BR](../../src/Filesystem/README.pt-BR.md) |
+| UUID e ULID | Identificadores únicos e ordenáveis por tempo | Você precisa gerar IDs sem depender do banco de dados | [EN](../../src/Identifier/README.md) · [PT-BR](../../src/Identifier/README.pt-BR.md) |
+| Retry | Repetição controlada de operações temporariamente instáveis | APIs, bancos ou filas podem falhar de forma transitória | [EN](../../src/Retry/README.md) · [PT-BR](../../src/Retry/README.pt-BR.md) |
+| CLI | Comandos, argumentos, opções e saída de terminal | Você precisa estruturar ferramentas de linha de comando pequenas | [EN](../../src/Cli/README.md) · [PT-BR](../../src/Cli/README.pt-BR.md) |
+| DTO | Objetos imutáveis e tipados para transporte de dados | Arrays sem contrato precisam virar dados previsíveis entre camadas | [EN](../../src/Dto/README.md) · [PT-BR](../../src/Dto/README.pt-BR.md) |
+| Arr | Acesso e transformação de arrays com notação em ponto | Estruturas aninhadas precisam ser lidas ou reescritas sem mutação | [EN](../../src/Arr/README.md) · [PT-BR](../../src/Arr/README.pt-BR.md) |
+| Process | Executar comandos sem shell, com timeout e captura de saída | Um binário externo precisa rodar com argumentos seguros e resultado previsível | [EN](../../src/Process/README.md) · [PT-BR](../../src/Process/README.pt-BR.md) |
+| Hasher | Hash de senhas, HMAC e comparação nativa timing-safe | Você precisa das APIs nativas de senha e assinatura | [EN](../../src/Hasher/README.md) · [PT-BR](../../src/Hasher/README.pt-BR.md) |
+| RateLimiter | Limite de tentativas por chave com janela deslizante | Login, APIs locais e cotas precisam bloquear abuso entre processos | [EN](../../src/RateLimiter/README.md) · [PT-BR](../../src/RateLimiter/README.pt-BR.md) |
+| Json | Codificação e decodificação JSON com falhas explícitas | Payloads e configuração não devem tratar `false`/`null` silencioso | [EN](../../src/Json/README.md) · [PT-BR](../../src/Json/README.pt-BR.md) |
 
 ## Escolha rápida
 
@@ -171,12 +171,18 @@ MSI **2273/2515 = 90,3777%**, zero erros/timeouts. São resultados locais
 datados, não uma promessa sobre cada ambiente ou CI remoto.
 
 Nos benchmarks controlados da Fase 4, Stream::copyTo() com buffer padrão para
-/dev/null manteve aproximadamente **34 KiB de pico incremental PHP** em
+/dev/null usou até **34 KiB de pico incremental PHP** em
 entradas de 1 KiB a 16 MiB. Não é RSS nem limite para CSV, linhas grandes ou
 consumidores que acumulam dados. RateLimiter escala melhor em chaves distintas:
 quatro workers atingiram cerca de 51–53 mil tentativas/s, contra 3,7–3,8 mil/s
 na mesma chave com histórico crescente. Os cenários combinam volume e
 contenção; números em tmpfs/cache quente não são SLA. [dados e metodologia](benchmarks/README.md).
+
+Os números de qualidade acima são uma baseline histórica anterior às mudanças
+posteriores de contratos e travessia lazy; não certificam a árvore atual. Os READMEs
+dos módulos incluem contratos completos EN/PT-BR e exemplos executáveis. O
+[sumário lazy](../../benchmarks/results/SUMMARY.md#lazy-filesystem-traversal)
+registra explicitamente a matriz incompleta e a cobertura dos casos.
 
 ## Quais limites de segurança e operação devo conhecer?
 

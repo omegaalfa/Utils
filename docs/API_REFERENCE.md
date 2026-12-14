@@ -2,1410 +2,621 @@
 
 [English](API_REFERENCE.md) | [Português (Brasil)](pt-BR/API_REFERENCE.md)
 
-Snapshot dated December 12, 2026, extracted by Reflection from the current code: 40 classes/interfaces (including internal LatinText), 195 declared public methods, and 13 opt-in helpers. Methods inherited from native classes/interfaces are not repeated. Parameter names are part of the API for named arguments. The `text` blocks are reference signatures, not executable programs.
+Index of the 40 classes/interfaces, 195 declared public methods and 13 helpers in the current source. Full signatures, parameters, returns, failures, public properties and runnable examples live in the canonical guides below, avoiding duplicate contract descriptions.
 
-Module guides describe exceptions and preconditions. `TypeError`, `ValueError`, native extension errors, and callback exceptions may propagate; `@throws` is not exhaustive. Resources appear as PHPDoc types because PHP has no native `resource` type. Array contracts rely on PHPDoc shapes/generics, not only the native `array` type.
-
-Caveats in the existing PHPDocs; production source was not edited in this phase:
-
-- Json::encode(): JSON_PARTIAL_OUTPUT_ON_ERROR takes precedence over JSON_THROW_ON_ERROR and may produce partial output instead of throwing.
-- Session::close(): has two adjacent comment blocks; it writes/releases the lock when active and is a no-op when inactive.
-- Many I/O methods do not declare every @throws in their PHPDoc. The guides document RuntimeException/InvalidArgumentException and native failures; a missing tag does not mean exceptions cannot occur.
+<a id="static-getarray-array-stringint-key-mixed-default--null-mixed"></a>
+<a id="static-hasarray-array-stringint-key-bool"></a>
+<a id="static-setarray-array-stringint-key-mixed-value-array"></a>
+<a id="static-forgetarray-array-stringint-keys-array"></a>
+<a id="static-pluckarray-array-stringint-key-mixed-default--null-array"></a>
+<a id="static-groupbyarray-array-callablestringint-by-array"></a>
+<a id="static-onlyarray-array-array-keys-array"></a>
+<a id="static-dotarray-array-array"></a>
+<a id="static-undotarray-array-array"></a>
+<a id="static-firstarray-array-callable-callback--null-mixed-default--null-mixed"></a>
+<a id="static-lastarray-array-callable-callback--null-mixed-default--null-mixed"></a>
+<a id="__constructstring-name--console-string-version--100"></a>
+<a id="commandstring-name-string-description-callable-handler-omegaalfautilscliapplication"></a>
+<a id="runarray-argv--null-omegaalfautilsclioutput-output--null-int"></a>
+<a id="__constructarray-tokens"></a>
+<a id="argumentint-index-string-default--null-string"></a>
+<a id="arguments-array"></a>
+<a id="optionstring-name-stringboolnull-default--null-stringboolnull"></a>
+<a id="hasoptionstring-name-bool"></a>
+<a id="options-array"></a>
+<a id="__constructmixed-stdout--null-mixed-stderr--null-mixed-stdin--null-bool-colors--null"></a>
+<a id="writestring-text-void"></a>
+<a id="writelnstring-text---void"></a>
+<a id="errorstring-text-void"></a>
+<a id="successstring-text-void"></a>
+<a id="stylestring-text-string-color-string"></a>
+<a id="askstring-question-string-default--null-string"></a>
+<a id="tablearray-headers-array-rows-void"></a>
+<a id="__constructomegaalfautilsclioutput-output-int-max-int-width--30"></a>
+<a id="start-void"></a>
+<a id="advanceint-step--1-void"></a>
+<a id="finish-void"></a>
+<a id="current-int"></a>
+<a id="now-datetimeimmutable"></a>
+<a id="__constructdatetimeimmutable-instant"></a>
+<a id="now-datetimeimmutable-1"></a>
+<a id="__constructomegaalfautilsclockclock-clock-dateinterval-offset"></a>
+<a id="now-datetimeimmutable-2"></a>
+<a id="now-datetimeimmutable-3"></a>
+<a id="static-dumpmixed-values-void"></a>
+<a id="static-ssmixed-values-void"></a>
+<a id="static-ddmixed-values-never"></a>
+<a id="static-fromarrayarray-data-static"></a>
+<a id="toarray-array"></a>
+<a id="witharray-changes-static"></a>
+<a id="jsonserialize-array"></a>
+<a id="static-loadstring-path--null-bool-required--false-bool-overwrite--false-bool-strictpermissions--false-void"></a>
+<a id="static-hasstring-key-bool"></a>
+<a id="static-getstring-key-string-default--null-string"></a>
+<a id="static-requirestring-key-string"></a>
+<a id="static-getintstring-key-int-default--null-int"></a>
+<a id="static-getboolstring-key-bool-default--null-bool"></a>
+<a id="__constructstring-root--null"></a>
+<a id="getroot-string"></a>
+<a id="existsstring-path-bool"></a>
+<a id="readstring-path-string"></a>
+<a id="writestring-path-string-contents-int-permissions--420-bool-atomic--true-void"></a>
+<a id="createdirectorystring-path-int-permissions--493-bool-recursive--true-void"></a>
+<a id="copystring-source-string-destination-bool-overwrite--false-void"></a>
+<a id="movestring-source-string-destination-bool-overwrite--false-void"></a>
+<a id="deletestring-path-void"></a>
+<a id="filesstring-directory---bool-recursive--false-array"></a>
+<a id="findstring-pattern-array-filters--array---array"></a>
+<a id="deleterecursivestring-path-bool-force--false-bool"></a>
+<a id="sizestring-path-int"></a>
+<a id="lastmodifiedstring-path-int"></a>
+<a id="permissionsstring-path-int"></a>
+<a id="changepermissionsstring-path-int-permissions-void"></a>
+<a id="streamstring-path-string-mode--rb-omegaalfautilsstreamstream"></a>
+<a id="iteratestring-directory---bool-recursive--false-generator"></a>
+<a id="finditeratorstring-pattern-array-filters---generator"></a>
+<a id="static-passwordhashstring-password-string-algorithm--omegaalfautilshasherpassword_default-array-options--array---string"></a>
+<a id="static-passwordverifystring-password-string-hash-bool"></a>
+<a id="static-passwordneedsrehashstring-hash-string-algorithm--omegaalfautilshasherpassword_default-array-options--array---bool"></a>
+<a id="static-hmacstring-payload-string-key-string-algorithm--sha256-bool-raw--false-string"></a>
+<a id="static-hmacverifystring-payload-string-key-string-signature-string-algorithm--sha256-bool-raw--false-bool"></a>
+<a id="static-equalsstring-known-string-given-bool"></a>
+<a id="static-transliteratestring-value-string"></a>
+<a id="static-generateint-timestampmilliseconds--null-string"></a>
+<a id="static-isvalidstring-ulid-bool"></a>
+<a id="static-timestampstring-ulid-int"></a>
+<a id="static-v7int-timestampmilliseconds--null-string"></a>
+<a id="static-isvalidstring-uuid-bool"></a>
+<a id="static-timestampstring-uuid-int"></a>
+<a id="static-encodemixed-value-int-flags--0-string"></a>
+<a id="static-decodestring-json-bool-associative--true-mixed"></a>
+<a id="static-isvalidstring-json-bool"></a>
+<a id="static-proxyobjectstring-class-closure-factory-int-options--0-object"></a>
+<a id="static-ghostobjectstring-class-closure-initializer-int-options--0-object"></a>
+<a id="__constructstring-name-string-path"></a>
+<a id="__destruct"></a>
+<a id="acquirebool-blocking--false-bool"></a>
+<a id="release-void"></a>
+<a id="isacquired-bool"></a>
+<a id="__constructstring-directory--null"></a>
+<a id="createstring-name-omegaalfautilslocklockinterface"></a>
+<a id="getdirectory-string"></a>
+<a id="acquirebool-blocking--false-bool-1"></a>
+<a id="release-void-1"></a>
+<a id="isacquired-bool-1"></a>
+<a id="static-runarray-command-float-timeoutseconds--600-string-workingdirectory--null-int-maxoutputbytes--null-omegaalfautilsprocessprocessresult"></a>
+<a id="__constructarray-command-string-stdout-string-stderr-int-exitcode"></a>
+<a id="command-array"></a>
+<a id="ok-bool"></a>
+<a id="successful-bool"></a>
+<a id="exitcode-int"></a>
+<a id="stdout-string"></a>
+<a id="stderr-string"></a>
+<a id="__constructstring-name-int-durationnanoseconds-int-memorydeltabytes"></a>
+<a id="durationmilliseconds-float"></a>
+<a id="__constructstring-name-int-calls-int-totaldurationnanoseconds-int-minimumdurationnanoseconds-int-maximumdurationnanoseconds-int-totalmemorydeltabytes"></a>
+<a id="totaldurationmilliseconds-float"></a>
+<a id="averagedurationnanoseconds-float"></a>
+<a id="averagedurationmilliseconds-float"></a>
+<a id="startstring-name-void"></a>
+<a id="stopstring-name-omegaalfautilsprofilermeasurement"></a>
+<a id="measurestring-name-callable-operation-mixed"></a>
+<a id="isactivestring-name-bool"></a>
+<a id="getstring-name-omegaalfautilsprofilerprofileentry"></a>
+<a id="all-array"></a>
+<a id="slowestint-limit--10-array"></a>
+<a id="reset-void"></a>
+<a id="__constructstring-directory-int-maxattempts--60-int-decayseconds--60"></a>
+<a id="attemptstring-key-callable-callback--null-bool"></a>
+<a id="toomanyattemptsstring-key-int-maxattempts-int-decayseconds-bool"></a>
+<a id="remainingstring-key-int"></a>
+<a id="resetstring-key-void"></a>
+<a id="static-attemptcallable-operation-int-attempts--3-int-delaymilliseconds--0-float-multiplier--20-bool-jitter--false-array-retryon--array--0--throwable--callable-shouldretry--null-callable-onfailure--null-int-maxdelaymilliseconds--60000-callable-sleeper--null-mixed"></a>
+<a id="__constructstring-path-string-relativepath"></a>
+<a id="name-string"></a>
+<a id="hassameidentitystring-path-bool"></a>
+<a id="__constructomegaalfautilsscriptrunnerscript-script-string-stdout-string-stderr-int-exitcode"></a>
+<a id="__constructarray-alloweddirectories-string-phpbinary--omegaalfautilsscriptrunnerphp_binary"></a>
+<a id="executeomegaalfautilsscriptrunnerscript-script-omegaalfautilsscriptrunnerscriptexecutionresult"></a>
+<a id="__constructarray-directories"></a>
+<a id="roots-array"></a>
+<a id="entriesstring-directory-array"></a>
+<a id="hasscripts-bool"></a>
+<a id="alloweddirectories-array"></a>
+<a id="__constructarray-directories-string-phpbinary--omegaalfautilsscriptrunnerphp_binary-omegaalfautilsscriptrunnerterminal-terminal--null"></a>
+<a id="run-void"></a>
+<a id="__constructmixed-input--null-mixed-output--null-mixed-error--null"></a>
+<a id="clear-void"></a>
+<a id="titlestring-title-void"></a>
+<a id="writestring-text-void-1"></a>
+<a id="writelnstring-text---void-1"></a>
+<a id="errorstring-text-void-1"></a>
+<a id="read-string"></a>
+<a id="__constructomegaalfautilsscriptrunnerterminal-terminal"></a>
+<a id="choosestring-title-array-items-string-zerolabel-int"></a>
+<a id="__constructbool-autostart--true-array-cookieoptions--array--"></a>
+<a id="static-instance-omegaalfautilssessionsession"></a>
+<a id="startarray-cookieoptions--array---void"></a>
+<a id="regeneratebool-deleteoldsession--true-void"></a>
+<a id="setstring-key-mixed-value-void"></a>
+<a id="getstring-key-mixed-default--null-mixed"></a>
+<a id="hasstring-key-bool"></a>
+<a id="deletestring-key-void"></a>
+<a id="pullstring-key-mixed-default--null-mixed"></a>
+<a id="clear-void-1"></a>
+<a id="getall-array"></a>
+<a id="all-array-1"></a>
+<a id="close-void"></a>
+<a id="destroy-void"></a>
+<a id="static-containsstring-haystack-string-needle-bool"></a>
+<a id="static-startswithstring-haystack-string-needle-bool"></a>
+<a id="static-endswithstring-haystack-string-needle-bool"></a>
+<a id="static-slugifystring-text-string-divider----string"></a>
+<a id="static-truncatestring-text-int-length-string-append---string"></a>
+<a id="static-randomint-length--16-string"></a>
+<a id="static-maskstring-string-string-character-int-index-int-length--null-string"></a>
+<a id="static-maskutf8string-string-string-character-int-index-int-length--null-string"></a>
+<a id="__constructmixed-resource--phptemp-string-mode--rb"></a>
+<a id="__destruct-1"></a>
+<a id="__tostring-string"></a>
+<a id="attachmixed-resource-string-mode--rb-void"></a>
+<a id="getresource"></a>
+<a id="detach"></a>
+<a id="close-void-1"></a>
+<a id="getsize-int"></a>
+<a id="tell-int"></a>
+<a id="eof-bool"></a>
+<a id="isseekable-bool"></a>
+<a id="seekint-offset-int-whence--omegaalfautilsstreamseek_set-void"></a>
+<a id="rewind-void"></a>
+<a id="iswritable-bool"></a>
+<a id="writestring-data-int"></a>
+<a id="copytoomegaalfautilsstreamstream-out-int-buffersize--8192-int"></a>
+<a id="isreadable-bool"></a>
+<a id="readint-length-string"></a>
+<a id="getcontents-string"></a>
+<a id="getmetadatastring-key--null-mixed"></a>
+<a id="linesbool-rewind--true-generator"></a>
+<a id="csvrowsstring-separator---string-enclosure---string-escape---bool-rewind--true-generator"></a>
+<a id="countlines-int"></a>
+<a id="opt-in-global-helpers"></a>
 
 ## Omegaalfa\Utils\Arr\Arr
 
-[Source](../src/Arr/Arr.php).
+[Complete reference](../src/Arr/README.md#arr).
 
-### `static get(array $array, string|int $key, mixed $default = NULL): mixed`
-
-```text
-Returns the value at a dot-notation path, or $default when the path is absent.
-
-@param array<array-key, mixed> $array
-```
-
-### `static has(array $array, string|int $key): bool`
-
-```text
-Reports whether a dot-notation path exists, including paths whose value is null.
-
-@param array<array-key, mixed> $array
-```
-
-### `static set(array $array, string|int $key, mixed $value): array`
-
-```text
-Returns a copy with $value stored at the given path, creating nested arrays as needed.
-
-@param array<array-key, mixed> $array
-
-@return array<array-key, mixed>
-```
-
-### `static forget(array $array, string|int ...$keys): array`
-
-```text
-Returns a copy without the given dot-notation paths; missing paths are ignored.
-
-@param array<array-key, mixed> $array
-
-@return array<array-key, mixed>
-```
-
-### `static pluck(array $array, string|int $key, mixed $default = NULL): array`
-
-```text
-Extracts one value per element, keyed like the original list.
-
-@param array<array-key, mixed> $array
-
-@return array<array-key, mixed>
-```
-
-### `static groupBy(array $array, callable|string|int $by): array`
-
-```text
-Groups elements by a dot-notation path or a callback returning a string or integer key.
-
-@param array<array-key, mixed> $array
-@param string|int|callable(mixed, array-key): mixed $by
-
-@return array<string|int, array<array-key, mixed>>
-
-@throws InvalidArgumentException When the path is missing for an element or the callback returns an invalid key.
-```
-
-### `static only(array $array, array $keys): array`
-
-```text
-Returns a copy containing only the given keys, preserving nested structure.
-
-@param array<array-key, mixed> $array
-@param list<string|int> $keys
-
-@return array<array-key, mixed>
-```
-
-### `static dot(array $array): array`
-
-```text
-Flattens nested arrays into dot-notation keys; empty arrays are kept as leaves.
-
-@param array<array-key, mixed> $array
-
-@return array<string, mixed>
-```
-
-### `static undot(array $array): array`
-
-```text
-Expands dot-notation keys back into nested arrays.
-
-@param array<array-key, mixed> $array
-
-@return array<array-key, mixed>
-```
-
-### `static first(array $array, ?callable $callback = NULL, mixed $default = NULL): mixed`
-
-```text
-Returns the first element (or first match), or $default when none exists.
-
-@param array<array-key, mixed> $array
-@param null|callable(mixed, array-key): bool $callback
-```
-
-### `static last(array $array, ?callable $callback = NULL, mixed $default = NULL): mixed`
-
-```text
-Returns the last element (or last match), or $default when none exists.
-
-@param array<array-key, mixed> $array
-@param null|callable(mixed, array-key): bool $callback
-```
+- [`get()`](../src/Arr/README.md#arr-get)
+- [`has()`](../src/Arr/README.md#arr-has)
+- [`set()`](../src/Arr/README.md#arr-set)
+- [`forget()`](../src/Arr/README.md#arr-forget)
+- [`pluck()`](../src/Arr/README.md#arr-pluck)
+- [`groupBy()`](../src/Arr/README.md#arr-groupby)
+- [`only()`](../src/Arr/README.md#arr-only)
+- [`dot()`](../src/Arr/README.md#arr-dot)
+- [`undot()`](../src/Arr/README.md#arr-undot)
+- [`first()`](../src/Arr/README.md#arr-first)
+- [`last()`](../src/Arr/README.md#arr-last)
 
 ## Omegaalfa\Utils\Cli\Application
 
-[Source](../src/Cli/Application.php).
+[Complete reference](../src/Cli/README.md#application).
 
-### `__construct(string $name = 'Console', string $version = '1.0.0')`
-
-### `command(string $name, string $description, callable $handler): Omegaalfa\Utils\Cli\Application`
-
-```text
-@param callable(Input, Output): int $handler
-```
-
-### `run(?array $argv = NULL, ?Omegaalfa\Utils\Cli\Output $output = NULL): int`
-
-```text
-@param list<string>|null $argv
-```
+- [`__construct()`](../src/Cli/README.md#application-__construct)
+- [`command()`](../src/Cli/README.md#application-command)
+- [`run()`](../src/Cli/README.md#application-run)
 
 ## Omegaalfa\Utils\Cli\Input
 
-[Source](../src/Cli/Input.php).
+[Complete reference](../src/Cli/README.md#input).
 
-### `__construct(array $tokens)`
-
-```text
-@param list<string> $tokens
-```
-
-### `argument(int $index, ?string $default = NULL): ?string`
-
-### `arguments(): array`
-
-```text
-@return list<string>
-```
-
-### `option(string $name, string|bool|null $default = NULL): string|bool|null`
-
-### `hasOption(string $name): bool`
-
-### `options(): array`
-
-```text
-@return array<string, string|bool>
-```
+- [`__construct()`](../src/Cli/README.md#input-__construct)
+- [`argument()`](../src/Cli/README.md#input-argument)
+- [`arguments()`](../src/Cli/README.md#input-arguments)
+- [`option()`](../src/Cli/README.md#input-option)
+- [`hasOption()`](../src/Cli/README.md#input-hasoption)
+- [`options()`](../src/Cli/README.md#input-options)
 
 ## Omegaalfa\Utils\Cli\Output
 
-[Source](../src/Cli/Output.php).
+[Complete reference](../src/Cli/README.md#output).
 
-### `__construct(mixed $stdout = NULL, mixed $stderr = NULL, mixed $stdin = NULL, ?bool $colors = NULL)`
-
-### `write(string $text): void`
-
-### `writeln(string $text = ''): void`
-
-### `error(string $text): void`
-
-### `success(string $text): void`
-
-### `style(string $text, string $color): string`
-
-### `ask(string $question, ?string $default = NULL): ?string`
-
-### `table(array $headers, array $rows): void`
-
-```text
-@param list<string> $headers
-@param list<list<string|int|float|bool|null>> $rows
-```
+- [`__construct()`](../src/Cli/README.md#output-__construct)
+- [`write()`](../src/Cli/README.md#output-write)
+- [`writeln()`](../src/Cli/README.md#output-writeln)
+- [`error()`](../src/Cli/README.md#output-error)
+- [`success()`](../src/Cli/README.md#output-success)
+- [`style()`](../src/Cli/README.md#output-style)
+- [`ask()`](../src/Cli/README.md#output-ask)
+- [`table()`](../src/Cli/README.md#output-table)
 
 ## Omegaalfa\Utils\Cli\ProgressBar
 
-[Source](../src/Cli/ProgressBar.php).
+[Complete reference](../src/Cli/README.md#progressbar).
 
-### `__construct(Omegaalfa\Utils\Cli\Output $output, int $max, int $width = 30)`
-
-```text
-@param Output $output Destination of every redraw (stdout, stderr or a memory stream).
-@param int $max Total number of steps; must be at least one.
-@param int $width Bar width in characters; must be at least one.
-
-@throws InvalidArgumentException When the maximum or width is not positive.
-```
-
-### `start(): void`
-
-### `advance(int $step = 1): void`
-
-```text
-Advances the bar by the given number of steps and redraws it.
-
-@throws InvalidArgumentException When the step is negative.
-```
-
-### `finish(): void`
-
-### `current(): int`
+- [`__construct()`](../src/Cli/README.md#progressbar-__construct)
+- [`start()`](../src/Cli/README.md#progressbar-start)
+- [`advance()`](../src/Cli/README.md#progressbar-advance)
+- [`finish()`](../src/Cli/README.md#progressbar-finish)
+- [`current()`](../src/Cli/README.md#progressbar-current)
 
 ## Omegaalfa\Utils\Clock\Clock
 
-[Source](../src/Clock/Clock.php).
+[Complete reference](../src/Clock/README.md#clock).
 
-### `now(): DateTimeImmutable`
+- [`now()`](../src/Clock/README.md#clock-now)
 
 ## Omegaalfa\Utils\Clock\FrozenClock
 
-[Source](../src/Clock/FrozenClock.php).
+[Complete reference](../src/Clock/README.md#frozenclock).
 
-### `__construct(DateTimeImmutable $instant)`
-
-### `now(): DateTimeImmutable`
+- [`__construct()`](../src/Clock/README.md#frozenclock-__construct)
+- [`now()`](../src/Clock/README.md#frozenclock-now)
 
 ## Omegaalfa\Utils\Clock\OffsetClock
 
-[Source](../src/Clock/OffsetClock.php).
+[Complete reference](../src/Clock/README.md#offsetclock).
 
-### `__construct(Omegaalfa\Utils\Clock\Clock $clock, DateInterval $offset)`
-
-### `now(): DateTimeImmutable`
+- [`__construct()`](../src/Clock/README.md#offsetclock-__construct)
+- [`now()`](../src/Clock/README.md#offsetclock-now)
 
 ## Omegaalfa\Utils\Clock\SystemClock
 
-[Source](../src/Clock/SystemClock.php).
+[Complete reference](../src/Clock/README.md#systemclock).
 
-### `now(): DateTimeImmutable`
+- [`now()`](../src/Clock/README.md#systemclock-now)
 
 ## Omegaalfa\Utils\Debug\Debug
 
-[Source](../src/Debug/Debug.php).
+[Complete reference](../src/Debug/README.md#debug).
 
-### `static dump(mixed ...$values): void`
-
-### `static ss(mixed ...$values): void`
-
-### `static dd(mixed ...$values): never`
+- [`dump()`](../src/Debug/README.md#debug-dump)
+- [`ss()`](../src/Debug/README.md#debug-ss)
+- [`dd()`](../src/Debug/README.md#debug-dd)
 
 ## Omegaalfa\Utils\Dto\DataTransferObject
 
-[Source](../src/Dto/DataTransferObject.php).
+[Complete reference](../src/Dto/README.md#datatransferobject).
 
-### `static fromArray(array $data): static`
-
-```text
-@param array<string, mixed> $data
-```
-
-### `toArray(): array`
-
-```text
-Returns initialized non-static properties visible to ReflectionObject.
-Includes private properties of the concrete class and inherited protected
-and public properties; ancestor-private properties are not returned.
-Export is shallow and is not a safe boundary for secrets.
-
-@return array<string, mixed>
-@throws \ReflectionException
-```
-
-### `with(array $changes): static`
-
-```text
-@param array<string, mixed> $changes
-@throws \ReflectionException
-```
-
-### `jsonSerialize(): array`
-
-```text
-@return array<string, mixed>
-@throws \ReflectionException
-```
+- [`fromArray()`](../src/Dto/README.md#datatransferobject-fromarray)
+- [`toArray()`](../src/Dto/README.md#datatransferobject-toarray)
+- [`with()`](../src/Dto/README.md#datatransferobject-with)
+- [`jsonSerialize()`](../src/Dto/README.md#datatransferobject-jsonserialize)
 
 ## Omegaalfa\Utils\EnvLoader\EnvLoader
 
-[Source](../src/EnvLoader/EnvLoader.php).
+[Complete reference](../src/EnvLoader/README.md#envloader).
 
-### `static load(?string $path = NULL, bool $required = false, bool $overwrite = false, bool $strictPermissions = false): void`
-
-```text
-Loads each successfully processed canonical file at most once per process.
-
-overwrite allows replacing existing variables on the first load; it does
-not bypass the loaded-file cache, reload edits, or restore changed values.
-A file is cached even when all variables were skipped without overwrite.
-
-@param string|null $path
-@param bool $required
-@param bool $overwrite
-@param bool $strictPermissions
-@return void
-```
-
-### `static has(string $key): bool`
-
-```text
-Returns true only when a scalar value is actually resolvable for the key.
-
-Empty strings count as present: get() returns them without using its
-default, but require() rejects them. This is not a non-empty check.
-The current scalar value can be read by get(); it may change later.
-
-@param string $key
-@return bool
-```
-
-### `static get(string $key, ?string $default = NULL): ?string`
-
-```text
-@param string $key
-@param string|null $default
-@return string|null
-```
-
-### `static require(string $key): string`
-
-```text
-Returns a scalar value as a string, rejecting missing or empty strings.
-Accepts '0' and whitespace without trimming; false is stringified as '0'.
-
-@param string $key
-@return string
-@throws InvalidArgumentException For an invalid key.
-@throws RuntimeException For missing, empty, or non-scalar values.
-```
-
-### `static getInt(string $key, ?int $default = NULL): ?int`
-
-```text
-@param string $key
-@param int|null $default
-@return int|null
-```
-
-### `static getBool(string $key, ?bool $default = NULL): ?bool`
-
-```text
-@param string $key
-@param bool|null $default
-@return bool|null
-```
+- [`load()`](../src/EnvLoader/README.md#envloader-load)
+- [`has()`](../src/EnvLoader/README.md#envloader-has)
+- [`get()`](../src/EnvLoader/README.md#envloader-get)
+- [`require()`](../src/EnvLoader/README.md#envloader-require)
+- [`getInt()`](../src/EnvLoader/README.md#envloader-getint)
+- [`getBool()`](../src/EnvLoader/README.md#envloader-getbool)
 
 ## Omegaalfa\Utils\Filesystem\Filesystem
 
-[Source](../src/Filesystem/Filesystem.php).
+[Complete reference](../src/Filesystem/README.md#filesystem).
 
-### `__construct(?string $root = NULL)`
-
-### `getRoot(): string`
-
-### `exists(string $path): bool`
-
-```text
-Checks an entry inside the root, including a final broken/external symlink.
-Parent symlinks must resolve inside the root; final links are not followed.
-
-@throws RuntimeException For an escaping or unresolvable parent path.
-```
-
-### `read(string $path): string`
-
-### `write(string $path, string $contents, int $permissions = 420, bool $atomic = true): void`
-
-### `createDirectory(string $path, int $permissions = 493, bool $recursive = true): void`
-
-### `copy(string $source, string $destination, bool $overwrite = false): void`
-
-```text
-Copies a file and applies its permission bits (0777 mask) after copying.
-This is not atomic: copy/chmod failure can leave a partial or complete
-destination. No permission-window or crash-durability guarantee is made.
-```
-
-### `move(string $source, string $destination, bool $overwrite = false): void`
-
-```text
-Tries rename first. Overwrite fallback backs up the destination and attempts
-rollback if moving the source fails. Fallback is not atomic; failed rollback
-leaves the old destination in a .omega-move-* backup for manual recovery.
-Cleanup failure may throw after the move has completed. No fsync guarantee.
-```
-
-### `delete(string $path): void`
-
-```text
-Unlinks a file or final symlink without following its destination.
-Parent traversal is confined, including when the final entry is missing.
-```
-
-### `files(string $directory = '.', bool $recursive = false): array`
-
-```text
-Lists regular files with resolvable in-root targets; skips external/broken
-symlinks and does not recurse through directory symlinks.
-
-@return list<string>
-```
-
-### `find(string $pattern, array $filters = array ( )): array`
-
-```text
-Returns every file under the root whose basename matches a glob-like
-pattern (`*` and `?` wildcards) and accepted by every filter.
-External/broken symlinks are excluded before callbacks; directory symlinks
-are not traversed. Path checks cannot eliminate concurrent TOCTOU changes.
-
-@param string $pattern Glob-like pattern applied to each file basename.
-@param array<array-key, mixed> $filters List of callables receiving each candidate SplFileInfo.
-@return list<string> Root-relative paths using forward slashes, in sort order.
-```
-
-### `deleteRecursive(string $path, bool $force = false): bool`
-
-```text
-Deletes a file, symbolic link or directory tree and reports whether
-anything was removed. Directories are only emptied when $force is true,
-and symbolic links are always unlinked without following them.
-Parent traversal must resolve inside the root, even for missing entries.
-```
-
-### `size(string $path): int`
-
-### `lastModified(string $path): int`
-
-### `permissions(string $path): int`
-
-### `changePermissions(string $path, int $permissions): void`
-
-### `stream(string $path, string $mode = 'rb'): Omegaalfa\Utils\Stream\Stream`
-
-
-### `iterate(string $directory = '.', bool $recursive = false): Generator`
-
-```text
-Yields root-relative regular-file paths in filesystem discovery order.
-Validation and I/O start on the first advance, not when obtaining the generator.
-No result array is built. A suspended generator retains its iterators until
-resumed, exhausted, or destroyed; break alone does not close a retained generator.
-
-@return Generator<int, string> Sequential keys and forward-slash paths; not sorted.
-```
-
-### `findIterator(string $pattern, array $filters = []): Generator`
-
-```text
-Yields matching paths recursively from the root in discovery order.
-Pattern/filter validation is deferred until the first advance. Callbacks
-receive SplFileInfo only after confinement, file-type and basename checks.
-Filter order, truthiness and exceptions follow find(). No snapshot is taken.
-
-@param array<array-key, mixed> $filters Callables receiving each candidate SplFileInfo.
-@return Generator<int, string> Sequential keys and forward-slash paths; not sorted.
-```
+- [`__construct()`](../src/Filesystem/README.md#filesystem-__construct)
+- [`getRoot()`](../src/Filesystem/README.md#filesystem-getroot)
+- [`exists()`](../src/Filesystem/README.md#filesystem-exists)
+- [`read()`](../src/Filesystem/README.md#filesystem-read)
+- [`write()`](../src/Filesystem/README.md#filesystem-write)
+- [`createDirectory()`](../src/Filesystem/README.md#filesystem-createdirectory)
+- [`copy()`](../src/Filesystem/README.md#filesystem-copy)
+- [`move()`](../src/Filesystem/README.md#filesystem-move)
+- [`delete()`](../src/Filesystem/README.md#filesystem-delete)
+- [`files()`](../src/Filesystem/README.md#filesystem-files)
+- [`iterate()`](../src/Filesystem/README.md#filesystem-iterate)
+- [`find()`](../src/Filesystem/README.md#filesystem-find)
+- [`findIterator()`](../src/Filesystem/README.md#filesystem-finditerator)
+- [`deleteRecursive()`](../src/Filesystem/README.md#filesystem-deleterecursive)
+- [`size()`](../src/Filesystem/README.md#filesystem-size)
+- [`lastModified()`](../src/Filesystem/README.md#filesystem-lastmodified)
+- [`permissions()`](../src/Filesystem/README.md#filesystem-permissions)
+- [`changePermissions()`](../src/Filesystem/README.md#filesystem-changepermissions)
+- [`stream()`](../src/Filesystem/README.md#filesystem-stream)
 
 ## Omegaalfa\Utils\Hasher\Hasher
 
-[Source](../src/Hasher/Hasher.php).
+[Complete reference](../src/Hasher/README.md#hasher).
 
-### `static passwordHash(string $password, string $algorithm = Omegaalfa\Utils\Hasher\PASSWORD_DEFAULT, array $options = array ( )): string`
-
-```text
-Hashes a password using the selected native algorithm.
-
-@param string $algorithm A constant such as {@see PASSWORD_DEFAULT} or {@see PASSWORD_ARGON2ID}.
-@param array<string, mixed> $options Algorithm options (for example `cost`, `memory_cost`, `time_cost`, `threads`).
-
-@throws InvalidArgumentException When the algorithm is not supported by this PHP build.
-```
-
-### `static passwordVerify(string $password, string $hash): bool`
-
-### `static passwordNeedsRehash(string $hash, string $algorithm = Omegaalfa\Utils\Hasher\PASSWORD_DEFAULT, array $options = array ( )): bool`
-
-```text
-Reports whether a stored hash must be regenerated after a parameter change.
-
-@param array<string, mixed> $options Algorithm options previously used to produce the hash.
-
-@throws InvalidArgumentException When the algorithm is not supported by this PHP build.
-```
-
-### `static hmac(string $payload, string $key, string $algorithm = 'sha256', bool $raw = false): string`
-
-```text
-Produces an HMAC signature for a payload using the exact key bytes, including NUL.
-
-@param string $algorithm Any algorithm listed by {@see hash_hmac_algos()}.
-@param bool $raw When true, returns raw binary instead of hexadecimal text.
-
-@throws InvalidArgumentException When the key is empty or the algorithm is unsupported.
-```
-
-### `static hmacVerify(string $payload, string $key, string $signature, string $algorithm = 'sha256', bool $raw = false): bool`
-
-```text
-Verifies an HMAC signature using a constant-time comparison and binary-safe keys.
-
-@throws InvalidArgumentException When the key is empty or the algorithm is unsupported.
-```
-
-### `static equals(string $known, string $given): bool`
-
-```text
-Compares two strings without leaking timing information about the contents.
-
-@param string $known The expected value (for example a stored signature).
-@param string $given The user-supplied value being validated.
-```
-
+- [`passwordHash()`](../src/Hasher/README.md#hasher-passwordhash)
+- [`passwordVerify()`](../src/Hasher/README.md#hasher-passwordverify)
+- [`passwordNeedsRehash()`](../src/Hasher/README.md#hasher-passwordneedsrehash)
+- [`hmac()`](../src/Hasher/README.md#hasher-hmac)
+- [`hmacVerify()`](../src/Hasher/README.md#hasher-hmacverify)
+- [`equals()`](../src/Hasher/README.md#hasher-equals)
 
 ## Omegaalfa\Utils\Helpers\LatinText
 
-[Source](../src/Helpers/LatinText.php) — **internal; not part of the public API**.
+[Complete reference](../src/Helpers/README.md#latintext).
 
-### `static transliterate(string $value): string`
+- [`transliterate()`](../src/Helpers/README.md#latintext-transliterate)
 
 ## Omegaalfa\Utils\Identifier\Ulid
 
-[Source](../src/Identifier/Ulid.php).
+[Complete reference](../src/Identifier/README.md#ulid).
 
-### `static generate(?int $timestampMilliseconds = NULL): string`
-
-### `static isValid(string $ulid): bool`
-
-### `static timestamp(string $ulid): int`
+- [`generate()`](../src/Identifier/README.md#ulid-generate)
+- [`isValid()`](../src/Identifier/README.md#ulid-isvalid)
+- [`timestamp()`](../src/Identifier/README.md#ulid-timestamp)
 
 ## Omegaalfa\Utils\Identifier\Uuid
 
-[Source](../src/Identifier/Uuid.php).
+[Complete reference](../src/Identifier/README.md#uuid).
 
-### `static v7(?int $timestampMilliseconds = NULL): string`
-
-### `static isValid(string $uuid): bool`
-
-### `static timestamp(string $uuid): int`
+- [`v7()`](../src/Identifier/README.md#uuid-v7)
+- [`isValid()`](../src/Identifier/README.md#uuid-isvalid)
+- [`timestamp()`](../src/Identifier/README.md#uuid-timestamp)
 
 ## Omegaalfa\Utils\Json\Json
 
-[Source](../src/Json/Json.php).
+[Complete reference](../src/Json/README.md#json).
 
-### `static encode(mixed $value, int $flags = 0): string`
-
-```text
-Encodes a value as JSON, throwing on unsupported structures.
-
-@param int $flags Any {@see json_encode} flags except {@see JSON_THROW_ON_ERROR}, which is always enabled.
-
-@throws JsonException When the value cannot be encoded.
-```
-
-### `static decode(string $json, bool $associative = true): mixed`
-
-```text
-Decodes a JSON document, throwing on malformed input.
-
-@param bool $associative When true, objects are decoded as associative arrays.
-
-@throws JsonException When the payload is not valid JSON.
-```
-
-### `static isValid(string $json): bool`
+- [`encode()`](../src/Json/README.md#json-encode)
+- [`decode()`](../src/Json/README.md#json-decode)
+- [`isValid()`](../src/Json/README.md#json-isvalid)
 
 ## Omegaalfa\Utils\LazyObject\LazyObject
 
-[Source](../src/LazyObject/LazyObject.php).
+[Complete reference](../src/LazyObject/README.md#lazyobject).
 
-### `static proxy(object|string $class, Closure $factory, int $options = 0): object`
-
-```text
-Creates a PHP native lazy proxy.
-
-@template T of object
-@param class-string<T>|T $class
-@param Closure(T): object $factory
-@return T
-@throws InvalidArgumentException If the class cannot be reflected or is structurally unsupported.
-@throws Error If the PHP engine rejects the proxy class or factory result.
-@throws ReflectionException If the PHP engine rejects the supplied options.
-```
-
-### `static ghost(object|string $class, Closure $initializer, int $options = 0): object`
-
-```text
-Creates a PHP native lazy ghost.
-
-@template T of object
-@param class-string<T>|T $class
-@param Closure(T): void $initializer
-@return T
-@throws InvalidArgumentException If the class cannot be reflected or is structurally unsupported.
-@throws Error If the PHP engine rejects the ghost class.
-@throws ReflectionException If the PHP engine rejects the supplied options.
-```
+- [`proxy()`](../src/LazyObject/README.md#lazyobject-proxy)
+- [`ghost()`](../src/LazyObject/README.md#lazyobject-ghost)
 
 ## Omegaalfa\Utils\Lock\FileLock
 
-[Source](../src/Lock/FileLock.php).
+[Complete reference](../src/Lock/README.md#filelock).
 
-### `__construct(string $name, string $path)`
-
-```text
-@param string $name
-@param string $path
-```
-
-### `__destruct()`
-
-### `acquire(bool $blocking = false): bool`
-
-```text
-@param bool $blocking
-@return bool
-```
-
-### `release(): void`
-
-```text
-@return void
-```
-
-### `isAcquired(): bool`
-
-```text
-@return bool
-```
+- [`__construct()`](../src/Lock/README.md#filelock-__construct)
+- [`__destruct()`](../src/Lock/README.md#filelock-__destruct)
+- [`acquire()`](../src/Lock/README.md#filelock-acquire)
+- [`release()`](../src/Lock/README.md#filelock-release)
+- [`isAcquired()`](../src/Lock/README.md#filelock-isacquired)
 
 ## Omegaalfa\Utils\Lock\LockFactory
 
-[Source](../src/Lock/LockFactory.php).
+[Complete reference](../src/Lock/README.md#lockfactory).
 
-### `__construct(?string $directory = NULL)`
-
-```text
-@param string|null $directory
-```
-
-### `create(string $name): Omegaalfa\Utils\Lock\LockInterface`
-
-```text
-@param string $name
-@return LockInterface
-```
-
-### `getDirectory(): string`
-
-```text
-@return string
-```
+- [`__construct()`](../src/Lock/README.md#lockfactory-__construct)
+- [`create()`](../src/Lock/README.md#lockfactory-create)
+- [`getDirectory()`](../src/Lock/README.md#lockfactory-getdirectory)
 
 ## Omegaalfa\Utils\Lock\LockInterface
 
-[Source](../src/Lock/LockInterface.php).
+[Complete reference](../src/Lock/README.md#lockinterface).
 
-### `acquire(bool $blocking = false): bool`
-
-### `release(): void`
-
-### `isAcquired(): bool`
+- [`acquire()`](../src/Lock/README.md#lockinterface-acquire)
+- [`release()`](../src/Lock/README.md#lockinterface-release)
+- [`isAcquired()`](../src/Lock/README.md#lockinterface-isacquired)
 
 ## Omegaalfa\Utils\Process\Process
 
-[Source](../src/Process/Process.php).
+[Complete reference](../src/Process/README.md#process).
 
-### `static run(array $command, ?float $timeoutSeconds = 60.0, ?string $workingDirectory = NULL, ?int $maxOutputBytes = NULL): Omegaalfa\Utils\Process\ProcessResult`
-
-```text
-Runs a command, optionally terminating the direct child after a timeout.
-
-Library error messages omit the executable and arguments. Results retain
-the full command and unredacted output; traces may still contain arguments.
-Output capture is unlimited unless maxOutputBytes is set. Temporary files
-consume disk and completed output is materialized in memory. Polling limits
-can overshoot; terminating the direct child does not kill its descendants.
-
-@param list<string> $command The program followed by its arguments; never interpreted by a shell.
-@param null|float $timeoutSeconds Maximum wall-clock time in seconds, or null to wait indefinitely.
-@param null|string $workingDirectory Directory to run in; defaults to the current working directory.
-@param null|int $maxOutputBytes Optional per-stream output limit.
-
-@throws InvalidArgumentException When the command, timeout or working directory is invalid.
-@throws ProcessTimedOutException When the timeout triggers direct-child termination.
-@throws RuntimeException When the process cannot be started or its output cannot be read.
-```
+- [`run()`](../src/Process/README.md#process-run)
 
 ## Omegaalfa\Utils\Process\ProcessResult
 
-[Source](../src/Process/ProcessResult.php).
+[Complete reference](../src/Process/README.md#processresult).
 
-### `__construct(array $command, string $stdout, string $stderr, int $exitCode)`
-
-```text
-@param list<string> $command The argv-style command that was executed.
-@param string $stdout Captured standard output.
-@param string $stderr Captured standard error output.
-@param int $exitCode The process exit code.
-```
-
-### `command(): array`
-
-```text
-Returns the argv-style command that produced this result.
-
-@return list<string>
-```
-
-### `ok(): bool`
-
-### `successful(): bool`
-
-### `exitCode(): int`
-
-### `stdout(): string`
-
-### `stderr(): string`
+- [`__construct()`](../src/Process/README.md#processresult-__construct)
+- [`command()`](../src/Process/README.md#processresult-command)
+- [`ok()`](../src/Process/README.md#processresult-ok)
+- [`successful()`](../src/Process/README.md#processresult-successful)
+- [`exitCode()`](../src/Process/README.md#processresult-exitcode)
+- [`stdout()`](../src/Process/README.md#processresult-stdout)
+- [`stderr()`](../src/Process/README.md#processresult-stderr)
 
 ## Omegaalfa\Utils\Process\ProcessTimedOutException
 
-[Source](../src/Process/ProcessTimedOutException.php).
+[Complete reference](../src/Process/README.md#processtimedoutexception).
+
+Inherits the native RuntimeException API; see the module guide.
 
 ## Omegaalfa\Utils\Profiler\Measurement
 
-[Source](../src/Profiler/Measurement.php).
+[Complete reference](../src/Profiler/README.md#measurement).
 
-Public properties:
+- [`__construct()`](../src/Profiler/README.md#measurement-__construct)
+- [`durationMilliseconds()`](../src/Profiler/README.md#measurement-durationmilliseconds)
 
-```text
-readonly string $name
-readonly int $durationNanoseconds
-readonly int $memoryDeltaBytes
-```
-
-### `__construct(string $name, int $durationNanoseconds, int $memoryDeltaBytes)`
-
-### `durationMilliseconds(): float`
+Public fields: `$name`, `$durationNanoseconds`, `$memoryDeltaBytes`.
 
 ## Omegaalfa\Utils\Profiler\ProfileEntry
 
-[Source](../src/Profiler/ProfileEntry.php).
+[Complete reference](../src/Profiler/README.md#profileentry).
 
-Public properties:
+- [`__construct()`](../src/Profiler/README.md#profileentry-__construct)
+- [`totalDurationMilliseconds()`](../src/Profiler/README.md#profileentry-totaldurationmilliseconds)
+- [`averageDurationNanoseconds()`](../src/Profiler/README.md#profileentry-averagedurationnanoseconds)
+- [`averageDurationMilliseconds()`](../src/Profiler/README.md#profileentry-averagedurationmilliseconds)
 
-```text
-readonly string $name
-readonly int $calls
-readonly int $totalDurationNanoseconds
-readonly int $minimumDurationNanoseconds
-readonly int $maximumDurationNanoseconds
-readonly int $totalMemoryDeltaBytes
-```
-
-### `__construct(string $name, int $calls, int $totalDurationNanoseconds, int $minimumDurationNanoseconds, int $maximumDurationNanoseconds, int $totalMemoryDeltaBytes)`
-
-### `totalDurationMilliseconds(): float`
-
-### `averageDurationNanoseconds(): float`
-
-### `averageDurationMilliseconds(): float`
+Public fields: `$name`, `$calls`, `$totalDurationNanoseconds`, `$minimumDurationNanoseconds`, `$maximumDurationNanoseconds`, `$totalMemoryDeltaBytes`.
 
 ## Omegaalfa\Utils\Profiler\Profiler
 
-[Source](../src/Profiler/Profiler.php).
+[Complete reference](../src/Profiler/README.md#profiler).
 
-### `start(string $name): void`
-
-### `stop(string $name): Omegaalfa\Utils\Profiler\Measurement`
-
-### `measure(string $name, callable $operation): mixed`
-
-```text
-@template TResult
-@param callable(): TResult $operation
-@return TResult
-@throws Throwable
-```
-
-### `isActive(string $name): bool`
-
-### `get(string $name): ?Omegaalfa\Utils\Profiler\ProfileEntry`
-
-### `all(): array`
-
-```text
-@return array<string, ProfileEntry>
-```
-
-### `slowest(int $limit = 10): array`
-
-```text
-Returns entries ordered by total measured duration, descending.
-
-@return list<ProfileEntry>
-```
-
-### `reset(): void`
+- [`start()`](../src/Profiler/README.md#profiler-start)
+- [`stop()`](../src/Profiler/README.md#profiler-stop)
+- [`measure()`](../src/Profiler/README.md#profiler-measure)
+- [`isActive()`](../src/Profiler/README.md#profiler-isactive)
+- [`get()`](../src/Profiler/README.md#profiler-get)
+- [`all()`](../src/Profiler/README.md#profiler-all)
+- [`slowest()`](../src/Profiler/README.md#profiler-slowest)
+- [`reset()`](../src/Profiler/README.md#profiler-reset)
 
 ## Omegaalfa\Utils\RateLimiter\FileRateLimiter
 
-[Source](../src/RateLimiter/FileRateLimiter.php).
+[Complete reference](../src/RateLimiter/README.md#fileratelimiter).
 
-### `__construct(string $directory, int $maxAttempts = 60, int $decaySeconds = 60)`
-
-```text
-@param string $directory Existing or creatable directory that stores one file per key.
-@param int $maxAttempts Maximum attempts allowed per window.
-@param int $decaySeconds Window length in seconds.
-
-@throws InvalidArgumentException When the directory or limits are invalid.
-@throws RuntimeException When the directory cannot be created or resolved.
-```
-
-### `attempt(string $key, ?callable $callback = NULL): bool`
-
-```text
-Records one attempt and reports whether it is within the configured limit.
-
-The optional callback runs only when the attempt is allowed. A rejected
-attempt does not consume budget and does not invoke the callback.
-
-@param null|callable(): void $callback
-
-@throws InvalidArgumentException When the key is invalid.
-@throws RuntimeException When the limiter storage cannot be read or written.
-```
-
-### `tooManyAttempts(string $key, int $maxAttempts, int $decaySeconds): bool`
-
-```text
-Reports whether the key already reached a custom limit without recording an attempt.
-
-The check is read-only: it never prunes stored timestamps, so it is safe
-to call with a window different from the one configured for {@see self::attempt()}.
-
-@throws InvalidArgumentException When the key or limits are invalid.
-@throws RuntimeException When the limiter storage cannot be read.
-```
-
-### `remaining(string $key): int`
-
-```text
-Returns how many attempts are still available in the configured window.
-An absent key returns the full budget without creating a file. Existing
-storage is pruned and rewritten under the same exclusive lock as attempt().
-
-@throws InvalidArgumentException When the key is invalid.
-@throws RuntimeException When the limiter storage cannot be read.
-```
-
-### `reset(string $key): void`
-
-```text
-Clears every stored attempt for the given key.
-An absent key is a no-op. Existing files are validated and written as []
-under an exclusive lock, never unlinked or replaced with a different inode.
-
-@throws InvalidArgumentException When the key is invalid.
-@throws RuntimeException When the limiter storage cannot be written.
-```
-
+- [`__construct()`](../src/RateLimiter/README.md#fileratelimiter-__construct)
+- [`attempt()`](../src/RateLimiter/README.md#fileratelimiter-attempt)
+- [`tooManyAttempts()`](../src/RateLimiter/README.md#fileratelimiter-toomanyattempts)
+- [`remaining()`](../src/RateLimiter/README.md#fileratelimiter-remaining)
+- [`reset()`](../src/RateLimiter/README.md#fileratelimiter-reset)
 
 ## Omegaalfa\Utils\Retry\Retry
 
-[Source](../src/Retry/Retry.php).
+[Complete reference](../src/Retry/README.md#retry).
 
-### `static attempt(callable $operation, int $attempts = 3, int $delayMilliseconds = 0, float $multiplier = 2.0, bool $jitter = false, array $retryOn = array ( 0 => 'Throwable', ), ?callable $shouldRetry = NULL, ?callable $onFailure = NULL, int $maxDelayMilliseconds = 60000, ?callable $sleeper = NULL): mixed`
-
-```text
-Retries Throwable by default, including Error and TypeError.
-Use retryOn: [\Exception::class] to exclude Error subclasses.
-
-@template TResult
-@param callable(): TResult $operation
-@param list<string> $retryOn
-@param null|callable(Throwable, int): bool $shouldRetry
-@param null|callable(Throwable, int, bool): void $onFailure
-@param null|callable(int): void $sleeper Receives the delay in milliseconds; defaults to {@see usleep()}.
-@return TResult
-@throws Throwable
-```
-
+- [`attempt()`](../src/Retry/README.md#retry-attempt)
 
 ## Omegaalfa\Utils\ScriptRunner\Script
 
-[Source](../src/ScriptRunner/Script.php).
+[Complete reference](../src/ScriptRunner/README.md#script).
 
-Public properties:
+- [`__construct()`](../src/ScriptRunner/README.md#script-__construct)
+- [`name()`](../src/ScriptRunner/README.md#script-name)
+- [`hasSameIdentity()`](../src/ScriptRunner/README.md#script-hassameidentity)
 
-```text
-readonly string $path
-readonly string $relativePath
-```
-
-### `__construct(string $path, string $relativePath)`
-
-### `name(): string`
-
-### `hasSameIdentity(string $path): bool`
+Public fields: `$path`, `$relativePath`.
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptExecutionResult
 
-[Source](../src/ScriptRunner/ScriptExecutionResult.php).
+[Complete reference](../src/ScriptRunner/README.md#scriptexecutionresult).
 
-Public properties:
+- [`__construct()`](../src/ScriptRunner/README.md#scriptexecutionresult-__construct)
 
-```text
-readonly Omegaalfa\Utils\ScriptRunner\Script $script
-readonly string $stdout
-readonly string $stderr
-readonly int $exitCode
-```
-
-### `__construct(Omegaalfa\Utils\ScriptRunner\Script $script, string $stdout, string $stderr, int $exitCode)`
-
-```text
-@param Script $script
-@param string $stdout
-@param string $stderr
-@param int $exitCode
-```
+Public fields: `$script`, `$stdout`, `$stderr`, `$exitCode`.
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptExecutor
 
-[Source](../src/ScriptRunner/ScriptExecutor.php).
+[Complete reference](../src/ScriptRunner/README.md#scriptexecutor).
 
-### `__construct(array $allowedDirectories, string $phpBinary = Omegaalfa\Utils\ScriptRunner\PHP_BINARY)`
-
-```text
-@param list<string> $allowedDirectories
-```
-
-### `execute(Omegaalfa\Utils\ScriptRunner\Script $script): Omegaalfa\Utils\ScriptRunner\ScriptExecutionResult`
+- [`__construct()`](../src/ScriptRunner/README.md#scriptexecutor-__construct)
+- [`execute()`](../src/ScriptRunner/README.md#scriptexecutor-execute)
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptFinder
 
-[Source](../src/ScriptRunner/ScriptFinder.php).
+[Complete reference](../src/ScriptRunner/README.md#scriptfinder).
 
-### `__construct(array $directories)`
-
-```text
-@param list<string> $directories
-```
-
-### `roots(): array`
-
-```text
-@return list<array{name: string, path: string}>
-```
-
-### `entries(string $directory): array`
-
-```text
-@return array{
-    directories: list<array{name: string, path: string}>,
-    scripts: list<Script>
-}
-```
-
-### `hasScripts(): bool`
-
-```text
-@return bool
-```
-
-### `allowedDirectories(): array`
-
-```text
-@return list<string>
-```
+- [`__construct()`](../src/ScriptRunner/README.md#scriptfinder-__construct)
+- [`roots()`](../src/ScriptRunner/README.md#scriptfinder-roots)
+- [`entries()`](../src/ScriptRunner/README.md#scriptfinder-entries)
+- [`hasScripts()`](../src/ScriptRunner/README.md#scriptfinder-hasscripts)
+- [`allowedDirectories()`](../src/ScriptRunner/README.md#scriptfinder-alloweddirectories)
 
 ## Omegaalfa\Utils\ScriptRunner\ScriptRunner
 
-[Source](../src/ScriptRunner/ScriptRunner.php).
+[Complete reference](../src/ScriptRunner/README.md#scriptrunner).
 
-### `__construct(array $directories, string $phpBinary = Omegaalfa\Utils\ScriptRunner\PHP_BINARY, ?Omegaalfa\Utils\ScriptRunner\Terminal $terminal = NULL)`
-
-```text
-@param list<string> $directories
-```
-
-### `run(): void`
-
-```text
-@return void
-```
+- [`__construct()`](../src/ScriptRunner/README.md#scriptrunner-__construct)
+- [`run()`](../src/ScriptRunner/README.md#scriptrunner-run)
 
 ## Omegaalfa\Utils\ScriptRunner\Terminal
 
-[Source](../src/ScriptRunner/Terminal.php).
+[Complete reference](../src/ScriptRunner/README.md#terminal).
 
-### `__construct(mixed $input = NULL, mixed $output = NULL, mixed $error = NULL)`
-
-```text
-@param resource|null $input @param resource|null $output @param resource|null $error
-```
-
-### `clear(): void`
-
-```text
-@return void
-```
-
-### `title(string $title): void`
-
-```text
-@param string $title
-@return void
-```
-
-### `write(string $text): void`
-
-```text
-@param string $text
-@return void
-```
-
-### `writeln(string $text = ''): void`
-
-```text
-@param string $text
-@return void
-```
-
-### `error(string $text): void`
-
-```text
-@param string $text
-@return void
-```
-
-### `read(): ?string`
-
-```text
-@return string|null
-```
+- [`__construct()`](../src/ScriptRunner/README.md#terminal-__construct)
+- [`clear()`](../src/ScriptRunner/README.md#terminal-clear)
+- [`title()`](../src/ScriptRunner/README.md#terminal-title)
+- [`write()`](../src/ScriptRunner/README.md#terminal-write)
+- [`writeln()`](../src/ScriptRunner/README.md#terminal-writeln)
+- [`error()`](../src/ScriptRunner/README.md#terminal-error)
+- [`read()`](../src/ScriptRunner/README.md#terminal-read)
 
 ## Omegaalfa\Utils\ScriptRunner\TerminalMenu
 
-[Source](../src/ScriptRunner/TerminalMenu.php).
+[Complete reference](../src/ScriptRunner/README.md#terminalmenu).
 
-### `__construct(Omegaalfa\Utils\ScriptRunner\Terminal $terminal)`
-
-```text
-@param Terminal $terminal
-```
-
-### `choose(string $title, array $items, string $zeroLabel): int`
-
-```text
-@param list<string> $items
-```
+- [`__construct()`](../src/ScriptRunner/README.md#terminalmenu-__construct)
+- [`choose()`](../src/ScriptRunner/README.md#terminalmenu-choose)
 
 ## Omegaalfa\Utils\Session\Session
 
-[Source](../src/Session/Session.php).
+[Complete reference](../src/Session/README.md#session).
 
-### `__construct(bool $autoStart = true, array $cookieOptions = array ( ))`
-
-```text
-@param array<string, mixed> $cookieOptions
-```
-
-### `static instance(): Omegaalfa\Utils\Session\Session`
-
-```text
-@return self
-```
-
-### `start(array $cookieOptions = array ( )): void`
-
-```text
-Starts with the existing PHP session.use_strict_mode setting unchanged.
-Configure strict mode before session start (including constructor autostart).
-Cookie options do not configure PHP session INI directives.
-
-@param array<string, mixed> $cookieOptions
-```
-
-### `regenerate(bool $deleteOldSession = true): void`
-
-```text
-@param bool $deleteOldSession
-@return void
-```
-
-### `set(string $key, mixed $value): void`
-
-```text
-@param string $key
-@param mixed $value
-@return void
-```
-
-### `get(string $key, mixed $default = NULL): mixed`
-
-```text
-@param string $key
-@param mixed|null $default
-@return mixed
-```
-
-### `has(string $key): bool`
-
-```text
-@param string $key
-@return bool
-```
-
-### `delete(string $key): void`
-
-```text
-@param string $key
-@return void
-```
-
-### `pull(string $key, mixed $default = NULL): mixed`
-
-```text
-@param string $key
-@param mixed|null $default
-@return mixed
-```
-
-### `clear(): void`
-
-```text
-@return void
-```
-
-### `getAll(): array`
-
-```text
-@return array<array-key, mixed>
-```
-
-### `all(): array`
-
-```text
-@return array<array-key, mixed>
-```
-
-### `close(): void`
-
-### `destroy(): void`
-
+- [`__construct()`](../src/Session/README.md#session-__construct)
+- [`instance()`](../src/Session/README.md#session-instance)
+- [`start()`](../src/Session/README.md#session-start)
+- [`regenerate()`](../src/Session/README.md#session-regenerate)
+- [`set()`](../src/Session/README.md#session-set)
+- [`get()`](../src/Session/README.md#session-get)
+- [`has()`](../src/Session/README.md#session-has)
+- [`delete()`](../src/Session/README.md#session-delete)
+- [`pull()`](../src/Session/README.md#session-pull)
+- [`clear()`](../src/Session/README.md#session-clear)
+- [`getAll()`](../src/Session/README.md#session-getall)
+- [`all()`](../src/Session/README.md#session-all)
+- [`close()`](../src/Session/README.md#session-close)
+- [`destroy()`](../src/Session/README.md#session-destroy)
 
 ## Omegaalfa\Utils\Str\Str
 
-[Source](../src/Str/Str.php).
+[Complete reference](../src/Str/README.md#str).
 
-### `static contains(string $haystack, string $needle): bool`
-
-```text
-@param string $haystack
-@param string $needle
-@return bool
-```
-
-### `static startsWith(string $haystack, string $needle): bool`
-
-```text
-@param string $haystack
-@param string $needle
-@return bool
-```
-
-### `static endsWith(string $haystack, string $needle): bool`
-
-```text
-@param string $haystack
-@param string $needle
-@return bool
-```
-
-### `static slugify(string $text, string $divider = '-'): string`
-
-```text
-@param string $text
-@param string $divider
-@return string
-```
-
-### `static truncate(string $text, int $length, string $append = '...'): string`
-
-```text
-@param string $text
-@param int $length
-@param string $append
-@return string
-```
-
-### `static random(int $length = 16): string`
-
-```text
-@param int $length
-@return string
-@throws \Random\RandomException
-```
-
-### `static mask(string $string, string $character, int $index, ?int $length = NULL): string`
-
-```text
-@param string $string
-@param string $character
-@param int $index
-@param int|null $length
-@return string
-```
-
-### `static maskUtf8(string $string, string $character, int $index, ?int $length = NULL): string`
+- [`contains()`](../src/Str/README.md#str-contains)
+- [`startsWith()`](../src/Str/README.md#str-startswith)
+- [`endsWith()`](../src/Str/README.md#str-endswith)
+- [`slugify()`](../src/Str/README.md#str-slugify)
+- [`truncate()`](../src/Str/README.md#str-truncate)
+- [`random()`](../src/Str/README.md#str-random)
+- [`mask()`](../src/Str/README.md#str-mask)
+- [`maskUtf8()`](../src/Str/README.md#str-maskutf8)
 
 ## Omegaalfa\Utils\Stream\Stream
 
-[Source](../src/Stream/Stream.php).
+[Complete reference](../src/Stream/README.md#stream).
 
-### `__construct(mixed $resource = 'php://temp', string $mode = 'r+b')`
-
-```text
-@param mixed $resource
-@param string $mode
-```
-
-### `__destruct()`
-
-### `__toString(): string`
-
-```text
-@return string
-```
-
-### `attach(mixed $resource, string $mode = 'r+b'): void`
-
-```text
-@param mixed $resource
-@param string $mode
-@return void
-```
-
-### `getResource()`
-
-```text
-@return resource
-```
-
-### `detach()`
-
-```text
-@return resource|null
-```
-
-### `close(): void`
-
-```text
-@return void
-```
-
-### `getSize(): ?int`
-
-```text
-@return int|null
-```
-
-### `tell(): int`
-
-```text
-@return int
-```
-
-### `eof(): bool`
-
-```text
-@return bool
-```
-
-### `isSeekable(): bool`
-
-```text
-@return bool
-```
-
-### `seek(int $offset, int $whence = Omegaalfa\Utils\Stream\SEEK_SET): void`
-
-```text
-@param int $offset
-@param int $whence
-@return void
-```
-
-### `rewind(): void`
-
-```text
-@return void
-```
-
-### `isWritable(): bool`
-
-```text
-Reports writability from stream mode metadata; an empty mode is not writable.
-
-@return bool
-```
-
-### `write(string $data): int`
-
-```text
-@param string $data
-@return int
-```
-
-### `copyTo(Omegaalfa\Utils\Stream\Stream $out, int $bufferSize = 8192): int`
-
-```text
-Copies the remaining readable bytes into another stream and returns the
-number of bytes written to the destination.
-Completes partial writes. An empty read is successful only at EOF;
-otherwise throws immediately without retrying or waiting for readiness.
-Bytes already copied remain in the destination on failure; no rollback.
-
-@param Stream $out
-@param int $bufferSize
-@return int
-@throws InvalidArgumentException For invalid buffer size or copying onto itself.
-@throws RuntimeException For I/O failure or an empty read before EOF.
-```
-
-### `isReadable(): bool`
-
-```text
-@return bool
-```
-
-### `read(int $length): string`
-
-```text
-@param int $length
-@return string
-```
-
-### `getContents(): string`
-
-```text
-@return string
-```
-
-### `getMetadata(?string $key = NULL): mixed`
-
-```text
-@return array<string, mixed>|mixed|null
-```
-
-### `lines(bool $rewind = true): Generator`
-
-```text
-@return Generator<int, string>
-```
-
-### `csvRows(string $separator = ',', string $enclosure = '"', string $escape = '', bool $rewind = true): Generator`
-
-```text
-@return Generator<int, list<string|null>>
-```
-
-### `countLines(): int`
-
-```text
-@return int
-```
+- [`__construct()`](../src/Stream/README.md#stream-__construct)
+- [`__destruct()`](../src/Stream/README.md#stream-__destruct)
+- [`__toString()`](../src/Stream/README.md#stream-__tostring)
+- [`attach()`](../src/Stream/README.md#stream-attach)
+- [`getResource()`](../src/Stream/README.md#stream-getresource)
+- [`detach()`](../src/Stream/README.md#stream-detach)
+- [`close()`](../src/Stream/README.md#stream-close)
+- [`getSize()`](../src/Stream/README.md#stream-getsize)
+- [`tell()`](../src/Stream/README.md#stream-tell)
+- [`eof()`](../src/Stream/README.md#stream-eof)
+- [`isSeekable()`](../src/Stream/README.md#stream-isseekable)
+- [`seek()`](../src/Stream/README.md#stream-seek)
+- [`rewind()`](../src/Stream/README.md#stream-rewind)
+- [`isWritable()`](../src/Stream/README.md#stream-iswritable)
+- [`write()`](../src/Stream/README.md#stream-write)
+- [`copyTo()`](../src/Stream/README.md#stream-copyto)
+- [`isReadable()`](../src/Stream/README.md#stream-isreadable)
+- [`read()`](../src/Stream/README.md#stream-read)
+- [`getContents()`](../src/Stream/README.md#stream-getcontents)
+- [`getMetadata()`](../src/Stream/README.md#stream-getmetadata)
+- [`lines()`](../src/Stream/README.md#stream-lines)
+- [`csvRows()`](../src/Stream/README.md#stream-csvrows)
+- [`countLines()`](../src/Stream/README.md#stream-countlines)
 
 ## Opt-in global helpers
 
-Explicitly load helpers/functions.php or helpers/debug.php (path within the installed package). Each function is defined only if it does not already exist. See the [helpers guide](../helpers/README.md).
-
-```text
-removerAcentos(string $string): string
-slugify(string $string): string
-normalizarEspacos(string $string): string
-filter_validate_int(int|string $value): ?int
-filter_validate_float(int|float|string $value): ?float
-filter_validate_email(string $email): ?string
-filter_validate_sql(string $identifier): ?string
-timestamp(string $timezone = 'America/Sao_Paulo'): string
-arrayToJson(array $array, bool $throw = false): ?string
-jsonToArray(string $json, bool $throw = false): ?array
-dump_debug(mixed ...$values): void
-ss(mixed ...$values): void
-dd(mixed ...$values): never
-```
+- [`removerAcentos()`](../src/Helpers/README.md#function-removeracentos)
+- [`slugify()`](../src/Helpers/README.md#function-slugify)
+- [`normalizarEspacos()`](../src/Helpers/README.md#function-normalizarespacos)
+- [`filter_validate_int()`](../src/Helpers/README.md#function-filter_validate_int)
+- [`filter_validate_float()`](../src/Helpers/README.md#function-filter_validate_float)
+- [`filter_validate_email()`](../src/Helpers/README.md#function-filter_validate_email)
+- [`filter_validate_sql()`](../src/Helpers/README.md#function-filter_validate_sql)
+- [`timestamp()`](../src/Helpers/README.md#function-timestamp)
+- [`arrayToJson()`](../src/Helpers/README.md#function-arraytojson)
+- [`jsonToArray()`](../src/Helpers/README.md#function-jsontoarray)
+- [`dump_debug()`](../src/Helpers/README.md#function-dump_debug)
+- [`ss()`](../src/Helpers/README.md#function-ss)
+- [`dd()`](../src/Helpers/README.md#function-dd)

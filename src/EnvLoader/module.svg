@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="100%" role="img" aria-labelledby="title desc" style="max-width:100%;height:auto">
+<title id="title">Omegaalfa Utils — EnvLoader</title>
+<desc id="desc">Load a small trusted .env file once per process and read scalar configuration with explicit integer, boolean and required-value rules.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07131f"/><stop offset="1" stop-color="#142a40"/></linearGradient></defs>
+<rect width="960" height="240" rx="20" fill="url(#bg)"/>
+<path d="M455 24v192" stroke="#29435b"/>
+<circle cx="890" cy="20" r="120" fill="#38bdf8" opacity=".05"/>
+<g fill="#e2e8f0" font-family="system-ui, sans-serif"><text x="32" y="55" font-size="15" letter-spacing="3" fill="#38bdf8">OMEGAALFA / UTILS</text>
+<text x="32" y="119" font-size="38" font-weight="700">EnvLoader</text><text x="32" y="160" font-size="18" fill="#a9bfd1">PHP 8.4 · 8.5 · 8.6</text>
+<text x="32" y="200" font-size="14" fill="#a9bfd1">Typed contracts · Native PHP</text></g>
+<g transform="translate(0 15)" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace, monospace" font-size="19">
+<style>text{fill:#e2e8f0;stroke:none}</style><g><rect x="490" y="35" width="180" height="140" rx="14"/><text x="510" y="75">.env</text><path d="M510 95h130m-130 24h95m-95 24h115m40-38h58"/><rect x="735" y="65" width="145" height="80" rx="14"/><text x="752" y="96">int / bool</text><text x="752" y="125">config</text></g></g>
+</svg>

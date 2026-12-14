@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="100%" role="img" aria-labelledby="title desc" style="max-width:100%;height:auto">
+<title id="title">Omegaalfa Utils — LazyObject</title>
+<desc id="desc">Create native PHP lazy proxies or ghosts while preserving the target object type; initialize expensive state only when the engine requires it.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07131f"/><stop offset="1" stop-color="#142a40"/></linearGradient></defs>
+<rect width="960" height="240" rx="20" fill="url(#bg)"/>
+<path d="M455 24v192" stroke="#29435b"/>
+<circle cx="890" cy="20" r="120" fill="#fbbf24" opacity=".05"/>
+<g fill="#e2e8f0" font-family="system-ui, sans-serif"><text x="32" y="55" font-size="15" letter-spacing="3" fill="#fbbf24">OMEGAALFA / UTILS</text>
+<text x="32" y="119" font-size="38" font-weight="700">LazyObject</text><text x="32" y="160" font-size="18" fill="#a9bfd1">PHP 8.4 · 8.5 · 8.6</text>
+<text x="32" y="200" font-size="14" fill="#a9bfd1">Typed contracts · Native PHP</text></g>
+<g transform="translate(0 15)" stroke="#fbbf24" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace, monospace" font-size="19">
+<style>text{fill:#e2e8f0;stroke:none}</style><g><rect x="490" y="45" width="140" height="120" rx="16" stroke-dasharray="7 6"/><text x="513" y="108">lazy</text><path d="M645 105h65m-15-10 15 10-15 10"/><rect x="730" y="45" width="140" height="120" rx="16"/><text x="749" y="108">ready</text></g></g>
+</svg>

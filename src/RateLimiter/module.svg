@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="100%" role="img" aria-labelledby="title desc" style="max-width:100%;height:auto">
+<title id="title">Omegaalfa Utils — RateLimiter</title>
+<desc id="desc">Apply per-key budgets between cooperating local processes. Store recent timestamps under an exclusive lock before allowing work.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07131f"/><stop offset="1" stop-color="#142a40"/></linearGradient></defs>
+<rect width="960" height="240" rx="20" fill="url(#bg)"/>
+<path d="M455 24v192" stroke="#29435b"/>
+<circle cx="890" cy="20" r="120" fill="#2dd4bf" opacity=".05"/>
+<g fill="#e2e8f0" font-family="system-ui, sans-serif"><text x="32" y="55" font-size="15" letter-spacing="3" fill="#2dd4bf">OMEGAALFA / UTILS</text>
+<text x="32" y="119" font-size="38" font-weight="700">RateLimiter</text><text x="32" y="160" font-size="18" fill="#a9bfd1">PHP 8.4 · 8.5 · 8.6</text>
+<text x="32" y="200" font-size="14" fill="#a9bfd1">Typed contracts · Native PHP</text></g>
+<g transform="translate(0 15)" stroke="#2dd4bf" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace, monospace" font-size="19">
+<style>text{fill:#e2e8f0;stroke:none}</style><g><rect x="485" y="42" width="390" height="125" rx="14"/><path d="M510 137h335M560 125V70m130 55V70m130 55V70"/><circle cx="535" cy="100" r="8"/><circle cx="575" cy="100" r="8"/><circle cx="620" cy="100" r="8"/><circle cx="715" cy="100" r="8"/><text x="508" y="65">sliding window</text><text x="700" y="195">limit / key</text></g></g>
+</svg>

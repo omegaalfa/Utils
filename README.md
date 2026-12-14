@@ -81,27 +81,27 @@ complete example and its error contracts.
 
 | Module | Responsibility | Use it when | Documentation |
 |---|---|---|---|
-| EnvLoader | Read configuration from trusted `.env` files | Scripts, CLIs, or local development need to load variables | [EnvLoader guide](src/EnvLoader/README.md) |
-| Stream | Wrap native resources for incremental I/O | You need to handle files, memory, lines, or CSV without loading everything | [Stream guide](src/Stream/README.md) |
-| Session | Manage native sessions while preserving types | A small HTTP application needs a predictable API over `$_SESSION` | [Session guide](src/Session/README.md) |
-| Helpers | Optional text, JSON, and validation functions | A script explicitly opts into global functions | [Helpers guide](helpers/README.md) |
-| Debug | Typed dumps with optional global shortcuts | You need to inspect values during development | [Debug guide](src/Debug/README.md) |
-| Clock | Injectable, deterministic current time | Time-based rules need testing without the wall clock | [Clock guide](src/Clock/README.md) |
-| LazyObject | Typed facade over native lazy objects | Expensive construction or hydration should happen on first use | [LazyObject guide](src/LazyObject/README.md) |
-| ScriptRunner | Discover and run PHP scripts from a menu | Local routines need navigation, validation, and captured results | [ScriptRunner guide](src/ScriptRunner/README.md) |
-| Str | Static string operations | You need contains, slug, truncation, random strings, or masking | [Str guide](src/Str/README.md) |
-| Lock | Mutual exclusion between local processes | An operation must not run simultaneously | [Lock guide](src/Lock/README.md) |
-| Profiler | Measure time, memory, calls, and steps | You need data to locate bottlenecks | [Profiler guide](src/Profiler/README.md) |
-| Filesystem | Files and directories under a root | You need predictable path, write, copy, move, or stream operations | [Filesystem guide](src/Filesystem/README.md) |
-| UUID and ULID | Unique identifiers with time ordering | You need IDs without relying on a database | [Identifier guide](src/Identifier/README.md) |
-| Retry | Controlled retries for transient failures | APIs, databases, or queues may fail temporarily | [Retry guide](src/Retry/README.md) |
-| CLI | Commands, arguments, options, and terminal output | You need to structure a small command-line tool | [CLI guide](src/Cli/README.md) |
-| DTO | Immutable, typed data-transfer objects | Untyped arrays need a predictable contract across layers | [DTO guide](src/Dto/README.md) |
-| Arr | Read and transform arrays with dot notation | Nested structures need to be read or rewritten without mutation | [Arr guide](src/Arr/README.md) |
-| Process | Run commands without a shell, with timeout and output capture | An external binary needs safe arguments and predictable results | [Process guide](src/Process/README.md) |
-| Hasher | Password hashes, HMAC, and native timing-safe comparison | You need native password or signature APIs | [Hasher guide](src/Hasher/README.md) |
-| RateLimiter | Per-key attempt limits with a sliding window | Logins, local APIs, or quotas must limit abuse between processes | [RateLimiter guide](src/RateLimiter/README.md) |
-| Json | JSON encoding and decoding with explicit failures | Payloads and configuration must not silently treat `false` or `null` as success | [Json guide](src/Json/README.md) |
+| EnvLoader | Read configuration from trusted `.env` files | Scripts, CLIs, or local development need to load variables | [EN](src/EnvLoader/README.md) · [PT-BR](src/EnvLoader/README.pt-BR.md) |
+| Stream | Wrap native resources for incremental I/O | You need to handle files, memory, lines, or CSV without loading everything | [EN](src/Stream/README.md) · [PT-BR](src/Stream/README.pt-BR.md) |
+| Session | Manage native sessions while preserving types | A small HTTP application needs a predictable API over `$_SESSION` | [EN](src/Session/README.md) · [PT-BR](src/Session/README.pt-BR.md) |
+| Helpers | Optional text, JSON, and validation functions | A script explicitly opts into global functions | [EN](src/Helpers/README.md) · [PT-BR](src/Helpers/README.pt-BR.md) |
+| Debug | Typed dumps with optional global shortcuts | You need to inspect values during development | [EN](src/Debug/README.md) · [PT-BR](src/Debug/README.pt-BR.md) |
+| Clock | Injectable, deterministic current time | Time-based rules need testing without the wall clock | [EN](src/Clock/README.md) · [PT-BR](src/Clock/README.pt-BR.md) |
+| LazyObject | Typed facade over native lazy objects | Expensive construction or hydration should happen on first use | [EN](src/LazyObject/README.md) · [PT-BR](src/LazyObject/README.pt-BR.md) |
+| ScriptRunner | Discover and run PHP scripts from a menu | Local routines need navigation, validation, and captured results | [EN](src/ScriptRunner/README.md) · [PT-BR](src/ScriptRunner/README.pt-BR.md) |
+| Str | Static string operations | You need contains, slug, truncation, random strings, or masking | [EN](src/Str/README.md) · [PT-BR](src/Str/README.pt-BR.md) |
+| Lock | Mutual exclusion between local processes | An operation must not run simultaneously | [EN](src/Lock/README.md) · [PT-BR](src/Lock/README.pt-BR.md) |
+| Profiler | Measure time, memory, calls, and steps | You need data to locate bottlenecks | [EN](src/Profiler/README.md) · [PT-BR](src/Profiler/README.pt-BR.md) |
+| Filesystem | Files and directories under a root | You need predictable path, write, copy, move, or stream operations | [EN](src/Filesystem/README.md) · [PT-BR](src/Filesystem/README.pt-BR.md) |
+| UUID and ULID | Unique identifiers with time ordering | You need IDs without relying on a database | [EN](src/Identifier/README.md) · [PT-BR](src/Identifier/README.pt-BR.md) |
+| Retry | Controlled retries for transient failures | APIs, databases, or queues may fail temporarily | [EN](src/Retry/README.md) · [PT-BR](src/Retry/README.pt-BR.md) |
+| CLI | Commands, arguments, options, and terminal output | You need to structure a small command-line tool | [EN](src/Cli/README.md) · [PT-BR](src/Cli/README.pt-BR.md) |
+| DTO | Readonly, constructor-driven data-transfer objects | Untyped arrays need a predictable contract across layers | [EN](src/Dto/README.md) · [PT-BR](src/Dto/README.pt-BR.md) |
+| Arr | Read and transform arrays with dot notation | Nested structures need to be read or rewritten without mutation | [EN](src/Arr/README.md) · [PT-BR](src/Arr/README.pt-BR.md) |
+| Process | Run commands without a shell, with timeout and output capture | An external binary needs safe arguments and predictable results | [EN](src/Process/README.md) · [PT-BR](src/Process/README.pt-BR.md) |
+| Hasher | Password hashes, HMAC, and native timing-safe comparison | You need native password or signature APIs | [EN](src/Hasher/README.md) · [PT-BR](src/Hasher/README.pt-BR.md) |
+| RateLimiter | Per-key attempt limits with a sliding window | Logins, local APIs, or quotas must limit abuse between processes | [EN](src/RateLimiter/README.md) · [PT-BR](src/RateLimiter/README.pt-BR.md) |
+| Json | JSON encoding and decoding with explicit failures | Payloads and configuration must not silently treat `false` or `null` as success | [EN](src/Json/README.md) · [PT-BR](src/Json/README.pt-BR.md) |
 
 ## How do I choose quickly?
 
@@ -170,12 +170,18 @@ The consolidated local baseline is **397 tests and 1,270 assertions** on PHP
 local results, not a promise for every environment or remote CI run.
 
 In controlled Phase 4 benchmarks, `Stream::copyTo()` with the default buffer to
-`/dev/null` used about **34 KiB of incremental PHP peak allocation** for inputs
+`/dev/null` used at most **34 KiB of incremental PHP peak allocation** for inputs
 from 1 KiB to 16 MiB. This is not RSS or a limit for large CSV rows or consumers
 that retain data. RateLimiter performed better across distinct keys: four
 workers reached about 51–53 thousand attempts/s, versus 3.7–3.8 thousand/s on
 one key with a growing history. Those scenarios combine volume and contention;
 measurements on warm tmpfs are not an SLA. See [benchmark data and methodology](benchmarks/README.md).
+
+The quality figures above are a historical baseline predating the later contract
+and lazy-traversal work; they do not certify the current worktree. Module READMEs
+now include complete EN/PT-BR API contracts and executable examples. The separate
+[lazy benchmark summary](benchmarks/results/SUMMARY.md#lazy-filesystem-traversal)
+explicitly records its incomplete matrix and sample coverage.
 
 ## What security and operational limits should I know about?
 
