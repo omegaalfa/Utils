@@ -83,3 +83,62 @@ Exceptions therefore do not imply that nothing changed. Inspect source,
 destination, and backups after failure. There is no fsync or crash-recovery
 protocol. Source symlinks continue to resolve to their in-root target, preserving
 existing copy/move behavior.
+
+## Incremental traversal
+
+`iterate(string $directory = '.', bool $recursive = false): Generator` and
+`findIterator(string $pattern, array $filters = []): Generator` yield sequential
+integer keys and root-relative forward-slash paths in discovery order. They do
+not build a result array or sort globally. Existing files()/find() collect the
+shared traversal and preserve SORT_STRING list ordering and eager validation.
+
+Generator validation starts on first advance. findIterator() recursively matches
+basenames using * and ?, then applies callable SplFileInfo filters in order
+before yield. Confinement and regular-file checks precede callbacks. External
+and broken file links are skipped; directory symlinks are not descended into.
+The view is live and does not eliminate concurrent TOCTOU changes. Native
+permission/iterator and callback exceptions propagate.
+
+A retained generator keeps its directory iterators open after break. Exhaust it
+or release its last reference in finally; unset does not release other aliases.
+Consumer exceptions need the same finally cleanup. Lazy traversal has no global
+ordering guarantee and is not an ordered-query substitute.
+
+The following complete example uses incremental filtering and closes both the
+stream and generator before removing its private fixture root:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Omegaalfa\Utils\Filesystem\Filesystem;
+
+require getcwd() . '/vendor/autoload.php';
+
+try {
+    $directory = sys_get_temp_dir() . '/omega-doc-walk-' . bin2hex(random_bytes(8));
+    $fs = new Filesystem($directory);
+    try {
+        $fs->write('reports/a.csv', "id,total\n42,10\n");
+        $fs->write('reports/b.txt', 'not CSV');
+        $paths = $fs->findIterator('*.csv', [static fn (SplFileInfo $file): bool => $file->getSize() > 0]);
+        try {
+            foreach ($paths as $path) {
+                $stream = $fs->stream($path);
+                try {
+                    foreach ($stream->csvRows() as $row) { var_export($row); }
+                } finally { $stream->close(); }
+                break;
+            }
+        } finally { unset($paths); }
+    } finally { $fs->deleteRecursive('.', force: true); }
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
+}
+```
+
+[Recorded benchmark results](../../benchmarks/results/SUMMARY.md#lazy-filesystem-traversal)
+include memory and first-result latency with their ordering/cache limitations.
+Collection stopped at user request; the complete benchmark matrix is not approved.

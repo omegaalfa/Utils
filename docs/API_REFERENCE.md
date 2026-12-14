@@ -2,7 +2,7 @@
 
 [English](API_REFERENCE.md) | [Português (Brasil)](pt-BR/API_REFERENCE.md)
 
-Snapshot dated December 9, 2026, extracted by Reflection from the current code: 40 classes/interfaces (including internal LatinText), 193 declared public methods, and 13 opt-in helpers. Methods inherited from native classes/interfaces are not repeated. Parameter names are part of the API for named arguments. The `text` blocks are reference signatures, not executable programs.
+Snapshot dated December 12, 2026, extracted by Reflection from the current code: 40 classes/interfaces (including internal LatinText), 195 declared public methods, and 13 opt-in helpers. Methods inherited from native classes/interfaces are not repeated. Parameter names are part of the API for named arguments. The `text` blocks are reference signatures, not executable programs.
 
 Module guides describe exceptions and preconditions. `TypeError`, `ValueError`, native extension errors, and callback exceptions may propagate; `@throws` is not exhaustive. Resources appear as PHPDoc types because PHP has no native `resource` type. Array contracts rely on PHPDoc shapes/generics, not only the native `array` type.
 
@@ -454,6 +454,29 @@ Parent traversal must resolve inside the root, even for missing entries.
 
 ### `stream(string $path, string $mode = 'rb'): Omegaalfa\Utils\Stream\Stream`
 
+
+### `iterate(string $directory = '.', bool $recursive = false): Generator`
+
+```text
+Yields root-relative regular-file paths in filesystem discovery order.
+Validation and I/O start on the first advance, not when obtaining the generator.
+No result array is built. A suspended generator retains its iterators until
+resumed, exhausted, or destroyed; break alone does not close a retained generator.
+
+@return Generator<int, string> Sequential keys and forward-slash paths; not sorted.
+```
+
+### `findIterator(string $pattern, array $filters = []): Generator`
+
+```text
+Yields matching paths recursively from the root in discovery order.
+Pattern/filter validation is deferred until the first advance. Callbacks
+receive SplFileInfo only after confinement, file-type and basename checks.
+Filter order, truthiness and exceptions follow find(). No snapshot is taken.
+
+@param array<array-key, mixed> $filters Callables receiving each candidate SplFileInfo.
+@return Generator<int, string> Sequential keys and forward-slash paths; not sorted.
+```
 
 ## Omegaalfa\Utils\Hasher\Hasher
 

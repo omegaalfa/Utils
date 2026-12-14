@@ -82,3 +82,64 @@ limpar o backup lança exceção após instalar o novo destino. Assim, exceção
 significa ausência de alterações: inspecione origem, destino e backups. Não há
 fsync nem protocolo de recuperação após crash. Symlinks de origem continuam
 resolvendo para seu alvo interno, preservando o comportamento de copy/move.
+
+## Travessia incremental
+
+`iterate(string $directory = '.', bool $recursive = false): Generator` e
+`findIterator(string $pattern, array $filters = []): Generator` produzem strings
+com chaves inteiras sequenciais. Caminhos continuam relativos ao root e usam
+barras normais. A ordem de descoberta não é garantida. `findIterator()` busca
+recursivamente a partir do root, compara basenames com as regras existentes de
+`*`/`?` e executa filtros na ordem recebida, preservando a avaliação de truthiness.
+
+`files()` e `find()` continuam retornando listas completas ordenadas por
+SORT_STRING. Ambas coletam a travessia compartilhada. Validação e exceções
+continuam ocorrendo antes do retorno. Os métodos lazy adiam validação, abertura
+de diretórios e execução dos filtros até o avanço da iteração; erros podem
+ocorrer após valores já produzidos. Cada chamada cria um generator de passagem
+única. Não há snapshot do diretório.
+
+```php
+$filesystem = new \Omegaalfa\Utils\Filesystem\Filesystem();
+foreach ($filesystem->iterate('.', recursive: true) as $path) {
+    echo $path, PHP_EOL;
+}
+
+$matches = $filesystem->findIterator('*.log', [
+    static fn (\SplFileInfo $file): bool => $file->getSize() > 0,
+]);
+try {
+    foreach ($matches as $path) {
+        echo $path, PHP_EOL;
+        break;
+    }
+} finally {
+    unset($matches);
+}
+```
+
+O exemplo pressupõe o autoload Composer carregado. Inclua a iteração e o
+processamento do consumidor no try/finally. Um generator referenciado mantém
+iteradores de diretório abertos após break; o finally interno não executa
+somente porque o consumidor interrompeu o foreach. Esgotamento, exceção interna
+ou liberação da última referência liberam o estado da travessia. `unset()` não
+libera referências mantidas em outros lugares. A recursão pode manter handles
+em vários níveis. Não há promessa de fechamento imediato enquanto um generator
+suspenso continua referenciado.
+
+Os métodos lazy não criam array de resultados nem ordenação global. A memória
+ainda inclui profundidade, caminhos atuais, caches de metadados e estado do
+consumidor; coletar resultados em array recupera os custos de materialização.
+As medições, cobertura dos cenários e limitações de ordenação/cache estão no
+[sumário de benchmarks](../benchmarks/results/SUMMARY.md#travessia-lazy-de-filesystem).
+A coleta foi encerrada antes da matriz integral; ela não está aprovada integralmente.
+
+Validações de confinamento/tipo ocorrem antes dos filtros e do yield. Diretórios
+são validados antes da descida recursiva; symlinks de diretório não são seguidos.
+Links externos/quebrados são omitidos; aliases de arquivos internos permanecem
+visíveis. SKIP_DOTS remove `.` e `..`, não arquivos ocultos. Exceções de
+permissões/iteradores são propagadas; subárvores inacessíveis não são ignoradas
+silenciosamente. Caminhos pendentes são verificados durante a travessia, mas
+mudanças concorrentes ainda podem competir com validações (TOCTOU), remover
+arquivos ou alterar os resultados. Um caminho não garante acesso futuro: valide
+novamente ao abrir e use roots com escritores confiáveis.

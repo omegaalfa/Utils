@@ -5,6 +5,16 @@
 This entry describes the worktree consolidated during the audit phases; it does
 not assign a version, tag, or publication date to unreleased changes.
 
+### Added
+
+- Filesystem::iterate() and findIterator() provide incremental, unsorted traversal
+  with deferred validation and root-relative paths. Existing files()/find()
+  preserve sorted list results through the shared SPL traversal. EN/PT-BR docs
+  describe filtering, symlink confinement, live filesystem changes, and retained
+  generator resource lifetimes. [Recorded traversal benchmarks](benchmarks/results/SUMMARY.md#lazy-filesystem-traversal)
+  document memory, first-result latency and sample dispersion. Collection stopped
+  at user request; the incomplete matrix is explicitly recorded.
+
 ### Fixes
 
 - Hasher accepts non-empty binary HMAC keys containing NUL bytes, matching native

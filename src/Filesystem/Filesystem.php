@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Omegaalfa\Utils\Filesystem;
 
+use Generator;
+use FilesystemIterator;
 use InvalidArgumentException;
 use Omegaalfa\Utils\Stream\Stream;
+use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -233,32 +236,26 @@ final class Filesystem
      */
     public function files(string $directory = '.', bool $recursive = false): array
     {
+        $files = iterator_to_array($this->iterate($directory, $recursive), preserve_keys: false);
+        sort($files, SORT_STRING);
+        return $files;
+    }
+
+    /**
+     * Yields root-relative regular-file paths in filesystem discovery order.
+     * Validation and I/O start on the first advance, not when obtaining the generator.
+     * No result array is built. A suspended generator retains its iterators until
+     * resumed, exhausted, or destroyed; break alone does not close a retained generator.
+     *
+     * @return Generator<int, string> Sequential keys and forward-slash paths; not sorted.
+     */
+    public function iterate(string $directory = '.', bool $recursive = false): Generator
+    {
         $resolved = $this->existingPath($directory);
         if (!is_dir($resolved)) {
             throw new RuntimeException("Path is not a directory: {$directory}");
         }
-
-        $iterator = $recursive
-            ? new RecursiveIteratorIterator(
-                new RecursiveDirectoryIterator($resolved, RecursiveDirectoryIterator::SKIP_DOTS),
-            )
-            : new \IteratorIterator(new \FilesystemIterator($resolved, \FilesystemIterator::SKIP_DOTS));
-
-        $files = [];
-        foreach ($iterator as $file) {
-            assert($file instanceof SplFileInfo);
-            $canonical = $file->getRealPath();
-            if ($canonical !== false && $this->isWithinRoot($canonical) && $file->isFile()) {
-                $files[] = str_replace(
-                    DIRECTORY_SEPARATOR,
-                    '/',
-                    $this->relativeFromRoot($file->getPathname()),
-                );
-            }
-        }
-
-        sort($files, SORT_STRING);
-        return $files;
+        yield from $this->walkFiles($resolved, $recursive);
     }
 
     /**
@@ -273,48 +270,98 @@ final class Filesystem
      */
     public function find(string $pattern, array $filters = []): array
     {
+        $files = iterator_to_array($this->findIterator($pattern, $filters), preserve_keys: false);
+        sort($files, SORT_STRING);
+        return $files;
+    }
+
+    /**
+     * Yields matching paths recursively from the root in discovery order.
+     * Pattern/filter validation is deferred until the first advance. Callbacks
+     * receive SplFileInfo only after confinement, file-type and basename checks.
+     * Filter order, truthiness and exceptions follow find(). No snapshot is taken.
+     *
+     * @param array<array-key, mixed> $filters Callables receiving each candidate SplFileInfo.
+     * @return Generator<int, string> Sequential keys and forward-slash paths; not sorted.
+     */
+    public function findIterator(string $pattern, array $filters = []): Generator
+    {
         if ($pattern === '' || str_contains($pattern, "\0")) {
             throw new InvalidArgumentException('Filesystem pattern cannot be empty or contain NUL bytes.');
         }
-
+        $callbacks = [];
         foreach ($filters as $filter) {
             if (!is_callable($filter)) {
                 throw new InvalidArgumentException('Filesystem filters must be callable.');
             }
+            $callbacks[] = $filter;
         }
+        yield from $this->walkFiles($this->root, true, self::globToRegex($pattern), $callbacks);
+    }
 
-        $regex = self::globToRegex($pattern);
-        $files = [];
+    /**
+     * @param list<callable(SplFileInfo): mixed> $filters
+     * @return Generator<int, string>
+     */
+    private function walkFiles(
+        string $directory,
+        bool $recursive,
+        ?string $regex = null,
+        array $filters = [],
+    ): Generator {
+        $canonicalDirectory = realpath($directory);
+        if ($canonicalDirectory !== false && !$this->isWithinRoot($canonicalDirectory)) {
+            throw new RuntimeException("Directory escapes filesystem root: {$directory}");
+        }
+        try {
+            $iterator = $recursive
+                ? new RecursiveIteratorIterator(
+                    new RecursiveCallbackFilterIterator(
+                        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+                        $this->allowTraversalEntry(...),
+                    ),
+                    RecursiveIteratorIterator::LEAVES_ONLY,
+                )
+                : new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_FILEINFO);
 
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($this->root, RecursiveDirectoryIterator::SKIP_DOTS),
-        );
-
-        foreach ($iterator as $file) {
-            assert($file instanceof SplFileInfo);
-            $canonical = $file->getRealPath();
-            if ($canonical === false || !$this->isWithinRoot($canonical) || !$file->isFile()) {
-                continue;
-            }
-            if (!preg_match($regex, $file->getFilename())) {
-                continue;
-            }
-            foreach ($filters as $filter) {
-                /** @var callable(SplFileInfo): bool $filter */
-                if (!$filter($file)) {
-                    continue 2;
+            foreach ($iterator as $file) {
+                assert($file instanceof SplFileInfo);
+                $canonical = $file->getRealPath();
+                if ($canonical === false || !$this->isWithinRoot($canonical) || !$file->isFile()) {
+                    continue;
                 }
+                if ($regex !== null && !preg_match($regex, $file->getFilename())) {
+                    continue;
+                }
+                foreach ($filters as $filter) {
+                    if (!$filter($file)) {
+                        continue 2;
+                    }
+                }
+                yield str_replace(DIRECTORY_SEPARATOR, '/', $this->relativeFromRoot($file->getPathname()));
             }
-
-            $files[] = str_replace(
-                DIRECTORY_SEPARATOR,
-                '/',
-                $this->relativeFromRoot($file->getPathname()),
-            );
+        } finally {
+            unset($iterator);
         }
+    }
 
-        sort($files, SORT_STRING);
-        return $files;
+    /** Validates directories before SPL descends; never follows directory symlinks. */
+    private function allowTraversalEntry(SplFileInfo $file): bool
+    {
+        if (!$file->isDir()) {
+            return true;
+        }
+        if ($file->isLink()) {
+            return false;
+        }
+        $canonical = $file->getRealPath();
+        if ($canonical === false) {
+            throw new \UnexpectedValueException('Unable to resolve directory: ' . $file->getPathname());
+        }
+        if (!$this->isWithinRoot($canonical)) {
+            throw new RuntimeException('Directory escapes filesystem root: ' . $file->getPathname());
+        }
+        return true;
     }
 
     /**
