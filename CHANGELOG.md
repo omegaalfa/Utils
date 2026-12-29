@@ -1,9 +1,6 @@
 # Changelog
 
-## Unreleased
-
-This entry describes the worktree consolidated during the audit phases; it does
-not assign a version, tag, or publication date to unreleased changes.
+## 2.1.0 - 2026-12-29
 
 ### Added
 
